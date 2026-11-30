@@ -55,7 +55,7 @@ export function Toppmeny() {
     <>
       <InternalHeader className={classes.root}>
         <InternalHeader.Title as="a" href="/" className={classes.title}>
-          {julemodus && <Julehatt />}
+          <Julehatt />
           Hotsak
         </InternalHeader.Title>
         <HStack justify="space-between" wrap={false} className={classes.navFlex}>

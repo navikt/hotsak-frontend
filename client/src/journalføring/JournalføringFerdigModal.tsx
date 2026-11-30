@@ -6,6 +6,7 @@ import { Tekst } from '../felleskomponenter/typografi.tsx'
 import { finnModalvariant, finnStiTilSak, lagJournalføringFerdigModalmodell } from './journalføringFerdigModalUtils.ts'
 import { type JournalføringResponse, type TilordnetEnhet } from './journalføringTypes.ts'
 import { useJournalpostSakFerdigstiltHendelse } from './useJournalpostSakFerdigstiltHendelse.ts'
+import { usePersonContext } from '../personoversikt/PersonContext.tsx'
 
 interface JournalføringFerdigModalProps {
   open: boolean
@@ -27,6 +28,7 @@ export function JournalføringFerdigModal({
   const navigate = useNavigate()
 
   const { journalpostSakFerdigstilt } = useJournalpostSakFerdigstiltHendelse(resultat?.sakId)
+  const { fodselsnummer, setFodselsnummer } = usePersonContext()
 
   useEffect(() => {
     if (journalpostSakFerdigstilt) {
@@ -60,6 +62,7 @@ export function JournalføringFerdigModal({
               variant="tertiary"
               size="small"
               onClick={() => {
+                setFodselsnummer(fodselsnummer)
                 navigerOgLukkModal('/personoversikt/oppgaver')
               }}
             >

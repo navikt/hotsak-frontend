@@ -47,7 +47,8 @@ const serialiserNodeTilHtml = (node: Descendant): string => {
 
   if ('text' in node) {
     const textNode = node as BrevTextNode
-    let html = escapeHtml(textNode.text ?? '')
+    let html = escapeHtml(textNode.text ?? '').replace(/\r\n|\r|\n/g, '<br />')
+    if (!html) return ''
     if (textNode.bold) html = `<strong>${html}</strong>`
     if (textNode.italic) html = `<em>${html}</em>`
     if (textNode.underline) html = `<u>${html}</u>`
@@ -69,7 +70,7 @@ const serialiserNodeTilHtml = (node: Descendant): string => {
     case 'h4':
       return `<h4>${children}</h4>\n`
     case 'p':
-      return `<p>${children}</p>\n`
+      return `<p>${children || '<br />'}</p>\n`
     case 'a': {
       const url = escapeHtml(elementNode.url ?? '')
       const linkText = children || url

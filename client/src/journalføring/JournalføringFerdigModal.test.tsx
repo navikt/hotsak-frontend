@@ -1,14 +1,24 @@
 import '@testing-library/jest-dom/vitest'
 
-import { render, screen } from '@testing-library/react'
+import { render as renderMedProvider, screen } from '@testing-library/react'
+import { type ReactElement, type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Oppgavetype, Statuskategori } from '../oppgave/oppgaveTypes.ts'
+import { PersonProvider } from '../personoversikt/PersonProvider.tsx'
 import { JournalføringFerdigModal } from './JournalføringFerdigModal.tsx'
 import type { JournalføringResponse } from './journalføringTypes.ts'
 
 const navigate = vi.fn()
 const useJournalpostSakFerdigstiltHendelse = vi.fn()
+const forrigeFnr = '02020299999'
+
+function render(ui: ReactElement) {
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <PersonProvider initialFnr={forrigeFnr}>{children}</PersonProvider>
+  }
+  return renderMedProvider(ui, { wrapper: Wrapper })
+}
 
 vi.mock('react-router', () => ({
   useNavigate: () => navigate,

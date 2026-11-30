@@ -28,7 +28,7 @@ test('kan navigere til planlagte jobber, se historikk og planlegge kjøring', as
   await expect(page.getByText(/Pod startet:/)).toBeVisible()
 
   await ventendeRad.getByRole('button', { name: 'Kjør oppdater-oppgaver nå' }).click()
-  const dialog = page.getByRole('alertdialog', { name: 'Bekreft kjøring av jobb' })
+  const dialog = page.getByRole('alertdialog', { name: 'Kjør jobb nå?', exact: true })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Avbryt' }).click()
   await expect(dialog).not.toBeVisible()

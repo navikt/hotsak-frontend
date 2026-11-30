@@ -1,4 +1,5 @@
 import type { Pageable } from '../felleskomponenter/Page.ts'
+import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
 import type { Bydel, Enhet, Kommune, Personnavn } from '../types/hotlibs.ts'
 import type { Saksbehandler, Saksstatus, Sakstype } from '../types/types.internal'
 import type { IntervalString } from '../utils/dato.ts'
@@ -114,9 +115,10 @@ export interface Oppgave extends OppgaveBase {
   totrinnskontroll?: OppgaveTotrinnskontroll
 
   // utvidelser
+  hendelser?: HendelseBase[]
+
   isUlest?: boolean
   sistLest?: string
-  hendelser?: OppgaveHendelseBase[]
 
   //
   isBehandlesAvApplikasjonHotsak: boolean
@@ -134,21 +136,6 @@ export interface OppgaveMappe {
   opprettetTidspunkt: string
   endretAv: string | null
   endretTidspunkt: string | null
-}
-
-export interface OppgaveHendelseBase {
-  id: string
-  oppgaveId: string
-  type: 'OPPGAVE_ENDRET' | 'NY_KOMMENTAR' | 'NYE_SAKSDOKUMENTER'
-  tidspunkt: Instant
-}
-
-export interface OppgaveEndretHendelse extends OppgaveHendelseBase {
-  type: 'OPPGAVE_ENDRET'
-}
-
-export interface OppgaveNyKommentarHendelse extends OppgaveHendelseBase {
-  type: 'NY_KOMMENTAR'
 }
 
 export interface OppgaveMapperResponse {
@@ -286,3 +273,22 @@ export interface Oppgavetilknytning {
   feilregistrert?: string
   statuskategori: Statuskategori
 }
+
+const OppgavehendelseType = {
+  NY_KOMMENTAR: 'NY_KOMMENTAR',
+} as const
+export type OppgavehendelseType = Enum<typeof OppgavehendelseType>
+
+export const OppgavehendelseTypeLabel = {
+  [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar til oppgaven',
+} as const satisfies Record<OppgavehendelseType, string>
+
+interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends object> extends HendelseBase<Type, Data> {
+  sakId: string
+}
+
+export interface NyKommentarData {
+  tekst: string
+}
+
+export type Oppgavehendelse = OppgavehendelseBase<'NY_KOMMENTAR', NyKommentarData>

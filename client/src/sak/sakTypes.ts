@@ -1,4 +1,5 @@
 import type { EventData } from '../event/eventTypes'
+import type { HendelseBase } from '../hendelse/hendelseTypes'
 
 export interface ArtikkellinjeSak {
   id: string
@@ -41,4 +42,25 @@ export interface JournalpostSakFerdigstiltData extends SakEventData {
 export const SakEventType = {
   journalpostSakFerdigstilt: 'journalpostSakFerdigstilt',
 } as const
-export type SakEventType = keyof typeof SakEventType
+export type SakEventType = Enum<typeof SakEventType>
+
+const SakshendelseType = {
+  NYTT_DOKUMENT_JOURNALFØRT: 'NYTT_DOKUMENT_JOURNALFØRT',
+} as const
+export type SakshendelseType = Enum<typeof SakshendelseType>
+
+export const SakshendelseTypeLabel = {
+  [SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT]: 'Nytt dokument i saken',
+} as const satisfies Record<SakshendelseType, string>
+
+interface SakshendelseBase<Type extends SakshendelseType, Data extends object> extends HendelseBase<Type, Data> {
+  sakId: string
+}
+
+export interface NyttDokumentJournalførtData {
+  journalpostId: string
+  hoveddokumentId?: string
+  hoveddokumentTittel?: string
+}
+
+export type Sakshendelse = SakshendelseBase<'NYTT_DOKUMENT_JOURNALFØRT', NyttDokumentJournalførtData>

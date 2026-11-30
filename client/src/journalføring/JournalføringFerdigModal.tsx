@@ -43,7 +43,7 @@ export function JournalføringFerdigModal({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen} size="medium">
-      <Dialog.Popup position="center" closeOnOutsideClick={false}>
+      <Dialog.Popup position="center" closeOnOutsideClick={false} width="large">
         <Dialog.Header withClosebutton={false}>
           <Dialog.Title>
             <Heading level="1" size="small">
@@ -55,7 +55,16 @@ export function JournalføringFerdigModal({
           <Tekst>{modalmodell.melding}</Tekst>
         </Dialog.Body>
         <Dialog.Footer>
-          <HStack gap="space-16" align="center" justify="center">
+          <HStack gap="space-16" align="center" justify="center" wrap={false}>
+            <Button
+              variant="tertiary"
+              size="small"
+              onClick={() => {
+                navigerOgLukkModal('/personoversikt/oppgaver')
+              }}
+            >
+              Til personoversikten
+            </Button>
             <Button variant="tertiary" size="small" onClick={() => navigerOgLukkModal('/oppgaver/mine')}>
               Til mine oppgaver
             </Button>

@@ -91,6 +91,14 @@ export function Toppmeny() {
             <ActionMenu.Group label="Systemer og oppslagsverk">
               <ActionMenu.Item
                 as="a"
+                href="https://navikt.github.io/hotsak-frontend/"
+                target="_hotsakHjelp"
+                shortcut="Alt + K"
+              >
+                Hotsak dokumentasjon
+              </ActionMenu.Item>
+              <ActionMenu.Item
+                as="a"
                 href={window.appSettings.GOSYS_OPPGAVEBEHANDLING_URL}
                 target="gosys"
                 shortcut="Alt + P"

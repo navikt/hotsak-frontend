@@ -19,6 +19,11 @@ export const GLOBALE_HOTKEYS = {
     alt: true,
     description: 'Åpne Modia',
   },
+  åpneHotsakDokumentasjon: {
+    code: 'KeyK',
+    alt: true,
+    description: 'Hotsak dokumentasjon',
+  },
   visHurtigtaster: {
     code: 'KeyH',
     alt: true,

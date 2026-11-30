@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="284" viewBox="0 0 320 284" role="img" aria-labelledby="tittel">
+  <title id="tittel">Fysisk 10 pluss Bestilt 4 pluss Anmodet eksternt 0 pluss Anmodet internt 1 minus Behovsmeldt 3 minus Reservert 2 minus Restordre 1 er lik På lager 9</title>
+  <rect width="320" height="284" rx="8" fill="#ffffff" stroke="#d9e2ec" />
+  <g font-family="'Source Sans 3', 'Source Sans Pro', Arial, sans-serif" font-size="17" fill="#1e2b3c">
+    <g>
+      <text x="44" y="38">Fysisk</text>
+      <text x="20" y="66">+</text>
+      <text x="44" y="66">Bestilt</text>
+      <text x="20" y="94">+</text>
+      <text x="44" y="94">Anmodet eksternt</text>
+      <text x="20" y="122">+</text>
+      <text x="44" y="122">Anmodet internt</text>
+      <text x="20" y="150">−</text>
+      <text x="44" y="150">Behovsmeldt</text>
+      <text x="20" y="178">−</text>
+      <text x="44" y="178">Reservert</text>
+      <text x="20" y="206">−</text>
+      <text x="44" y="206">Restordre</text>
+    </g>
+    <g text-anchor="end">
+      <text x="296" y="38">10</text>
+      <text x="296" y="66">4</text>
+      <text x="296" y="94">0</text>
+      <text x="296" y="122">1</text>
+      <text x="296" y="150">3</text>
+      <text x="296" y="178">2</text>
+      <text x="296" y="206">1</text>
+    </g>
+    <line x1="16" y1="222" x2="304" y2="222" stroke="#1e2b3c" stroke-width="1.5" />
+    <g font-weight="700">
+      <text x="20" y="248">=</text>
+      <text x="44" y="248">På lager</text>
+      <text x="296" y="248" text-anchor="end">9</text>
+    </g>
+    <line x1="16" y1="262" x2="304" y2="262" stroke="#1e2b3c" stroke-width="1.5" />
+    <line x1="16" y1="267" x2="304" y2="267" stroke="#1e2b3c" stroke-width="1.5" />
+  </g>
+</svg>

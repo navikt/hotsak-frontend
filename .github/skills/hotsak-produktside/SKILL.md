@@ -43,7 +43,7 @@ Utvikleren har bedt om å fjerne disse. Ikke legg dem tilbake:
 ## Spørsmål og svar (FAQ)
 
 - Innholdet ligger i `product-site/faq.md`, slik at produktleder kan redigere uten HTML. `faq.js` henter fila og viser den med `faq-parser.mjs`.
-- `#` = gruppe, `##` = spørsmål, teksten under = svar. Tillatt: avsnitt, `**fet**`, `*kursiv*`, `[lenke](adresse)`, punktlister med `- ` og linjeskift med `\` til slutt i linjen. Minus først i en linje skrives `−`, ellers blir linjen et punkt i en liste. Alt annet gir feil.
+- `#` = gruppe, `##` = spørsmål, teksten under = svar. Tillatt: avsnitt, `**fet**`, `*kursiv*`, `[lenke](adresse)`, punktlister med `- ` og bilder alene på en linje med `![beskrivelse](assets/fil)`. Ingen linjeskift i avsnitt: Prettier gjør linjer som starter med `+` eller `-` om til punktlister, så regnestykker lages som SVG-bilde i `assets/`. Alt annet gir feil.
 - Hvert spørsmål får en id fra teksten, så `faq.html#<id>` åpner spørsmålet direkte.
 - Valider alltid: `node product-site/scripts/valider-faq.mjs`. Samme sjekk kjører i jobben «Valider spørsmål og svar» i `pages.yaml` på pull requests og før publisering. Den sjekker også at relative lenker og ankre finnes.
 - Utvider du Markdown-støtten, endre `faq-parser.mjs` (brukes både i nettleseren og i valideringen) og oppdater `product-site/FAQ-GUIDE.md`.

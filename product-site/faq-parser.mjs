@@ -1,6 +1,6 @@
 // Enkel Markdown-parser for faq.md. Brukes både i nettleseren (faq.js) og i valideringen (scripts/valider-faq.mjs).
-// Støtter: # gruppe, ## spørsmål, avsnitt, linjeskift med \ til slutt i linjen, **fet**, *kursiv*,
-// [lenke](adresse) og punktlister med "- ".
+// Støtter: # gruppe, ## spørsmål, avsnitt, **fet**, *kursiv*, [lenke](adresse), punktlister med "- "
+// og bilder på egen linje med ![beskrivelse](adresse).
 
 export function parseFaq(markdown) {
   const errors = []
@@ -75,6 +75,13 @@ export function parseFaq(markdown) {
       return
     }
 
+    const image = /^!\[([^\]]+)\]\(([^)\s]+)\)$/.exec(line)
+    if (image) {
+      closeBlocks()
+      question.blocks.push({ type: 'image', alt: image[1], src: image[2], line: lineNumber })
+      return
+    }
+
     const inlineError = checkInline(line)
     if (inlineError) {
       errors.push({ line: lineNumber, message: inlineError })
@@ -99,8 +106,6 @@ export function parseFaq(markdown) {
     if (!paragraph) {
       paragraph = { type: 'paragraph', text: line, line: lineNumber }
       question.blocks.push(paragraph)
-    } else if (paragraph.text.endsWith('\\')) {
-      paragraph.text = `${paragraph.text.slice(0, -1).trimEnd()}\n${line}`
     } else {
       paragraph.text += ` ${line}`
     }
@@ -129,6 +134,10 @@ export function links(faq) {
   for (const g of faq.groups) {
     for (const q of g.questions) {
       for (const block of q.blocks) {
+        if (block.type === 'image') {
+          result.push({ href: block.src, line: block.line })
+          continue
+        }
         const texts = block.type === 'list' ? block.items : [block.text]
         for (const text of texts) {
           for (const match of text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
@@ -154,11 +163,11 @@ ${g.questions.map(renderQuestion).join('\n')}
 
 function renderQuestion(q) {
   const blocks = q.blocks
-    .map((b) =>
-      b.type === 'list'
-        ? `<ul>${b.items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`
-        : `<p>${b.text.replace(/\\$/, '').split('\n').map(renderInline).join('<br />')}</p>`
-    )
+    .map((b) => {
+      if (b.type === 'list') return `<ul>${b.items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`
+      if (b.type === 'image') return `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt)}" />`
+      return `<p>${renderInline(b.text)}</p>`
+    })
     .join('\n')
   return `<details id="${q.id}">
   <summary>${escapeHtml(q.title)}</summary>
@@ -179,6 +188,7 @@ function renderInline(text) {
 }
 
 function checkInline(line) {
+  if (line.includes('![')) return 'Bilder må stå alene på en egen linje: ![beskrivelse](adresse).'
   if (/\[[^\]]+\]\([^)]*\(/.test(line)) {
     return 'Lenker kan ikke inneholde parenteser i adressen.'
   }

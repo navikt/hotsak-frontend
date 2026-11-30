@@ -4,7 +4,7 @@ SLIK LEGGER DU TIL ET SPØRSMÅL
 - ## Spørsmål? lager et nytt spørsmål. Svaret skriver du rett under.
 - La det være en tom linje mellom avsnitt.
 - **fet tekst**, *kursiv*, [lenketekst](adresse) og punktlister med "- " er lov.
-- Skriv \ til slutt i en linje for å få linjeskift i samme avsnitt.
+- Bilder skriver du på en egen linje: ![beskrivelse av bildet](assets/bilde.svg)
 - Ikke skriv HTML.
 Mer hjelp: se FAQ-GUIDE.md i samme mappe.
 -->
@@ -125,16 +125,8 @@ Når du sender et brev om å innhente opplysninger, kan du velge **Sett på vent
 
 ## Hvordan regnes lagerstatus ut når jeg endrer hjelpemiddel?
 
-Når du trykker **Endre** på et hjelpemiddel i saken, kan du se alternative produkter under **Alternativer på lager**. Antallet på lager gjelder lagrene til din hjelpemiddelsentral. **Fysisk** er antallet som står på lageret nå. Hotsak regner det ut slik:
+Når du trykker **Endre** på et hjelpemiddel i saken, kan du se alternative produkter under **Alternativer på lager**. Antallet på lager gjelder lagrene til din hjelpemiddelsentral. **Fysisk** er antallet som står på lageret nå. Her er et eksempel på hvordan Hotsak regner det ut:
 
-**Fysisk**\
+![Eksempel på utregning: Fysisk 10, pluss Bestilt 4, Anmodet eksternt 0 og Anmodet internt 1, minus Behovsmeldt 3, Reservert 2 og Restordre 1, er lik På lager 9.](assets/lagerstatus-utregning.svg)
 
-- **Bestilt**\
-- **Anmodet eksternt**\
-- **Anmodet internt**\
-  − **Behovsmeldt**\
-  − **Reservert**\
-  − **Restordre**\
-  = **På lager**
-
-Trykk på spørsmålstegnet ved lagerstatusen for å se tallene for hvert produkt. Øverst i vinduet ser du når lagerstatusen sist ble oppdatert.
+Hvert produkt vises på et eget kort. For hvert lager står resultatet av utregningen, for eksempel «9 stk på lager». Trykk på spørsmålstegnet ved siden av antallet for å se utregningen for produktet. Øverst i vinduet ser du når lagerstatusen sist ble oppdatert.

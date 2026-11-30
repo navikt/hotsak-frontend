@@ -424,8 +424,15 @@ figcaption {
 .faq-answer ul {
   margin: 0.5rem 0 0;
 }
+.faq-answer img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 0.75rem;
+}
 .faq-answer p + p,
-.faq-answer ul + p {
+.faq-answer ul + p,
+.faq-answer img + p {
   margin-top: 0.75rem;
 }
 .faq-list details {

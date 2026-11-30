@@ -32,33 +32,25 @@ Vil du legge til et spørsmål i en gruppe som finnes, skriver du det under de a
 
 ## Dette kan du bruke i svarene
 
-| Du skriver | Det blir |
-| --- | --- |
-| `**Koble til sak**` | **Koble til sak** (fet skrift) |
-| `*viktig*` | *viktig* (kursiv) |
-| `[Les om journalføring](journalforing.html)` | En lenke til en annen side på produktsiden |
-| `[Les om journalføring](journalforing.html#innsyn)` | En lenke til et bestemt avsnitt |
-| `[Les rutinen](https://navno.sharepoint.com/...)` | En lenke til en ekstern side som åpnes i ny fane |
-| `- Første punkt` | En punktliste. Hver linje som starter med `- `, blir et nytt punkt |
-| `Første linje\` | Et linjeskift. Skriv `\` til slutt i linjen, så starter neste linje på en ny linje i samme avsnitt |
-| En tom linje | Et nytt avsnitt |
+| Du skriver                                          | Det blir                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `**Koble til sak**`                                 | **Koble til sak** (fet skrift)                                                 |
+| `*viktig*`                                          | _viktig_ (kursiv)                                                              |
+| `[Les om journalføring](journalforing.html)`        | En lenke til en annen side på produktsiden                                     |
+| `[Les om journalføring](journalforing.html#innsyn)` | En lenke til et bestemt avsnitt                                                |
+| `[Les rutinen](https://navno.sharepoint.com/...)`   | En lenke til en ekstern side som åpnes i ny fane                               |
+| `- Første punkt`                                    | En punktliste. Hver linje som starter med `- `, blir et nytt punkt             |
+| `![Beskrivelse av bildet](assets/bilde.svg)`        | Et bilde. Skriv det alene på en egen linje, og legg bildefila i mappa `assets` |
+| En tom linje                                        | Et nytt avsnitt                                                                |
 
-Et linjeskift passer for regnestykker og andre korte linjer som hører sammen:
-
-```markdown
-**Fysisk**\
-+ **Bestilt**\
-− **Reservert**\
-= **På lager**
-```
-
-Bruk minustegnet `−` i stedet for bindestrek (`-`) først i en linje. En linje som starter med `- `, blir et punkt i en liste.
+Beskrivelsen i hakeparentesene leses opp for dem som bruker skjermleser. Skriv det bildet viser.
 
 ## Dette kan du ikke bruke
 
 - `###` eller flere `#`. Bruk bare `#` for grupper og `##` for spørsmål.
 - Nummererte lister (`1.`, `2.`). Bruk punktliste med `- `.
-- Tabeller, sitater (`>`), bilder og HTML (`<b>`, `<br>` og lignende).
+- Tabeller, sitater (`>`) og HTML (`<b>`, `<br>` og lignende).
+- Linjeskift inne i et avsnitt. Lag et nytt avsnitt, en punktliste eller et bilde. Regnestykker passer best som bilde.
 
 ## Tips
 

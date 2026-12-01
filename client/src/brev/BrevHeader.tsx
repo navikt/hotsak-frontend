@@ -10,7 +10,7 @@ import { usePerson, type UsePersonResponse } from '../personoversikt/usePerson.t
 import { FeatureToggle } from '../unleash/FeatureToggle.ts'
 import { formaterNavn, storForbokstavIOrd } from '../utils/formater.ts'
 import { erFormidlerAlltidMottaker, isVedtaksbrev } from './brevSelectors.ts'
-import { type Brev, BrevmalTekst, type BrevmottakerResponse } from './brevTyper.ts'
+import { type Brev, Brevmal, BrevmalTekst, type BrevmottakerResponse } from './brevTyper.ts'
 import { DelKopiMedFormidler } from './DelKopiMedFormidler.tsx'
 import { useBrevmottakere } from './useBrev.ts'
 import { type BrukerSomMottaker } from './useBrukerSomMottaker.ts'
@@ -46,6 +46,19 @@ export function BrevHeader({
   const brukerMottaker = data && data.brevmottakere?.find((m) => m.mottakertype === 'BRUKER')
   const brukerPersonInfo = usePerson(brukerMottaker?.fnr)
   const valgtBrev = brev.find((b) => b.brevId === valgtBrevId)
+  const innhentingsbrevManglerFormidler =
+    !!data &&
+    !data.brevmottakere?.some((m) => m.mottakertype === 'FORMIDLER') &&
+    valgtBrev?.brevmal === Brevmal.BREVEDITOR_INNHENTE_OPPLYSNINGER
+
+  const [mangletFormidler, setMangletFormidler] = useState(false)
+
+  if (innhentingsbrevManglerFormidler !== mangletFormidler) {
+    setMangletFormidler(innhentingsbrevManglerFormidler)
+    if (innhentingsbrevManglerFormidler) {
+      setInnstillingerÅpen(true)
+    }
+  }
 
   return (
     <Box borderRadius="12" marginBlock="space-0 space-4">

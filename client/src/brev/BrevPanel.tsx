@@ -68,6 +68,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const kanAngreBrev = valgtBrev?.kanAngreBrev && !oppgaveErAvsluttet && oppgaveErUnderBehandlingAvInnloggetAnsatt
   const { data: brevmottakere } = useBrevmottakere(valgtBrev?.brevId)
   const formidlerMottaker = brevmottakere && brevmottakere.brevmottakere?.find((m) => m.mottakertype === 'FORMIDLER')
+  const innhentingsbrevManglerFormidler = erInnhentingsbrev && !formidlerMottaker
 
   const kanRedigere =
     !!valgtBrev &&
@@ -198,7 +199,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
       )}
       {kanRedigere && brevUtenVedtak && (
         <Button
-          variant="primary"
+          variant={innhentingsbrevManglerFormidler ? 'secondary' : 'primary'}
           size="small"
           disabled={erInnhentingsbrev && !brukerSomMottaker.kanSende}
           onClick={handleSendBrev}

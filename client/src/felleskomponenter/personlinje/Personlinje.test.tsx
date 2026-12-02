@@ -1,38 +1,58 @@
 import '@testing-library/jest-dom'
 
-import { render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import { lagPerson } from '../../mocks/data/PersonStore.ts'
-import { PersonContext } from '../../personoversikt/PersonContext.tsx'
+import { usePersonContext } from '../../personoversikt/PersonContext.tsx'
+import { PersonProvider } from '../../personoversikt/PersonProvider.tsx'
 import { Personlinje } from './Personlinje.tsx'
 
-const opprinneligPerson = { ...lagPerson(), fnr: '01010199999' }
-const valgtFnr = '02020299999'
+const person = { ...lagPerson(), fnr: '01010199999' }
+const søktFnr = '02020299999'
+
+let settRotFnr: (fnr: string) => void
+
+function RotFnr() {
+  const { fodselsnummer, setFodselsnummer } = usePersonContext()
+  settRotFnr = setFodselsnummer
+  return <output aria-label="Aktivt fødselsnummer">{fodselsnummer}</output>
+}
 
 function TestPersonlinje({ vis = true }: { vis?: boolean }) {
-  const [fodselsnummer, setFodselsnummer] = useState(valgtFnr)
-
   return (
     <MemoryRouter>
-      <PersonContext value={{ fodselsnummer, setFodselsnummer }}>
-        <output aria-label="Aktivt fødselsnummer">{fodselsnummer}</output>
-        {vis && <Personlinje person={opprinneligPerson} loading={false} />}
-      </PersonContext>
+      <PersonProvider initialFnr="">
+        <RotFnr />
+        {vis && (
+          <PersonProvider initialFnr={person.fnr}>
+            <Personlinje person={person} loading={false} />
+          </PersonProvider>
+        )}
+      </PersonProvider>
     </MemoryRouter>
   )
 }
 
+const aktivt = () => screen.getByRole('status', { name: 'Aktivt fødselsnummer' })
+
 describe('Personlinje', () => {
-  it('endrer ikke valgt fødselsnummer når en person vises eller fjernes', () => {
+  it('setter personen som vises som aktiv person, også fra en nøstet PersonProvider', () => {
+    render(<TestPersonlinje />)
+    expect(aktivt()).toHaveTextContent(person.fnr)
+  })
+
+  it('tømmer aktiv person når personlinjen fjernes', () => {
     const { rerender } = render(<TestPersonlinje />)
-    const aktivt = () => screen.getByRole('status', { name: 'Aktivt fødselsnummer' })
-
-    expect(aktivt()).toHaveTextContent(valgtFnr)
-
     rerender(<TestPersonlinje vis={false} />)
-    expect(aktivt()).toHaveTextContent(valgtFnr)
+    expect(aktivt()).toBeEmptyDOMElement()
+  })
+
+  it('beholder fødselsnummer som er byttet siden, f.eks. fra søk', () => {
+    const { rerender } = render(<TestPersonlinje />)
+    act(() => settRotFnr(søktFnr))
+    rerender(<TestPersonlinje vis={false} />)
+    expect(aktivt()).toHaveTextContent(søktFnr)
   })
 })

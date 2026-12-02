@@ -84,6 +84,18 @@ test.describe('Aktiv person ved navigering', () => {
     await forventIngenPersonlinje(page)
   })
 
+  test('personoversikten beholder personen på fanen Dokumenter, som setter search params', async ({ page }) => {
+    await page.goto('/oppgaver/enhetens')
+    await søkPåPerson(page, fnr)
+
+    await page.getByRole('tab', { name: 'Dokumenter' }).click()
+    await expect(page).toHaveURL(/\/personoversikt\/dokumenter\?.*dpn=1/)
+    await forventPersonlinje(page, fnr)
+
+    await page.getByRole('tab', { name: 'Oppgaver' }).click()
+    await forventPersonlinje(page, fnr)
+  })
+
   test('saksbildet og personoversikten husker personen via oppgavelisten', async ({ page }) => {
     await åpneSak(page)
     const sakFnr = await lesFnrFraPersonlinje(page)

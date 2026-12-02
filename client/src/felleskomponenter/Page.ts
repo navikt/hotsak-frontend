@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 
 export interface PageRequest {
   pageNumber: number
@@ -38,6 +38,7 @@ export function usePageRequest(
   pageSizeName = 'size'
 ) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
 
   const pageNumber = toPositiveInt(searchParams.get(pageNumberName), 1)
   const pageSize = toPositiveInt(searchParams.get(pageSizeName), defaultPageSize)
@@ -46,18 +47,24 @@ export function usePageRequest(
 
   // setSearchParams changes identity whenever the URL changes; keep the latest in a ref
   const setSearchParamsRef = useRef(setSearchParams)
+  // Bevar router-state (f.eks. fnr i personoversikten) når bare search params endres
+  const stateRef = useRef(location.state)
   useLayoutEffect(() => {
     setSearchParamsRef.current = setSearchParams
-  }, [setSearchParams])
+    stateRef.current = location.state
+  }, [setSearchParams, location.state])
 
   const setPageRequest = useCallback(
     (next: Partial<PageRequest>) => {
-      setSearchParamsRef.current((prev) => {
-        const params = new URLSearchParams(prev)
-        if (next.pageNumber !== undefined) params.set(pageNumberName, String(next.pageNumber))
-        if (next.pageSize !== undefined) params.set(pageSizeName, String(next.pageSize))
-        return params
-      })
+      setSearchParamsRef.current(
+        (prev) => {
+          const params = new URLSearchParams(prev)
+          if (next.pageNumber !== undefined) params.set(pageNumberName, String(next.pageNumber))
+          if (next.pageSize !== undefined) params.set(pageSizeName, String(next.pageSize))
+          return params
+        },
+        { state: stateRef.current }
+      )
     },
     [pageNumberName, pageSizeName]
   )

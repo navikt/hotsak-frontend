@@ -27,6 +27,8 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
 - Tilskudd (pengestøtte) er `SØKNAD` med søknadslinje `TILSKUDD_RIMELIGE_HJELPEMIDLER`, sjekket med `harTilskudd` i `useSaksregler`. Søknadslinjer finnes bare på `Sak` fra `useSak`, ikke på `oppgave.sak`.
 - Modaler i saksbildet: state og `modalVelger` i `sak/Sak.tsx`, og `InfoModal` for rene beskjeder (se `ResultatManglerModal`). Hurtigtaster i `sak/hotkeys/useSakHotkeys.ts` må følge de samme reglene som knappene.
+- `PersonProvider` kan nøstes. Toppmeny/Modia leser rot-konteksten, og bare `setFodselsnummer` går oppover (ikke `initialFnr`). `Personlinje` synker personen opp og tømmer ved unmount.
+- Personoversikten leser fnr bare fra router-state (`history.state`), ikke URL, context eller localStorage. Naviger dit med `useNavigerTilPersonoversikt` eller `personoversiktState` (`personoversikt/personoversiktNavigering.ts`). Ikke sett aktiv person ved navigering. Det gjør `Personlinje` når personen vises.
 - Skjema: validering hører til den aktive flyten. Vis feil på feltet. Ikke send skjemaet ved Enter. Journalføring sendes med knappen og venter på svaret.
 - Scrolling er avgrenset til panelet: bare innholdet (for eksempel dokument-iframe) skal scrolle, ikke det resizable panelet.
 - Eksperimentell eller dev-only funksjonalitet skal styres med miljø eller toggle. Sjekk at nye felt ikke sendes med i payload i prod.
@@ -50,7 +52,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 
 ## Verktøy og sandkasse (cplt)
 
-- Tester: `pnpm run test:copilot` og `pnpm run e2e:copilot`. Disse leser ikke `.env`. Enkeltfiler: `VITE_ENV_DIR=.testenv npx vitest --run <sti>`.
+- Tester: `pnpm run test:copilot` og `pnpm run e2e:copilot`. Disse leser ikke `.env`. Enkeltfiler: `VITE_ENV_DIR=.testenv npx vitest --run <sti>`. `pnpm run e2e:copilot -- <spec>` kjører hele suiten. Kjør `./node_modules/.bin/playwright test <spec>` med de samme miljøvariablene.
 - Python er sperret i cplt. Bruk edit-verktøyet til filendringer.
 - `client/.env` er sperret (content exclusion). Ikke prøv å lese den. `pnpm run build` og `vite build` feiler derfor. Verifiser med `tsc -b` og `pnpm run lint`.
 - `/usr/local/bin/pnpm` (corepack) gir EPERM i cplt. Kjør `export PATH=~/Library/pnpm/bin:$PATH` først. Playwright sin webServer starter `pnpm run dev`. Gir også `~/Library/pnpm/bin/node` EPERM, kan ingen tester kjøres. Si fra og be utvikleren kjøre dem.

@@ -2,6 +2,7 @@ import { HStack, Label, Skeleton, Tag } from '@navikt/ds-react'
 import { Children, ReactNode, useEffect } from 'react'
 
 import { usePersonContext } from '../../personoversikt/PersonContext.tsx'
+import { personoversiktState, personoversiktSti } from '../../personoversikt/personoversiktNavigering.ts'
 import { Adressebeskyttelse, AdressebeskyttelseAlert, Person } from '../../types/types.internal.ts'
 import { beregnAlder, formaterDato } from '../../utils/dato.ts'
 import { formaterFødselsnummer, formaterNavn, formaterTelefonnummer } from '../../utils/formater.ts'
@@ -39,8 +40,8 @@ export function Personlinje(props: PersonlinjeProps) {
       <Element>
         <Label
           as={RouterLink}
-          to="/personoversikt/oppgaver"
-          onClick={() => fnr && setFodselsnummer(fnr)}
+          to={personoversiktSti}
+          state={fnr ? personoversiktState(fnr) : undefined}
           size="small"
           aria-live="polite"
         >

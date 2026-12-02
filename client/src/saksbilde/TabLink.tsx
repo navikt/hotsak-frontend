@@ -10,7 +10,7 @@ export interface TabLinkProps {
 
 export function TabLink({ children, to, icon }: TabLinkProps) {
   const navigate = useNavigate()
-  const { search } = useLocation()
+  const { search, state } = useLocation()
   return (
     <Tabs.Tab
       value={to}
@@ -18,10 +18,7 @@ export function TabLink({ children, to, icon }: TabLinkProps) {
       icon={icon}
       data-href={to}
       onClick={() => {
-        navigate({
-          pathname: to,
-          search,
-        })
+        navigate({ pathname: to, search }, { state })
       }}
     />
   )

@@ -6,7 +6,7 @@ import { Link, type To, useLocation, useNavigate } from 'react-router'
 import { HurtigtasterModal } from '../hotkeys/HurtigtasterModal.tsx'
 import { useGlobaleHotkeys } from '../hotkeys/useGlobaleHotkeys.ts'
 import { useHurtigtasterModal } from '../hotkeys/useHurtigtasterModal.tsx'
-import { usePersonContext } from '../personoversikt/PersonContext'
+import { useNavigerTilPersonoversikt } from '../personoversikt/personoversiktNavigering.ts'
 import { useUmami } from '../sporing/useUmami.ts'
 import { AnsattGruppe } from '../tilgang/Ansatt.ts'
 import { useInnloggetAnsatt, useTilgangContext } from '../tilgang/useTilgang.ts'
@@ -27,7 +27,7 @@ export function Toppmeny() {
   const valgtEnhet = innloggetAnsatt.gjeldendeEnhet
   const erTeamdigihot = erMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)
   const { erIkkeProd } = useMiljø()
-  const { setFodselsnummer } = usePersonContext()
+  const navigerTilPersonoversikt = useNavigerTilPersonoversikt()
   const navigate = useNavigate()
   const [darkMode, setDarkMode] = useDarkMode()
   const [julemodus, setJulemodus] = useJulemodus()
@@ -41,8 +41,7 @@ export function Toppmeny() {
   const handleSearch = (value: string) => {
     const fnrEllerSakId = fjernMellomrom(value)
     if (fnrEllerSakId.length === 11) {
-      setFodselsnummer(fnrEllerSakId)
-      navigate('/personoversikt/oppgaver')
+      navigerTilPersonoversikt(fnrEllerSakId)
     } else {
       navigate(`/sak/${fnrEllerSakId}`)
     }
@@ -51,7 +50,7 @@ export function Toppmeny() {
   return (
     <>
       <InternalHeader className={classes.root}>
-        <InternalHeader.Title as="a" href="/" className={classes.title}>
+        <InternalHeader.Title as={Link} to="/" className={classes.title}>
           <Julehatt />
           Hotsak
         </InternalHeader.Title>

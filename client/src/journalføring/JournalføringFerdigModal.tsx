@@ -7,6 +7,7 @@ import { finnModalvariant, finnStiTilSak, lagJournalføringFerdigModalmodell } f
 import { type JournalføringResponse, type TilordnetEnhet } from './journalføringTypes.ts'
 import { useJournalpostSakFerdigstiltHendelse } from './useJournalpostSakFerdigstiltHendelse.ts'
 import { usePersonContext } from '../personoversikt/PersonContext.tsx'
+import { useNavigerTilPersonoversikt } from '../personoversikt/personoversiktNavigering.ts'
 
 interface JournalføringFerdigModalProps {
   open: boolean
@@ -28,7 +29,8 @@ export function JournalføringFerdigModal({
   const navigate = useNavigate()
 
   const { journalpostSakFerdigstilt } = useJournalpostSakFerdigstiltHendelse(resultat?.sakId)
-  const { fodselsnummer, setFodselsnummer } = usePersonContext()
+  const { fodselsnummer } = usePersonContext()
+  const navigerTilPersonoversikt = useNavigerTilPersonoversikt()
 
   useEffect(() => {
     if (journalpostSakFerdigstilt) {
@@ -58,14 +60,7 @@ export function JournalføringFerdigModal({
         </Dialog.Body>
         <Dialog.Footer>
           <HStack gap="space-16" align="center" justify="center" wrap={false}>
-            <Button
-              variant="tertiary"
-              size="small"
-              onClick={() => {
-                setFodselsnummer(fodselsnummer)
-                navigerOgLukkModal('/personoversikt/oppgaver')
-              }}
-            >
+            <Button variant="tertiary" size="small" onClick={() => navigerTilPersonoversikt(fodselsnummer)}>
               Til personoversikten
             </Button>
             <Button variant="tertiary" size="small" onClick={() => navigerOgLukkModal('/oppgaver/mine')}>

@@ -17,14 +17,14 @@ import { select } from '../utils/select.ts'
 import { DokumentoversiktPerson } from './DokumentoversiktPerson.tsx'
 import { HjelpemiddeloversiktTable } from './HjelpemiddeloversiktTable.tsx'
 import { OppgaveoversiktPerson } from './OppgaveoversiktPerson.tsx'
-import { usePersonContext } from './PersonContext'
+import { usePersonoversiktFnr } from './personoversiktNavigering.ts'
 import { PersonoversiktTabs } from './PersonoversiktTabs.tsx'
 import { Saksoversikt } from './Saksoversikt'
 import { usePerson } from './usePerson'
 import { useSaksoversikt } from './useSaksoversikt.ts'
 
 function PersonoversiktContent() {
-  const { fodselsnummer } = usePersonContext()
+  const fodselsnummer = usePersonoversiktFnr()
   const { personInfo, error: personInfoError, isLoading: personInfoLoading } = usePerson(fodselsnummer)
   const { saksoversikt, error, isLoading } = useSaksoversikt(fodselsnummer)
   const {

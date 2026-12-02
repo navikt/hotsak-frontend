@@ -54,11 +54,11 @@ export const SakKontrollPanel = () => {
               Søknad
             </ToggleKnapp>
           )}
-          {
+          {!erBestilling && (
             <ToggleKnapp selected={dokumentPanel.visible} onToggle={() => toggleDokumentPanel()}>
               Dokument
             </ToggleKnapp>
-          }
+          )}
           {erBestilling && !erPapirsøknad && (
             <ToggleKnapp selected={søknadPanel.visible} onToggle={() => toggleSøknadPanel()}>
               Bestilling

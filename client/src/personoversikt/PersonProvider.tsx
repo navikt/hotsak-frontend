@@ -11,15 +11,15 @@ export function PersonProvider({
   children: ReactNode
 }) {
   const [fodselsnummer, setState] = useState(initialFnr)
-  const parent = useContext(PersonContext)
+  const parentSetFodselsnummer = useContext(PersonContext)?.setFodselsnummer
 
   const setFodselsnummer = useCallback(
-    (fnr: string) => {
-      sessionFnr.set(fnr)
+    (fnr: string | ((gjeldende: string) => string)) => {
+      if (typeof fnr === 'string') sessionFnr.set(fnr)
       setState(fnr)
-      parent?.setFodselsnummer?.(fnr)
+      parentSetFodselsnummer?.(fnr)
     },
-    [parent]
+    [parentSetFodselsnummer]
   )
 
   const value = useMemo(() => ({ fodselsnummer, setFodselsnummer }), [fodselsnummer, setFodselsnummer])

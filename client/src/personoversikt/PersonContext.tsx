@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 export interface PersonContextType {
   fodselsnummer: string
-  setFodselsnummer(fnr: string): void
+  setFodselsnummer(fnr: string | ((gjeldende: string) => string)): void
 }
 
 export const PersonContext = createContext<PersonContextType | null>(null)

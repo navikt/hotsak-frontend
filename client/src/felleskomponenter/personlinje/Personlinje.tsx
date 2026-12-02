@@ -1,5 +1,5 @@
 import { HStack, Label, Skeleton, Tag } from '@navikt/ds-react'
-import { Children, ReactNode } from 'react'
+import { Children, ReactNode, useEffect } from 'react'
 
 import { usePersonContext } from '../../personoversikt/PersonContext.tsx'
 import { Adressebeskyttelse, AdressebeskyttelseAlert, Person } from '../../types/types.internal.ts'
@@ -20,6 +20,14 @@ export function Personlinje(props: PersonlinjeProps) {
   const { person, loading, skjulTelefonnummer = false } = props
 
   const { setFodselsnummer } = usePersonContext()
+  const personFnr = person?.fnr
+
+  // Gjør personen som vises tilgjengelig for f.eks. Modia i toppmenyen, og tøm ved unmount hvis ingen har byttet person siden.
+  useEffect(() => {
+    if (!personFnr) return
+    setFodselsnummer(personFnr)
+    return () => setFodselsnummer((gjeldende) => (gjeldende === personFnr ? '' : gjeldende))
+  }, [personFnr, setFodselsnummer])
 
   if (loading) return <LasterPersonlinje />
   if (!person) return <Container />

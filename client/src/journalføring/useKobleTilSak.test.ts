@@ -65,7 +65,7 @@ describe('lagSakvalg', () => {
 
   it('filtrerer bort irrelevante eller ufullstendige saker', () => {
     const resultat = lagSakvalg(
-      [sak('bestilling', '2025-01-01T00:00:00Z', Saksstatus.FERDIGBEHANDLET, Sakstype.BESTILLING)],
+      [],
       [
         { ...fagsak('feil-tema'), tema: 'AAP' },
         { ...fagsak('hjelpemidler', 'HJELPEMIDLER'), tema: 'HJE' },

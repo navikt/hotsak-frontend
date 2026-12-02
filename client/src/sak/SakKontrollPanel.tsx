@@ -1,5 +1,4 @@
 import { Chips, HStack } from '@navikt/ds-react'
-import { useFlag } from '@unleash/proxy-client-react'
 import clsx from 'clsx'
 
 import { useOppgaveContext } from '../oppgave/OppgaveContext.ts'
@@ -7,7 +6,6 @@ import { SaksbildeMenu } from '../saksbilde/SaksbildeMenu.tsx'
 import { useSakId } from '../saksbilde/useSak.ts'
 import { useSaksregler } from '../saksregler/useSaksregler.ts'
 import globalStyles from '../styles/shared.module.css'
-import { FeatureToggle } from '../unleash/FeatureToggle.ts'
 import { GjenståendeOverfør } from './behandling/behandlingTyper'
 import { useBehandling } from './behandling/useBehandling'
 import { useNotater } from './notat/useNotater.tsx'
@@ -30,7 +28,6 @@ export const SakKontrollPanel = () => {
   const { gjeldendeBehandling } = useBehandling()
   const { harUtkast: harNotatUtkast } = useNotater(sakId)
   const { erBestilling, erPapirsøknad } = useSaksregler()
-  const erJournalføringPilot = useFlag(FeatureToggle.journalforing)
 
   const gjenståendeForOverføringTilGosys = gjeldendeBehandling?.operasjoner.overfør.gjenstående || []
 
@@ -57,11 +54,11 @@ export const SakKontrollPanel = () => {
               Søknad
             </ToggleKnapp>
           )}
-          {erJournalføringPilot && !erBestilling && (
+          {
             <ToggleKnapp selected={dokumentPanel.visible} onToggle={() => toggleDokumentPanel()}>
               Dokument
             </ToggleKnapp>
-          )}
+          }
           {erBestilling && !erPapirsøknad && (
             <ToggleKnapp selected={søknadPanel.visible} onToggle={() => toggleSøknadPanel()}>
               Bestilling

@@ -92,9 +92,6 @@ export function NySakSkjema({
   const valgtBehandlingstype = watch('behandlingstype')
   const valgtBehandlingstema = watch('behandlingstema')
 
-  const { erIkkeProd } = useMiljø()
-  const erPilot = useFlag(FeatureToggle.journalforing) || erIkkeProd
-
   return (
     <VStack gap="space-20">
       <Heading level="2" size="small">
@@ -245,7 +242,7 @@ export function NySakSkjema({
         />
       </TextContainer>
 
-      {!erBarnebrilleSøknad && erPilot && (
+      {!erBarnebrilleSøknad && (
         <JournalføringSvartidsbrev
           oppgave={oppgave}
           mottattDato={valgtMottattDato}

@@ -15,9 +15,4 @@ describe('unleashConfig', () => {
   it('points at the same-origin BFF proxy, never directly at Unleash', () => {
     expect(unleashConfig.url.toString()).toBe(`${window.location.origin}/api/unleash`)
   })
-
-  it('lets bootstrap values win over any stale cached toggles', () => {
-    expect(unleashConfig.bootstrapOverride).toBe(true)
-    expect(unleashConfig.bootstrap?.length).toBeGreaterThan(0)
-  })
 })

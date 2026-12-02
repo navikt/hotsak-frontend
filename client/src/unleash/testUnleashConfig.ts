@@ -21,11 +21,13 @@ export const testUnleashConfig: IConfig = {
   disableMetrics: true,
   bootstrapOverride: true,
   bootstrap: [
+    /*
+    Eksempel på hvordan et flagg kan settes opp:
     {
       name: FeatureToggle.journalforing,
       enabled: true,
       variant: { name: 'disabled', enabled: false },
       impressionData: false,
-    },
+    },*/
   ],
 }

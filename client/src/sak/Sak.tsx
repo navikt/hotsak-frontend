@@ -1,22 +1,18 @@
 import { Box, HStack } from '@navikt/ds-react'
-import { useFlag } from '@unleash/proxy-client-react'
 import { useEffect, useRef, useState } from 'react'
 import { Group, Panel, useDefaultLayout } from 'react-resizable-panels'
 
 import { BrevPanel } from '../brev/BrevPanel.tsx'
 import { isBreveditorbrev, isVedtaksbrev } from '../brev/brevSelectors.ts'
 import { useBrevForSak } from '../brev/useBrev.ts'
-import { useDokumentContext } from '../dokument/DokumentContext.tsx'
 import { AsyncBoundary } from '../felleskomponenter/AsyncBoundary.tsx'
 import { Personlinje } from '../felleskomponenter/personlinje/Personlinje.tsx'
 import { Saksbehandlingsoppgave } from '../oppgave/oppgaveTypes.ts'
 import { usePerson } from '../personoversikt/usePerson.ts'
-import { useJournalposterInngående } from '../saksbilde/useJournalposter.ts'
 import { useKontonummer } from '../saksbilde/useKontonummer.ts'
 import { useSaksregler } from '../saksregler/useSaksregler.ts'
 import { Innsenderbehovsmelding } from '../types/BehovsmeldingTypes.ts'
 import { type Sak } from '../types/types.internal.ts'
-import { FeatureToggle } from '../unleash/FeatureToggle.ts'
 import BehandlingPanel from './behandling/BehandlingPanel.tsx'
 import {
   Gjenstående,
@@ -52,6 +48,7 @@ import { Sidebar } from './sidebars/Sidebar.tsx'
 import { VertikalIkonBar } from './sidebars/VertikalIkonBar.tsx'
 import { StickyBunnlinje } from './StickyBunnlinje.tsx'
 import { useSidebar } from './useSidebar.ts'
+import { useVelgFørsteDokumentForPapirsøknad } from './useVelgFørsteDokumentForPapirsøknad.ts'
 
 function SakContent({
   oppgave,
@@ -76,7 +73,7 @@ function SakContent({
   const { erPapirsøknad, erBestilling, harTilskudd } = useSaksregler()
   const mottakerFnr = harTilskudd ? utledPengestøtte(behovsmelding)?.mottaker.fnr : undefined
   const { manglerKontonummer } = useKontonummer(sak.sakId, mottakerFnr)
-  const erJournalføringPilot = useFlag(FeatureToggle.journalforing)
+  useVelgFørsteDokumentForPapirsøknad()
 
   const {
     panelState,
@@ -154,7 +151,6 @@ function SakContent({
         <Personlinje loading={personInfoLoading} person={personInfo} skjulTelefonnummer />
         <SakKontrollPanel />
       </HStack>
-      {erJournalføringPilot && <DokumentpanelInitialisering />}
       <Box
         marginBlock="space-8 space-0"
         marginInline="space-8"
@@ -181,7 +177,7 @@ function SakContent({
           <ResizablePanel
             panelId="dokumentpanel"
             panel={dokumentPanel}
-            visible={erJournalføringPilot && dokumentPanel.visible && !erBestilling}
+            visible={dokumentPanel.visible && !erBestilling}
           >
             <AvrundetPanel>
               <PapirsøknadPanel />
@@ -330,31 +326,4 @@ export default function Sak({
       <SakContent oppgave={oppgave} sak={sak} behovsmelding={behovsmelding} />
     </AsyncBoundary>
   )
-}
-
-//TODO: Ikke en komponent, bør skrives om
-function DokumentpanelInitialisering() {
-  const { dokumenter } = useJournalposterInngående()
-  const { setValgtDokument } = useDokumentContext()
-  const { erPapirsøknad } = useSaksregler()
-  const { panelDispatch } = useSakContext()
-  const harAutoÅpnetDokumentpanel = useRef(false)
-  const harValgtDokumentForPapirsøknad = useRef(false)
-
-  useEffect(() => {
-    if (erPapirsøknad && !harAutoÅpnetDokumentpanel.current) {
-      harAutoÅpnetDokumentpanel.current = true
-      panelDispatch({ type: 'SET_PANEL_VISIBILITY', panelId: 'dokumentpanel', visible: true })
-    }
-  }, [erPapirsøknad, panelDispatch])
-
-  useEffect(() => {
-    const førsteDokument = dokumenter[0]
-    if (erPapirsøknad && førsteDokument && !harValgtDokumentForPapirsøknad.current) {
-      harValgtDokumentForPapirsøknad.current = true
-      setValgtDokument({ journalpostId: førsteDokument.journalpostId, dokumentId: førsteDokument.dokumentId })
-    }
-  }, [dokumenter, erPapirsøknad, setValgtDokument])
-
-  return null
 }

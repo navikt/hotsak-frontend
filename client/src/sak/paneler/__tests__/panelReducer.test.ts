@@ -85,6 +85,11 @@ describe('panelReducer', () => {
       const state = createInitialPanelState(Sakstype.SØKNAD)
       expect(state.panels.dokumentpanel.visible).toBe(false)
     })
+
+    it('viser dokumentpanelet som default for papirsøknader', () => {
+      const state = createInitialPanelState(Sakstype.SØKNAD, true)
+      expect(state.panels.dokumentpanel.visible).toBe(true)
+    })
   })
 
   describe('hjelpefunksjoner', () => {

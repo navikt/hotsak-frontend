@@ -36,7 +36,7 @@ export const unleashConfig: IConfig = {
   disableMetrics: !unleashEnabled,
   bootstrap: Object.entries(FEATURE_TOGGLE_BOOTSTRAP).map(([name, enabled]) => ({
     name,
-    enabled: mswAktivert && name === FeatureToggle.journalforing ? true : enabled,
+    enabled: mswAktivert && enabled,
     variant: { name: 'disabled', enabled: false },
     impressionData: false,
   })),

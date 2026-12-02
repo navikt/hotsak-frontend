@@ -1,13 +1,10 @@
 import { ChevronDownIcon, ChevronUpIcon, PlusCircleIcon, TrashIcon } from '@navikt/aksel-icons'
 import { Box, Button, Checkbox, CheckboxGroup, Heading, HStack, Tabs, Tag, VStack } from '@navikt/ds-react'
 import { type ReactNode, useState } from 'react'
-import { useMiljø } from '../utils/useMiljø.ts'
 
-import { useFlag } from '@unleash/toolbar/next'
 import { Strek } from '../felleskomponenter/Strek.tsx'
 import { Etikett, Tekst } from '../felleskomponenter/typografi.tsx'
 import { usePerson, type UsePersonResponse } from '../personoversikt/usePerson.ts'
-import { FeatureToggle } from '../unleash/FeatureToggle.ts'
 import { formaterNavn, storForbokstavIOrd } from '../utils/formater.ts'
 import { erFormidlerAlltidMottaker, isVedtaksbrev } from './brevSelectors.ts'
 import { type Brev, Brevmal, BrevmalTekst, type BrevmottakerResponse } from './brevTyper.ts'
@@ -36,8 +33,6 @@ export function BrevHeader({
   onSlettUtkast,
   brukerSomMottaker,
 }: BrevHeaderProps) {
-  const { erIkkeProd } = useMiljø()
-  const erPilot = useFlag(FeatureToggle.journalforing) || erIkkeProd
   const [innstillingerÅpen, setInnstillingerÅpen] = useState(false)
   const { data } = useBrevmottakere(brev.find((b) => b.brevId === valgtBrevId)?.brevId)
   const erVedtaksbrevValgt = brev.some((b) => b.brevId === valgtBrevId && isVedtaksbrev(b))
@@ -62,29 +57,27 @@ export function BrevHeader({
 
   return (
     <Box borderRadius="12" marginBlock="space-0 space-4">
-      {erPilot && (
-        <Tabs value={valgtBrevId ?? ''} onChange={onVelgBrev} size="small">
-          <Tabs.List>
-            {brev.map((b) => (
-              <Tabs.Tab key={b.brevId} value={b.brevId} label={BrevmalTekst[b.brevmal]} />
-            ))}
-            {oppgaveErUnderBehandlingAvInnloggetAnsatt && (
-              <Tabs.Tab
-                key="nytt-utkast"
-                value="nytt-utkast"
-                label="Nytt utkast"
-                icon={<PlusCircleIcon fontSize="1.5rem" />}
-              />
-            )}
-          </Tabs.List>
-        </Tabs>
-      )}
+      <Tabs value={valgtBrevId ?? ''} onChange={onVelgBrev} size="small">
+        <Tabs.List>
+          {brev.map((b) => (
+            <Tabs.Tab key={b.brevId} value={b.brevId} label={BrevmalTekst[b.brevmal]} />
+          ))}
+          {oppgaveErUnderBehandlingAvInnloggetAnsatt && (
+            <Tabs.Tab
+              key="nytt-utkast"
+              value="nytt-utkast"
+              label="Nytt utkast"
+              icon={<PlusCircleIcon fontSize="1.5rem" />}
+            />
+          )}
+        </Tabs.List>
+      </Tabs>
       {valgtBrevId && valgtBrevId != 'nytt-utkast' && handlinger && (
         <Box padding="space-8">
           <HStack justify="space-between">
             <HStack gap="space-4">
               <>
-                {erUtkastValgt && erPilot && (
+                {erUtkastValgt && (
                   <Button
                     variant="tertiary"
                     size="small"
@@ -97,11 +90,7 @@ export function BrevHeader({
                     Innstillinger
                   </Button>
                 )}
-                {kanRedigere && onSlettUtkast && !erPilot && (
-                  <Button variant="tertiary" size="small" onClick={onSlettUtkast}>
-                    Slett utkast
-                  </Button>
-                )}
+
                 {flereMottakere && (
                   <Tag variant="moderate" data-color="warning" size="small">
                     Flere mottakere

@@ -22,12 +22,14 @@ function isPanelDisabledForSakstype(panelId: string, sakstype: Sakstype): boolea
   return panelDefinition?.disabledForSakstyper?.includes(sakstype) ?? false
 }
 
-export function createInitialPanelState(sakstype: Sakstype): PanelState {
+export function createInitialPanelState(sakstype: Sakstype, erPapirsøknad = false): PanelState {
   return {
     sakstype,
     panels: Object.fromEntries(
       PANELS.map(({ defaultVisible, ...rest }) => {
-        const visible = isPanelDisabledForSakstype(rest.id, sakstype) ? false : defaultVisible
+        const visible = isPanelDisabledForSakstype(rest.id, sakstype)
+          ? false
+          : defaultVisible || (erPapirsøknad && rest.id === 'dokumentpanel')
         return [rest.id, { ...rest, visible }]
       })
     ),

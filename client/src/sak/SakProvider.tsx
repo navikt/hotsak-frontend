@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useReducer, useRef, useState } from 'react'
 
+import { useSaksregler } from '../saksregler/useSaksregler'
 import { Sakstype } from '../types/types.internal'
 import { type HenleggFormHandle } from './behandling/HenleggForm'
 import {
@@ -13,7 +14,10 @@ import { SidebarValg, VenstrekolonneTabs } from './SakPanelTabTypes'
 import { SakContext } from './SakContextType'
 
 export function SakProvider({ children, sakstype }: { children: ReactNode; sakstype: Sakstype }) {
-  const [panelState, panelDispatch] = useReducer(panelReducer, sakstype, createInitialPanelState)
+  const { erPapirsøknad } = useSaksregler()
+  const [panelState, panelDispatch] = useReducer(panelReducer, undefined, () =>
+    createInitialPanelState(sakstype, erPapirsøknad)
+  )
   const [valgtNedreVenstreKolonneTab, setValgtNedreVenstreKolonneTab] = useState<VenstrekolonneTabs>(
     VenstrekolonneTabs.HJELPEMIDDELOVERSIKT
   )

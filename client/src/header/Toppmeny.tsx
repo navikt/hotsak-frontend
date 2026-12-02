@@ -29,7 +29,6 @@ export function Toppmeny() {
   const valgtEnhet = innloggetAnsatt.gjeldendeEnhet
   const erTeamdigihot = erMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)
   const { erIkkeProd } = useMiljø()
-  const erPilot = useFlag(FeatureToggle.journalforing) || erIkkeProd
   const { setFodselsnummer } = usePersonContext()
   const navigate = useNavigate()
   const [darkMode, setDarkMode] = useDarkMode()
@@ -145,7 +144,7 @@ export function Toppmeny() {
               >
                 {`Endre til ${darkModeLabel(!darkMode)}`}
               </ActionMenu.Item>
-              {erPilot && (
+              {
                 <ActionMenu.Item
                   icon={<SnowIcon />}
                   onSelect={() => {
@@ -155,7 +154,7 @@ export function Toppmeny() {
                 >
                   {julemodus ? 'Skru av julemodus' : 'Skru på julemodus'}
                 </ActionMenu.Item>
-              )}
+              }
             </ActionMenu.Group>
             {!isLargeScreen && (
               <ActionMenu.Group label="Tilbakemelding">

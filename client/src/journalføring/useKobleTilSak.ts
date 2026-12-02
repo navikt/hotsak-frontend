@@ -50,7 +50,7 @@ const ÅPNE_STATUSER = new Set<OppgaveStatusTypeValue>([
 ])
 
 function erVisbarSak(sak: SaksoversiktSak): boolean {
-  return sak.sakstype !== Sakstype.BARNEBRILLER && sak.sakstype !== Sakstype.BESTILLING
+  return sak.sakstype !== Sakstype.BARNEBRILLER
 }
 
 function erVisbarFagsak(fagsak: Fagsak): fagsak is Fagsak & {

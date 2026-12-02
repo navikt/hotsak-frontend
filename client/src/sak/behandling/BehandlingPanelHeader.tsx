@@ -1,23 +1,20 @@
 import { Box, HStack, InlineMessage, Link, LocalAlert, VStack } from '@navikt/ds-react'
-import { useFlag } from '@unleash/proxy-client-react'
 
 import { useMemo } from 'react'
+import { InlineKopiknapp } from '../../felleskomponenter/Kopiknapp.tsx'
 import { Tekst } from '../../felleskomponenter/typografi.tsx'
 import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
 import { useOppgavesøk } from '../../oppgave/useOppgavesøk.ts'
+import { usePerson } from '../../personoversikt/usePerson.ts'
 import { useSaksregler } from '../../saksregler/useSaksregler.ts'
-import { FeatureToggle } from '../../unleash/FeatureToggle.ts'
 import { type Sak } from '../../types/types.internal.ts'
 import { formaterDatoKort } from '../../utils/dato.ts'
 import { OppgaverOgDokumenterFilter, opprettetIntervallForFilter } from '../sidebars/OppgaverOgDokumenterUtils.ts'
 import { JournalpostCard } from './JournalpostCard.tsx'
-import { InlineKopiknapp } from '../../felleskomponenter/Kopiknapp.tsx'
-import { usePerson } from '../../personoversikt/usePerson.ts'
 
 export function BehandlingPanelHeader({ oppgave, sak }: { oppgave?: Saksbehandlingsoppgave; sak: Sak }) {
   const { erBestilling } = useSaksregler()
   const { manglerIOebs } = usePerson(sak.bruker.fnr)
-  const erJournalføringPilot = useFlag(FeatureToggle.journalforing)
 
   const opprettetIntervallSisteToUker = useMemo(
     () => opprettetIntervallForFilter(OppgaverOgDokumenterFilter.SISTE_2_UKER),
@@ -78,7 +75,7 @@ export function BehandlingPanelHeader({ oppgave, sak }: { oppgave?: Saksbehandli
               </Link>
             </Tekst>
           </Box>
-          {erJournalføringPilot && <JournalpostCard />}
+          {<JournalpostCard />}
         </>
       )}
     </VStack>

@@ -1,3 +1,46 @@
+import type { Fagsaksystem } from '../kodeverk/kodeverkTypes'
+import type { FødselsnummerOgNavn, KodeTerm } from '../types/core'
+
+export interface Journalpost {
+  journalpostId: string
+  journalposttype?: Journalposttype
+  journalstatus?: Journalstatus
+  journalpostOpprettetTid: Instant
+  datoJournalført?: Instant
+  tittel?: string
+  tema?: KodeTerm
+  behandlingstema?: KodeTerm
+  kanal: KodeTerm // optional i backend
+  innsender: FødselsnummerOgNavn // optional i backend
+  bruker?: FødselsnummerOgNavn
+  /** Settes kun hvis journalposten er tilknyttet en Hotsak-sak. */
+  sakId?: string
+  sak?: JournalpostSak | null
+  dokumenter: JournalpostDokument[]
+  innsynsregel: KodeTerm
+  fnrInnsender: string // optional i backend
+  fnrBruker: string // optional i backend
+}
+
+export interface JournalpostDokument {
+  journalpostId: string
+  dokumentId: string
+  brevkode?: string
+  tittel: string // optional i backend
+  logiskeVedlegg: LogiskVedlegg[]
+}
+
+export interface LogiskVedlegg {
+  vedleggId: string
+  tittel: string // optional i backend
+}
+
+export interface JournalpostSak {
+  fagsakId?: string | null
+  fagsaksystem?: Fagsaksystem | string | null
+  datoOpprettet?: Instant | null
+}
+
 export const Journalposttype = {
   /** @deprecated */
   I: 'I',

@@ -1,6 +1,11 @@
-import { Journalstatus } from '../../dokument/dokumentTypes.ts'
+import {
+  Journalstatus,
+  type Journalpost,
+  type JournalpostDokument,
+  type JournalpostSak,
+} from '../../dokument/dokumentTypes.ts'
 import { type OppgaveKodeverk } from '../../oppgave/oppgaveTypes.ts'
-import { type Dokument, type Hendelse, type Journalpost, type JournalpostSak } from '../../types/types.internal.ts'
+import type { Hendelse } from '../../types/types.internal.ts'
 import { lagTilfeldigInteger, nåIso } from './felles.ts'
 import { lagTilfeldigFødselsnummer } from './fødselsnummer.ts'
 import { HJELPEMIDDEL_JOURNALPOST_IDS as HJELPEMIDDEL_IDS } from './journalpostKonstanter.ts'
@@ -16,7 +21,7 @@ export const HJELPEMIDDEL_JOURNALPOST_IDS = HJELPEMIDDEL_IDS
 export type LagretJournalpost = Omit<Journalpost, 'dokumenter'>
 export type InsertJournalpost = LagretJournalpost
 
-export interface LagretDokument extends Dokument {
+export interface LagretDokument extends JournalpostDokument {
   journalpostId: string
 }
 export type InsertDokument = Omit<LagretDokument, 'dokumentId'>

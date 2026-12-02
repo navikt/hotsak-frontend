@@ -1,6 +1,8 @@
 import { Link } from '@navikt/ds-react'
 import { Link as ReactRouterLink } from 'react-router'
 
+import { DokumentBeskrivelse } from '../dokument/DokumentBeskrivelse'
+import { DokumentLink } from '../dokument/DokumentLink'
 import { JournalposttypeTag, JournalstatusTag } from '../dokument/DokumentTag'
 import { DataGridColumn } from '../felleskomponenter/data/DataGrid'
 import { Fagsaksystem } from '../kodeverk/kodeverkTypes'
@@ -46,6 +48,12 @@ export const dokumentColumns = {
     width: 145,
     formatDateTime: true,
   },
+  datoJournalført: {
+    field: 'datoJournalført',
+    header: 'Journalført',
+    width: 145,
+    formatDateTime: true,
+  },
   fagsakId: {
     field: 'fagsakId',
     header: 'Saksnr.',
@@ -85,13 +93,23 @@ export const dokumentColumns = {
     header: 'Tittel',
     width: 180,
     renderCell(journalpost) {
-      const førsteDokument = journalpost.dokumenter[0]
-      if (!førsteDokument) return journalpost.tittel
+      const hoveddokument = journalpost.dokumenter[0]
+      if (!hoveddokument) return journalpost.tittel
       return (
-        <Link href={`/api/journalpost/${førsteDokument.journalpostId}/${førsteDokument.dokumentId}`} target="_blank">
-          {journalpost.tittel}
-        </Link>
+        <DokumentLink journalpostId={hoveddokument.journalpostId} dokumentId={hoveddokument.dokumentId}>
+          {hoveddokument.tittel}
+        </DokumentLink>
       )
+    },
+  },
+  beskrivelse: {
+    field: 'beskrivelse',
+    header: 'Beskrivelse',
+    width: 300,
+    renderCell(journalpost) {
+      const hoveddokument = journalpost.dokumenter[0]
+      if (!hoveddokument) return journalpost.tittel
+      return <DokumentBeskrivelse {...hoveddokument} />
     },
   },
 } satisfies DokumentColumns

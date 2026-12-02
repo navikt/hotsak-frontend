@@ -6,6 +6,7 @@ import { type Pageable, type PageRequest } from '../felleskomponenter/Page.ts'
 import { http } from '../io/HttpClient.ts'
 import { type HttpError } from '../io/HttpError.ts'
 import { type Journalpost } from '../types/types.internal.ts'
+import type { Journalposttype, Journalstatus } from './dokumentTypes.ts'
 
 export interface SideInfo {
   sluttpeker: string | null
@@ -16,8 +17,8 @@ export interface SideInfo {
 
 export interface DokumentsøkRequest extends Partial<PageRequest> {
   fnr: string
-  journalposttype?: string[]
-  journalstatus?: string[]
+  journalposttype?: Journalposttype[]
+  journalstatus?: Journalstatus[]
   fraDato?: string
   tilDato?: string
 

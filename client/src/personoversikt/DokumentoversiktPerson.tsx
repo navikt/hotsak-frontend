@@ -1,17 +1,17 @@
-import { BodyShort, Box, HGrid } from '@navikt/ds-react'
-import { Fragment, useEffect } from 'react'
+import { Box, VStack } from '@navikt/ds-react'
+import { useEffect } from 'react'
 
-import { ExternalLinkIcon } from '@navikt/aksel-icons'
+import { DokumentBeskrivelse } from '../dokument/DokumentBeskrivelse.tsx'
+import { journalpostDokumentKey } from '../dokument/dokumentSelectors.ts'
 import { useDokumentsøk } from '../dokument/useDokumentsøk.ts'
 import { DataGrid } from '../felleskomponenter/data/DataGrid.tsx'
+import type { DataGridFilterValue, DataGridFilterValues } from '../felleskomponenter/data/DataGridFilter.ts'
 import { useDataGridFilterContext } from '../felleskomponenter/data/DataGridFilterContext.ts'
 import { DataGridToolbar } from '../felleskomponenter/data/DataGridToolbar.tsx'
 import { Details, DetailsItem } from '../felleskomponenter/Details.tsx'
-import { IconLink } from '../felleskomponenter/IconLink.tsx'
 import { usePageRequest } from '../felleskomponenter/Page.ts'
 import type { Journalpost } from '../types/types.internal.ts'
 import { dokumentColumns, journalpostKey, type DokumentColumnField } from './dokumentColumns.tsx'
-import classes from './DokumentoversiktPerson.module.css'
 
 export interface DokumentoversiktPersonProps {
   fnr: string
@@ -26,9 +26,7 @@ export function DokumentoversiktPerson(props: DokumentoversiktPersonProps) {
     fnr
       ? {
           fnr,
-          journalposttype: filterContext.journalposttype
-            ? [...(filterContext.journalposttype.values as any)]
-            : undefined,
+          journalposttype: filterValues<any>(filterContext.journalposttype),
           fraDato: undefined, // selectedRange?.from?.toISOString(),
           tilDato: undefined, // selectedRange?.to?.toISOString(),
           pageNumber,
@@ -73,50 +71,35 @@ export function DokumentoversiktPerson(props: DokumentoversiktPersonProps) {
   )
 }
 
+function filterValues<T extends DataGridFilterValue>(filter?: DataGridFilterValues<T>) {
+  if (!filter?.values) return
+  return [...filter.values]
+}
+
 function DokumentdetaljerPerson({ row: journalpost }: { row: Journalpost }) {
+  const [_, ...vedlegg] = journalpost.dokumenter
   return (
-    <div>
-      <Details>
-        {journalpost.dokumenter.length > 0 && (
-          <DetailsItem label="Dokumenter">
-            <HGrid gap="space-8" columns="min-content min-content">
-              {journalpost.dokumenter.map((dokument) => {
-                const href = `/api/journalpost/${dokument.journalpostId}/${dokument.dokumentId}`
-                const vedlegg = dokument.logiskeVedlegg.map((vedlegg) => vedlegg.tittel).join(', ')
-                return (
-                  <Fragment key={href}>
-                    <BodyShort
-                      as={IconLink}
-                      icon={<ExternalLinkIcon />}
-                      href={href}
-                      size="small"
-                      target="_blank"
-                      className={classes.text}
-                    >
-                      {dokument.tittel}
-                    </BodyShort>
-                    {vedlegg.length > 0 && (
-                      <BodyShort size="small" className={classes.text}>
-                        Vedlegg: {vedlegg}
-                      </BodyShort>
-                    )}
-                  </Fragment>
-                )
-              })}
-            </HGrid>
-          </DetailsItem>
-        )}
-        <DetailsItem label="Innsynsregel">{journalpost.innsynsregel.term}</DetailsItem>
-      </Details>
-    </div>
+    <Details>
+      {vedlegg.length > 0 && (
+        <DetailsItem label="Vedlegg">
+          <VStack gap="space-8">
+            {vedlegg.map((dokument) => (
+              <DokumentBeskrivelse key={journalpostDokumentKey(dokument)} {...dokument} />
+            ))}
+          </VStack>
+        </DetailsItem>
+      )}
+      <DetailsItem label="Innsynsregel">{journalpost.innsynsregel.term}</DetailsItem>
+    </Details>
   )
 }
 
 const columns = [
-  { ...dokumentColumns.tittel, width: 300 },
+  dokumentColumns.beskrivelse,
   dokumentColumns.journalstatus,
   dokumentColumns.journalposttype,
   dokumentColumns.journalpostOpprettetTid,
+  dokumentColumns.datoJournalført,
   dokumentColumns.journalpostId,
   dokumentColumns.fagsakId,
   dokumentColumns.fagsaksystem,

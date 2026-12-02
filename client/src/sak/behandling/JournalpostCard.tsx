@@ -1,10 +1,11 @@
 import { Box, Button, HStack, Label, Link, Table, VStack } from '@navikt/ds-react'
+
 import { useDokumentContext } from '../../dokument/DokumentContext.tsx'
+import type { LogiskVedlegg } from '../../dokument/dokumentTypes.ts'
 import { CompactExpandableCard } from '../../felleskomponenter/panel/CompactExpandableCard.tsx'
 import { Tekst } from '../../felleskomponenter/typografi.tsx'
 import { useJournalposterInngående } from '../../saksbilde/useJournalposter.ts'
 import { useSaksregler } from '../../saksregler/useSaksregler.ts'
-import type { LogiskVedlegg } from '../../types/types.internal.ts'
 import { useSetPanelVisibility } from '../paneler/usePanelHooks.ts'
 
 export function LogiskeVedlegg({ vedlegg }: { vedlegg: LogiskVedlegg[] }) {

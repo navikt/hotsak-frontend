@@ -1,8 +1,9 @@
-import type { Journalposttype, Journalstatus } from '../dokument/dokumentTypes.ts'
-import type { Fagsaksystem } from '../kodeverk/kodeverkTypes.ts'
-import { OppgaveKodeverk } from '../oppgave/oppgaveTypes.ts'
+import type { JournalpostDokument, Journalposttype } from '../dokument/dokumentTypes.ts'
 import type { Ansatt } from '../tilgang/Ansatt.ts'
 import type { Bydel, Enhet, HarPersonnavn, Kilde, Kommune, Personnavn } from './hotlibs.ts'
+
+// todo -> fjern og importer direkte
+export type { JournalpostDokument as Dokument, Journalpost } from '../dokument/dokumentTypes.ts'
 
 export interface SakResponse<T extends SakBase> {
   data: T
@@ -401,80 +402,26 @@ export enum FritakFraBegrunnelseÅrsak {
   ER_SELVFORKLARENDE_TILBEHØR = 'ER_SELVFORKLARENDE_TILBEHØR',
 }
 
-export interface JournalpostSak {
-  datoOpprettet: string | null
-  fagsakId: string | null
-  fagsaksystem: Fagsaksystem | string | null
-}
-
-export interface Journalpost {
-  journalpostId: string
-  journalpostOpprettetTid: string
-  tittel: string
-  tema: OppgaveKodeverk
-  behandlingstema?: OppgaveKodeverk
-  kanal: OppgaveKodeverk
-  fnrInnsender: string
-  fnrBruker: string
-  journalstatus: Journalstatus
-  journalposttype: Journalposttype
-  dokumenter: Dokument[]
-  innsynsregel: OppgaveKodeverk
-  innsender: FødselsnummerOgNavn
-  bruker?: FødselsnummerOgNavn
-  sak?: JournalpostSak | null
-  sakId?: string
-}
-
 export enum Kanal {
   NAV_NO = 'NAV_NO',
   SKAN_IM = 'SKAN_IM',
-}
-
-export interface FødselsnummerOgNavn {
-  fnr: string
-  navn: Personnavn
-  fulltNavn?: string
-}
-
-export interface Dokument {
-  journalpostId: string
-  dokumentId: string
-  tittel: string
-  brevkode?: string
-  logiskeVedlegg: LogiskVedlegg[]
-}
-
-export interface LogiskVedlegg {
-  vedleggId: string
-  tittel: string
 }
 
 export enum Brevkode {
   INNHENTE_OPPLYSNINGER_BARNEBRILLER = 'innhente_opplysninger_barnebriller',
 }
 
-export interface Saksdokument {
+export interface Saksdokument extends JournalpostDokument {
   sakId: string
-  journalpostId: string
   type: Journalposttype
+  saksbehandler: Saksbehandler
   opprettet: string
   originalTekst?: SaksdokumentOriginalTekst
-  dokumentId: string
-  saksbehandler: Saksbehandler
-  tittel: string
-  brevkode?: string
-  logiskeVedlegg: LogiskVedlegg[]
 }
 
 export interface SaksdokumentOriginalTekst {
   dokumenttittel: string
   brevtekst: string
-}
-
-export enum DokumentFormat {
-  ARKIV = 'ARKIV',
-  ORIGINAL = 'ORIGINAL',
 }
 
 export enum Sakstype {

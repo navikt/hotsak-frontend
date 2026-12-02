@@ -54,7 +54,7 @@ function lagJournalpost(
       tittel,
       logiskeVedlegg: [],
     })),
-    sak: fagsakId === undefined ? null : { fagsakId, fagsaksystem, datoOpprettet: null },
+    sak: fagsakId == null ? null : { fagsakId, fagsaksystem, datoOpprettet: null },
   }
 }
 

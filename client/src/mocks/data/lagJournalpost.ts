@@ -4,7 +4,7 @@ import {
   type JournalpostDokument,
   type JournalpostSak,
 } from '../../dokument/dokumentTypes.ts'
-import { type OppgaveKodeverk } from '../../oppgave/oppgaveTypes.ts'
+import type { KodeTerm } from '../../types/core.ts'
 import type { Hendelse } from '../../types/types.internal.ts'
 import { lagTilfeldigInteger, nåIso } from './felles.ts'
 import { lagTilfeldigFødselsnummer } from './fødselsnummer.ts'
@@ -32,10 +32,10 @@ export interface LagretHendelse extends Hendelse {
 export type InsertHendelse = Omit<LagretHendelse, 'id'>
 
 interface LagJournalpostOptions {
-  behandlingstema?: OppgaveKodeverk
+  behandlingstema?: KodeTerm
   brukerFnr?: string
   avsenderFnr?: string
-  kanal?: OppgaveKodeverk
+  kanal?: KodeTerm
   sak?: JournalpostSak | null
 }
 

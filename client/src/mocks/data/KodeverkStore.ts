@@ -1,4 +1,5 @@
-import type { KodeverkGjelder, OppgaveKodeverk } from '../../oppgave/oppgaveTypes.ts'
+import type { KodeverkGjelder } from '../../oppgave/oppgaveTypes.ts'
+import type { KodeTerm } from '../../types/core.ts'
 import behandlingstemaData from './behandlingstema.json'
 
 export class KodeverkStore {
@@ -9,7 +10,7 @@ export class KodeverkStore {
     return KodeverkStore.behandlingstema
   }
 
-  behandlingstyper(): ReadonlyArray<OppgaveKodeverk> {
+  behandlingstyper(): ReadonlyArray<KodeTerm> {
     return KodeverkStore.behandlingstype
   }
 
@@ -21,7 +22,7 @@ export class KodeverkStore {
     return KodeverkStore.behandlingstema.filter(harBehandlingstypeKode(behandlingstypeKode))
   }
 
-  oppgavetype(): ReadonlyArray<OppgaveKodeverk> {
+  oppgavetype(): ReadonlyArray<KodeTerm> {
     return KodeverkStore.oppgavetype
   }
 
@@ -82,7 +83,7 @@ export class KodeverkStore {
     'Vedtak om hjelpemidler',
   ]
 
-  static readonly behandlingstype: ReadonlyArray<OppgaveKodeverk> = [
+  static readonly behandlingstype: ReadonlyArray<KodeTerm> = [
     { kode: 'ae0287', term: 'Aktivitetshjelpemidler/AKT26' },
     { kode: 'ae0046', term: 'Anke' },
     { kode: 'ae0276', term: 'Arbeidsliv' },
@@ -107,7 +108,7 @@ export class KodeverkStore {
     { kode: 'ae0106', term: 'Utland' },
   ]
 
-  static readonly oppgavetype: ReadonlyArray<OppgaveKodeverk> = [
+  static readonly oppgavetype: ReadonlyArray<KodeTerm> = [
     {
       kode: 'BEH_SED',
       term: 'Behandle SED',
@@ -200,11 +201,11 @@ export class KodeverkStore {
 }
 
 function harBehandlingstemaKode(behandlingstemaKode: string) {
-  return (gjelder: KodeverkGjelder): gjelder is KodeverkGjelder & { behandlingstema: OppgaveKodeverk } =>
+  return (gjelder: KodeverkGjelder): gjelder is KodeverkGjelder & { behandlingstema: KodeTerm } =>
     gjelder.behandlingstema?.kode === behandlingstemaKode
 }
 
 function harBehandlingstypeKode(behandlingstypeKode: string) {
-  return (gjelder: KodeverkGjelder): gjelder is KodeverkGjelder & { behandlingstype: OppgaveKodeverk } =>
+  return (gjelder: KodeverkGjelder): gjelder is KodeverkGjelder & { behandlingstype: KodeTerm } =>
     gjelder.behandlingstype?.kode === behandlingstypeKode
 }

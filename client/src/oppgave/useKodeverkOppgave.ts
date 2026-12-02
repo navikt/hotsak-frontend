@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import useSWRImmutable from 'swr/immutable'
 
 import { createUrl } from '../io/HttpClient.ts'
-import type { KodeverkGjelder, OppgaveKodeverk } from './oppgaveTypes.ts'
+import type { KodeTerm } from '../types/core.ts'
+import type { KodeverkGjelder } from './oppgaveTypes.ts'
 
-export function useKodeverkBehandlingstyper(): ReadonlyArray<OppgaveKodeverk> {
-  const { data } = useSWRImmutable<OppgaveKodeverk[]>('/api/kodeverk/behandlingstyper')
+export function useKodeverkBehandlingstyper(): ReadonlyArray<KodeTerm> {
+  const { data } = useSWRImmutable<KodeTerm[]>('/api/kodeverk/behandlingstyper')
   return data ?? noData
 }
 
@@ -66,9 +67,9 @@ export function useKodeverkDokumenttitler(): string[] {
   return data ?? []
 }
 
-export function useKodeverkOppgavetype(): ReadonlyArray<OppgaveKodeverk> {
+export function useKodeverkOppgavetype(): ReadonlyArray<KodeTerm> {
   const url = createUrl('/api/kodeverk/oppgavetype')
-  const { data } = useSWRImmutable<OppgaveKodeverk[]>(url)
+  const { data } = useSWRImmutable<KodeTerm[]>(url)
   return data ?? noData
 }
 
@@ -76,12 +77,12 @@ const noData: ReadonlyArray<never> = []
 
 export function harBehandlingstema(
   gjelder: KodeverkGjelder
-): gjelder is KodeverkGjelder & { behandlingstema: OppgaveKodeverk } {
+): gjelder is KodeverkGjelder & { behandlingstema: KodeTerm } {
   return gjelder.behandlingstema != null
 }
 
 export function harBehandlingstype(
   gjelder: KodeverkGjelder
-): gjelder is KodeverkGjelder & { behandlingstype: OppgaveKodeverk } {
+): gjelder is KodeverkGjelder & { behandlingstype: KodeTerm } {
   return gjelder.behandlingstype != null
 }

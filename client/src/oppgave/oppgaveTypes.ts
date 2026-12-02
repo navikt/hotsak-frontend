@@ -1,5 +1,6 @@
 import type { Pageable } from '../felleskomponenter/Page.ts'
 import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
+import type { KodeTerm } from '../types/core.ts'
 import type { Bydel, Enhet, Kommune, Personnavn } from '../types/hotlibs.ts'
 import type { Saksbehandler, Saksstatus, Sakstype } from '../types/types.internal'
 import type { IntervalString } from '../utils/dato.ts'
@@ -169,20 +170,15 @@ export function isSaksbehandlingsoppgave(oppgave: Oppgave): oppgave is Saksbehan
   return oppgave.kategorisering.oppgavetype !== Oppgavetype.JOURNALFØRING
 }
 
-export interface OppgaveKodeverk {
-  kode: string
-  term: string
-}
-
 export interface KodeverkGjelder {
-  behandlingstema?: OppgaveKodeverk | null
-  behandlingstype?: OppgaveKodeverk | null
+  behandlingstema?: KodeTerm | null
+  behandlingstype?: KodeTerm | null
 }
 
 export interface Oppgavekategorisering<T extends Oppgavetype = Oppgavetype> {
   oppgavetype: T
-  behandlingstema?: OppgaveKodeverk
-  behandlingstype?: OppgaveKodeverk
+  behandlingstema?: KodeTerm
+  behandlingstype?: KodeTerm
   tema: 'HJE' | string
 }
 

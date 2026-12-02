@@ -8,21 +8,21 @@ import {
   type FinnOppgaverResponse,
   type Oppgave,
   type OppgaveId,
-  type OppgaveKodeverk,
   Oppgavestatus,
   OppgaveTildelt,
   Oppgavetype,
   Statuskategori,
 } from '../../oppgave/oppgaveTypes.ts'
 import { type EndreOppgaveRequest, type PatchOppgaveRequest } from '../../oppgave/useOppgaveActions.ts'
+import type { KodeTerm } from '../../types/core.ts'
 import { Sakstype, SøknadslinjeType } from '../../types/types.internal.ts'
 import { compareBy } from '../../utils/array.ts'
 import { select } from '../../utils/select.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { JournalpostStore } from './JournalpostStore.ts'
 import { KodeverkStore } from './KodeverkStore.ts'
-import { erLagretHjelpemiddelsak } from './lagSak.ts'
 import { type InsertOppgave, lagJournalføringsoppgave, lagOppgave, type LagretOppgave } from './lagOppgave.ts'
+import { erLagretHjelpemiddelsak } from './lagSak.ts'
 import { Saksbehandlere } from './Saksbehandlere.ts'
 import { SakStore } from './SakStore'
 
@@ -65,8 +65,8 @@ export class OppgaveStore extends Dexie {
     const saker = await this.sakStore.alle()
     const oppgaverForSaker: InsertOppgave[] = await Promise.all(
       saker.map(async (sak) => {
-        let behandlingstema: OppgaveKodeverk
-        let behandlingstype: OppgaveKodeverk
+        let behandlingstema: KodeTerm
+        let behandlingstype: KodeTerm
         if (sak.sakstype === Sakstype.BARNEBRILLER) {
           behandlingstema = { kode: '', term: 'Briller til barn' }
           behandlingstype = { kode: '', term: 'Søknad' }

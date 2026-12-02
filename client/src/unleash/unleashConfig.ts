@@ -1,7 +1,7 @@
 import { type IConfig } from '@unleash/proxy-client-react'
 
 import { mswAktivert } from '../utils/useMiljø.ts'
-import { FEATURE_TOGGLE_BOOTSTRAP, FeatureToggle } from './FeatureToggle.ts'
+import { FEATURE_TOGGLE_BOOTSTRAP } from './FeatureToggle.ts'
 
 /**
  * Konfigurasjon for Unleash-klienten (`@unleash/proxy-client-react`).

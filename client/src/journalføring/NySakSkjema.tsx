@@ -13,7 +13,6 @@ import { addWeeks, formatISO, isAfter, parseISO } from 'date-fns'
 import { useEffect } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 
-import { useFlag } from '@unleash/toolbar/next'
 import { GjelderCombobox } from '../felleskomponenter/skjema/GjelderCombobox.tsx'
 import { TextContainer } from '../felleskomponenter/typografi.tsx'
 import {
@@ -24,8 +23,6 @@ import {
   OppgavetypeLabel,
 } from '../oppgave/oppgaveTypes.ts'
 import { stønadsklassifiseringData, stønadstype } from '../oppgave/stønadsklassifiseringData.ts'
-import { FeatureToggle } from '../unleash/FeatureToggle.ts'
-import { useMiljø } from '../utils/useMiljø.ts'
 import { InlineRedigerbarDato, InlineRedigerbarSelect } from './InlineRedigerbareFelt.tsx'
 import classes from './JournalføringSkjema.module.css'
 import { JournalføringSvartidsbrev } from './JournalføringSvartidsbrev.tsx'

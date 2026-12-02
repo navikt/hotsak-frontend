@@ -1,7 +1,5 @@
 import { type IConfig } from '@unleash/proxy-client-react'
 
-import { FeatureToggle } from './FeatureToggle.ts'
-
 /**
  * Unleash-konfigurasjon for tester. Kobler aldri til nettverket
  * (`disableRefresh`/`disableMetrics`), og bootstrap-verdiene brukes uendret

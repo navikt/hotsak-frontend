@@ -1,16 +1,21 @@
+import { BodyShort, type BodyShortProps } from '@navikt/ds-react'
 import { useMemo } from 'react'
 
 import classes from './FormatDate.module.css'
 
-export function FormatDate({ date }: { date?: string }) {
+export interface FormatDateProps extends Omit<BodyShortProps, 'as' | 'children'> {
+  date?: string
+}
+
+export function FormatDate({ date, size = 'small', ...rest }: FormatDateProps) {
   const formatted = useMemo(() => (date ? formatter.format(new Date(date)) : null), [date])
   if (!formatted) {
     return null
   }
   return (
-    <time className={classes.root} dateTime={date}>
+    <BodyShort as="time" className={classes.root} dateTime={date} size={size} {...rest}>
       {formatted}
-    </time>
+    </BodyShort>
   )
 }
 

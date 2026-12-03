@@ -1,5 +1,5 @@
-import { Link } from '@navikt/ds-react'
-import { Link as ReactRouterLink } from 'react-router'
+import { Button } from '@navikt/ds-react'
+import { Link as RouterLink } from 'react-router'
 
 import { DokumentBeskrivelse } from '../dokument/DokumentBeskrivelse'
 import { DokumentLink } from '../dokument/DokumentLink'
@@ -74,15 +74,15 @@ export const dokumentColumns = {
       return null
     },
   },
-  sakIdLink: {
-    field: 'sakIdLink',
+  åpneSak: {
+    field: 'åpneSak',
     width: 100,
     renderCell({ sak, sakId }) {
       if (sakId)
         return (
-          <Link as={ReactRouterLink} to={`/sak/${sakId}`}>
-            Gå til saken
-          </Link>
+          <Button as={RouterLink} to={`/sak/${sakId}`} size="xsmall" type="button" variant="secondary">
+            Åpne saken
+          </Button>
         )
       if (sak) return sak.fagsakId
       return null

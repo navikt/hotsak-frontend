@@ -29,7 +29,7 @@ export function OppgaveDetailsDokumenter({ sakId }: { sakId: string }) {
 function OppgaveDetailsJournalpost(props: Journalpost) {
   const { journalpostOpprettetTid, dokumenter, journalposttype } = props
   return (
-    <HStack as="li" align={dokumenter.length === 1 ? 'center' : 'start'} gap="space-16">
+    <HStack as="li" align="start" gap="space-16">
       <FormatDate date={journalpostOpprettetTid} />
       {dokumenter.length > 0 && (
         <VStack as="ul" className={classes.dokumenter} gap="space-8">

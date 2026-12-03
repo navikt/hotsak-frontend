@@ -5,6 +5,7 @@ import { useToast } from '../felleskomponenter/toast/useToast.ts'
 import { Tekst, TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Saksbehandlingsoppgave } from '../oppgave/oppgaveTypes.ts'
 import { useOppgaveregler } from '../oppgave/useOppgaveregler.ts'
+import { usePerson } from '../personoversikt/usePerson.ts'
 import { useBehandling } from '../sak/behandling/useBehandling.ts'
 import { useSak } from '../saksbilde/useSak.ts'
 import { formaterTidsstempel } from '../utils/dato.ts'
@@ -15,8 +16,10 @@ import { BreveditorBrevdata, isBreveditorState } from './breveditor/breveditorTy
 import { PlaceholderFeil, validerPlaceholders } from './breveditor/plugins/placeholder/PlaceholderFeil.ts'
 import { BrevForhåndsvisning } from './BrevForhåndsvisning.tsx'
 import { BrevHeader } from './BrevHeader.tsx'
+import { BrevHeaderInnstillinger } from './BrevHeaderInnstillinger.tsx'
 import classes from './BrevPanel.module.css'
 import { BrevRedigering } from './BrevRedigering.tsx'
+import { erFormidlerAlltidMottaker, isVedtaksbrev } from './brevSelectors.ts'
 import { type Brev, Brevmal, Brevstatus, isBreveditorbrevUtenVedtak } from './brevTyper.ts'
 import { NyttBrev } from './NyttBrev.tsx'
 import { SendBrevDialog } from './SendBrevDialog.tsx'
@@ -42,6 +45,8 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const [angreSendingAvBrevDialogOpen, setAngreSendingAvBrevDialogOpen] = useState(false)
   const [placeholderFeil, setPlaceholderFeil] = useState<PlaceholderFeil[]>([])
   const [synligKryssKnapp, setSynligKryssKnapp] = useState(false)
+  const [innstillingerÅpen, setInnstillingerÅpen] = useState(false)
+  const [mangletFormidler, setMangletFormidler] = useState(false)
   const flushLagringRef = useRef<(() => Promise<void>) | undefined>(undefined)
   const bytterBrevRef = useRef(false)
   const { showErrorToast } = useToast()
@@ -69,6 +74,16 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const { data: brevmottakere } = useBrevmottakere(valgtBrev?.brevId)
   const formidlerMottaker = brevmottakere && brevmottakere.brevmottakere?.find((m) => m.mottakertype === 'FORMIDLER')
   const innhentingsbrevManglerFormidler = erInnhentingsbrev && !formidlerMottaker
+  const brukerMottaker = brevmottakere?.brevmottakere?.find((m) => m.mottakertype === 'BRUKER')
+  const brukerPersonInfo = usePerson(brukerMottaker?.fnr)
+  const skalÅpneInnstillinger = !!brevmottakere && innhentingsbrevManglerFormidler
+
+  if (skalÅpneInnstillinger !== mangletFormidler) {
+    setMangletFormidler(skalÅpneInnstillinger)
+    if (skalÅpneInnstillinger) {
+      setInnstillingerÅpen(true)
+    }
+  }
 
   const kanRedigere =
     !!valgtBrev &&
@@ -228,77 +243,92 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
             brev={brev}
             valgtBrevId={aktivtBrevId}
             onVelgBrev={handleVelgBrev}
-            kanRedigere={kanRedigere}
             handlinger={handlinger}
             oppgaveErUnderBehandlingAvInnloggetAnsatt={oppgaveErUnderBehandlingAvInnloggetAnsatt}
-            onSlettUtkast={
-              kanRedigere && valgtBrev && !valgtBrev.ferdigstilt && !brukerSomMottaker.lagrer
-                ? () => setSlettBrevModalOpen(true)
-                : undefined
-            }
-            brukerSomMottaker={erInnhentingsbrev ? brukerSomMottaker : undefined}
+            innstillingerÅpen={innstillingerÅpen}
+            onToggleInnstillinger={() => setInnstillingerÅpen(!innstillingerÅpen)}
+            flereMottakere={(brevmottakere?.brevmottakere?.length ?? 0) > 1}
           />
         </div>
-        {!valgtBrev && valgtBrevId != 'nytt-utkast' && (
-          <Box paddingInline="space-20">
-            <BrevInfoCard title="Ingen brev valgt">
-              {brev.length === 0 ? 'Det er ikke opprettet noen brev i saken.' : 'Velg et brev i fanene over.'}
-            </BrevInfoCard>
-          </Box>
-        )}
-        {!valgtBrev && valgtBrevId == 'nytt-utkast' && (
-          <>
-            {oppgave && (
-              <NyttBrev
-                oppgave={oppgave}
-                onOpprettet={(opprettetBrev) => {
-                  handleVelgBrev(opprettetBrev.brevId)
-                }}
-              />
-            )}
-          </>
-        )}
-        {valgtBrev && kanRedigere && oppgave && (
-          <Box className={classes.container} background="default">
-            <Suspense>
-              <BrevRedigering
-                key={valgtBrev.brevId}
-                oppgave={oppgave}
-                behandling={gjeldendeBehandling}
-                brevId={valgtBrev.brevId}
-              />
-            </Suspense>
-          </Box>
-        )}
-        {valgtBrev && !(kanRedigere && oppgave) && (
-          <div className={classes.innhold}>
-            <Box paddingInline="space-20" paddingBlock="space-0 space-20">
-              <VStack gap="space-4">
-                {oppgaveErAvsluttet && (
-                  <BrevInfoCard title="Oppgaven er ferdigstilt">
-                    Denne oppgaven er ferdigstilt. Du kan ikke lenger redigere brevet.
-                  </BrevInfoCard>
-                )}
-                {gyldigDistribueresEtter && !erDistribuert && (
-                  <BrevInfoCard title="Brev til distribusjon">
-                    Brevet ligger til distribusjon, og distribusjonen vil starte den{' '}
-                    {formaterTidsstempel(gyldigDistribueresEtter)}.
-                  </BrevInfoCard>
-                )}
-                {erDistribuert && (
-                  <BrevInfoCard title="Brev er distribuert">
-                    Brevet er distribuert og ble sendt den{' '}
-                    {formaterTidsstempel(
-                      valgtBrev.distribusjon.find((distribusjon) => distribusjon.distribuert)?.distribuert
-                    )}
-                    .
-                  </BrevInfoCard>
-                )}
-              </VStack>
+        <div className={classes.scrollområde} role="region" aria-label="Brevinnhold" tabIndex={0}>
+          {innstillingerÅpen && valgtBrev?.brevstatus === Brevstatus.UTKAST && (
+            <BrevHeaderInnstillinger
+              key={aktivtBrevId}
+              valgtBrevId={aktivtBrevId}
+              mottakere={brevmottakere}
+              kanRedigere={kanRedigere}
+              brukerPersonInfo={brukerPersonInfo}
+              brukerSomMottaker={erInnhentingsbrev ? brukerSomMottaker : undefined}
+              formidlerErObligatorisk={erFormidlerAlltidMottaker(valgtBrev.brevmal)}
+              vedtaksbrev={isVedtaksbrev(valgtBrev)}
+              onSlettUtkast={
+                kanRedigere && valgtBrev && !valgtBrev.ferdigstilt && !brukerSomMottaker.lagrer
+                  ? () => setSlettBrevModalOpen(true)
+                  : undefined
+              }
+            />
+          )}
+          {!valgtBrev && valgtBrevId != 'nytt-utkast' && (
+            <Box paddingInline="space-20">
+              <BrevInfoCard title="Ingen brev valgt">
+                {brev.length === 0 ? 'Det er ikke opprettet noen brev i saken.' : 'Velg et brev i fanene over.'}
+              </BrevInfoCard>
             </Box>
-            <BrevForhåndsvisning brevId={valgtBrev.brevId} avsluttet={oppgaveErAvsluttet} />
-          </div>
-        )}
+          )}
+          {!valgtBrev && valgtBrevId == 'nytt-utkast' && (
+            <>
+              {oppgave && (
+                <NyttBrev
+                  oppgave={oppgave}
+                  onOpprettet={(opprettetBrev) => {
+                    handleVelgBrev(opprettetBrev.brevId)
+                  }}
+                />
+              )}
+            </>
+          )}
+          {valgtBrev && kanRedigere && oppgave && (
+            <Box className={classes.container} background="default">
+              <Suspense>
+                <BrevRedigering
+                  key={valgtBrev.brevId}
+                  oppgave={oppgave}
+                  behandling={gjeldendeBehandling}
+                  brevId={valgtBrev.brevId}
+                />
+              </Suspense>
+            </Box>
+          )}
+          {valgtBrev && !(kanRedigere && oppgave) && (
+            <div className={classes.innhold}>
+              <Box paddingInline="space-20" paddingBlock="space-0 space-20">
+                <VStack gap="space-4">
+                  {oppgaveErAvsluttet && (
+                    <BrevInfoCard title="Oppgaven er ferdigstilt">
+                      Denne oppgaven er ferdigstilt. Du kan ikke lenger redigere brevet.
+                    </BrevInfoCard>
+                  )}
+                  {gyldigDistribueresEtter && !erDistribuert && (
+                    <BrevInfoCard title="Brev til distribusjon">
+                      Brevet ligger til distribusjon, og distribusjonen vil starte den{' '}
+                      {formaterTidsstempel(gyldigDistribueresEtter)}.
+                    </BrevInfoCard>
+                  )}
+                  {erDistribuert && (
+                    <BrevInfoCard title="Brev er distribuert">
+                      Brevet er distribuert og ble sendt den{' '}
+                      {formaterTidsstempel(
+                        valgtBrev.distribusjon.find((distribusjon) => distribusjon.distribuert)?.distribuert
+                      )}
+                      .
+                    </BrevInfoCard>
+                  )}
+                </VStack>
+              </Box>
+              <BrevForhåndsvisning brevId={valgtBrev.brevId} avsluttet={oppgaveErAvsluttet} />
+            </div>
+          )}
+        </div>
         {valgtBrev && oppgave && sendBrevDialogOpen && (
           <SendBrevDialog
             oppgave={oppgave}

@@ -45,6 +45,54 @@ async function åpneRedigerbartUtkast(page: Page) {
 }
 
 test.describe('Brevutkast', () => {
+  test('kan scrolle til og redigere brevet med åpne innstillinger på liten skjerm', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    await åpneSak(page)
+    await settBehandlingsresultat(page, 'Innvilget')
+    await opprettVedtaksbrev(page)
+    const innhold = page.getByRole('region', { name: 'Brevinnhold' })
+    const editor = page.getByRole('textbox', { name: 'Breveditor', exact: true })
+    const innstillingerKnapp = page.getByRole('button', { name: 'Innstillinger', exact: true })
+    await expect(editor).toBeVisible()
+
+    await innstillingerKnapp.click()
+    await expect(innstillingerKnapp).toHaveAttribute('aria-expanded', 'true')
+    await innhold.focus()
+    await innhold.press('End')
+    await expect.poll(() => innhold.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+    await expect(page.getByRole('heading', { name: 'Innstillinger for brevet' })).not.toBeInViewport()
+    await expect(innstillingerKnapp).toBeInViewport()
+    await expect(page.getByRole('tab', { name: 'Vedtaksbrev', exact: true })).toBeInViewport()
+
+    const editorHøyde = await editor.evaluate((element) => {
+      let forelder = element.parentElement
+      while (forelder && getComputedStyle(forelder).overflowY !== 'auto') {
+        forelder = forelder.parentElement
+      }
+      if (!forelder) throw new Error('Breveditoren mangler et scrollområde')
+      return forelder.getBoundingClientRect().height
+    })
+    expect(editorHøyde).toBeGreaterThan(200)
+    await editor.click()
+    await editor.press('ControlOrMeta+End')
+    await editor.press('Enter')
+    await page.keyboard.insertText('Brevet kan redigeres med åpne innstillinger.')
+    await expect(editor).toContainText('Brevet kan redigeres med åpne innstillinger.')
+    await expect(innstillingerKnapp).toHaveAttribute('aria-expanded', 'true')
+
+    await innstillingerKnapp.click()
+    await expect(innhold).not.toContainText('Innstillinger for brevet')
+    await expect.poll(() => innhold.evaluate((element) => element.scrollTop)).toBe(0)
+    await expect(editor).toBeInViewport()
+
+    await page.setViewportSize({ width: 1600, height: 1000 })
+    await innstillingerKnapp.click()
+    await innhold.focus()
+    await innhold.press('End')
+    await expect(editor).toBeInViewport()
+    await expect(innstillingerKnapp).toBeInViewport()
+  })
+
   test('lagrer siste endring før bytte til nytt utkast', async ({ page }) => {
     await åpneRedigerbartUtkast(page)
     const editor = page.getByRole('textbox', { name: 'Breveditor', exact: true })

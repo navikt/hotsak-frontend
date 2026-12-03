@@ -434,8 +434,15 @@
         "nummer": "1337"
       },
       "annenUtleveringsbydel": null,
-      "utleveringKontaktperson": "HJELPEMIDDELFORMIDLER",
-      "annenKontaktperson": null,
+      "utleveringKontaktperson": "ANNEN_KONTAKTPERSON",
+      "annenKontaktperson": {
+        "navn": {
+          "fornavn": "Annen",
+          "mellomnavn": null,
+          "etternavn": "Kontaktperson"
+        },
+        "telefon": "55 55 55 55"
+      },
       "utleveringMerknad": "Dette er en merknad om utlevering fra formidler som skal med på 5.17",
       "hast": null,
       "automatiskUtledetTilleggsinfo": ["ALLE_HJELPEMIDLER_ER_UTLEVERT"]

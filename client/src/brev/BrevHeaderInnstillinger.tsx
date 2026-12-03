@@ -22,6 +22,7 @@ export function BrevHeaderInnstillinger({
   valgtBrevId,
   mottakere,
   kanRedigere,
+  vedtaksbrev,
   brukerPersonInfo,
   onSlettUtkast,
   brukerSomMottaker,
@@ -45,6 +46,7 @@ export function BrevHeaderInnstillinger({
             brevId={valgtBrevId}
             mottakere={mottakere}
             kanRedigere={kanRedigere}
+            vedtaksbrev={vedtaksbrev}
             formidlerErObligatorisk={formidlerErObligatorisk}
           />
         )}

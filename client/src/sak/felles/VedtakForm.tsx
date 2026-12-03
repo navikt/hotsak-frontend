@@ -2,17 +2,17 @@ import { Button, HelpText, HStack, InlineMessage, Loader, Textarea, VStack } fro
 import { forwardRef, type RefObject, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Controller, FormProvider, useWatch } from 'react-hook-form'
 import { Etikett, Tekst } from '../../felleskomponenter/typografi'
-import { Eksperiment } from '../../felleskomponenter/Eksperiment.tsx'
+import { useSaksregler } from '../../saksregler/useSaksregler'
+import { useErPilot } from '../../tilgang/useTilgang.ts'
+import { Sak } from '../../types/types.internal'
+import { VedtaksResultat } from '../behandling/behandlingTyper.ts'
+import { FritekstPanel } from './FritekstPanel'
 import {
   MAKS_LENGDE_KONTAKTOPPLYSNINGER,
   MAKS_LENGDE_POSTBEGRUNNELSE,
   MAKS_LENGDE_PROBLEMSAMMENDRAG,
 } from './oebsMaksLengder.ts'
-import { Sak } from '../../types/types.internal'
-import { VedtaksResultat } from '../behandling/behandlingTyper.ts'
-import { FritekstPanel } from './FritekstPanel'
 import { useVedtak, VedtakFormValues } from './useVedtak'
-import { useSaksregler } from '../../saksregler/useSaksregler'
 
 interface VedtakFormProps {
   sak: Sak
@@ -43,6 +43,8 @@ export const VedtakForm = forwardRef<VedtakFormHandle, VedtakFormProps>(
     } = useVedtak()
     const { erPapirsøknad } = useSaksregler()
     const innhold = useWatch({ control: form.control, name: 'problemsammendrag' })
+
+    const erPilot = useErPilot('hotsakEksperimenter')
 
     useEffect(() => {
       if (
@@ -229,29 +231,27 @@ export const VedtakForm = forwardRef<VedtakFormHandle, VedtakFormProps>(
                   </HStack>
                 </VStack>
               )}
-              {!erPapirsøknad && (
-                <Eksperiment>
-                  <Controller
-                    name="kontaktopplysninger"
-                    control={form.control}
-                    rules={{
-                      validate: (value) =>
-                        (value ?? '').length <= MAKS_LENGDE_KONTAKTOPPLYSNINGER ||
-                        `Kontaktopplysninger kan ikke være lengre enn ${MAKS_LENGDE_KONTAKTOPPLYSNINGER} tegn`,
-                    }}
-                    render={({ field, fieldState }) => (
-                      <Textarea
-                        label="Kontaktopplysninger til kommunen (5.17-skjema)"
-                        size="small"
-                        minRows={2}
-                        maxLength={MAKS_LENGDE_KONTAKTOPPLYSNINGER}
-                        {...field}
-                        value={field.value ?? ''}
-                        error={fieldState.error?.message}
-                      />
-                    )}
-                  />
-                </Eksperiment>
+              {erPilot && !erPapirsøknad && (
+                <Controller
+                  name="kontaktopplysninger"
+                  control={form.control}
+                  rules={{
+                    validate: (value) =>
+                      (value ?? '').length <= MAKS_LENGDE_KONTAKTOPPLYSNINGER ||
+                      `Kontaktopplysninger kan ikke være lengre enn ${MAKS_LENGDE_KONTAKTOPPLYSNINGER} tegn`,
+                  }}
+                  render={({ field, fieldState }) => (
+                    <Textarea
+                      label="Kontaktopplysninger til kommunen (5.17-skjema)"
+                      size="small"
+                      minRows={2}
+                      maxLength={MAKS_LENGDE_KONTAKTOPPLYSNINGER}
+                      {...field}
+                      value={field.value ?? ''}
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
               )}
               {utleveringsmerknad && vedtaksresultat === VedtaksResultat.INNVILGET && <FritekstPanel />}
             </VStack>

@@ -48,7 +48,7 @@ describe('DelKopiMedFormidler', () => {
       if (digitalKopi) {
         expect(screen.getByText(/innloggede sider i 4 uker fra vedtaksdatoen/)).toBeVisible()
       } else {
-        expect(screen.getByText(/vil en kopi av brevet distribueres til formidleren/)).toBeVisible()
+        expect(screen.getByText(/vil en kopi av brevet distribueres fysisk til formidleren/)).toBeVisible()
         expect(screen.queryByText(/innloggede sider/)).not.toBeInTheDocument()
       }
     }

@@ -15,6 +15,7 @@ interface DelKopiMedFormidlerProps {
   brevId?: string
   mottakere: BrevmottakerResponse
   kanRedigere: boolean
+  vedtaksbrev: boolean
   formidlerErObligatorisk?: boolean
 }
 
@@ -22,6 +23,7 @@ export function DelKopiMedFormidler({
   brevId,
   mottakere,
   kanRedigere,
+  vedtaksbrev,
   formidlerErObligatorisk = false,
 }: DelKopiMedFormidlerProps) {
   const { sak } = useSak()
@@ -38,6 +40,7 @@ export function DelKopiMedFormidler({
   const måFylleUtFormidler = erObligatoriskMottaker && !formidlerSomMottaker && kanRedigere
   const innsender = sak?.data.innsender
   const digitalBehovsmelding = behovsmelding?.isDigitalBehovsmelding ?? false
+  const formidlerFårDigitalKopi = digitalBehovsmelding && vedtaksbrev
   const formidlerNavn = digitalBehovsmelding && innsender ? formaterNavn(innsender.navn) : undefined
   const initiellAdresse = behovsmelding?.levering?.hjelpemiddelformidler?.adresse
   const arbeidssted = behovsmelding?.levering?.hjelpemiddelformidler?.arbeidssted
@@ -73,7 +76,15 @@ export function DelKopiMedFormidler({
   return (
     <Box marginBlock="space-12 space-8">
       {erObligatoriskMottaker ? (
-        <Tekst weight="semibold">Formidler er obligatorisk mottaker av brevet</Tekst>
+        <HStack gap="space-2" align="center">
+          <Tekst weight="semibold">Formidler er obligatorisk mottaker av brevet</Tekst>
+          <HelpText title="Formidler er mottaker av brevet">
+            <p>
+              For et "Innhente opplysninger"-brev er formidler obligatorisk mottaker. Brevet sendes fysisk til
+              formidleren, og adressen som legges inn her er den som brukes.
+            </p>
+          </HelpText>
+        </HStack>
       ) : (
         <CheckboxGroup
           legend="Del kopi med formidler"
@@ -85,15 +96,15 @@ export function DelKopiMedFormidler({
           <Checkbox
             value="formidler"
             disabled={isMutating || !kanRedigere}
-            description={`Formidleren får kopien ${digitalBehovsmelding ? 'digitalt og som brev' : 'som brev'}.`}
+            description={`Formidleren får kopien ${formidlerFårDigitalKopi ? 'digitalt og som brev' : 'som brev'}.`}
           >
-            <HStack gap="space-2">
+            <HStack gap="space-2" align="center">
               <Tekst weight="semibold">Del kopi med formidler</Tekst>
               <HelpText title="Vurder å dele kopi med formidler">
-                {!digitalBehovsmelding ? (
+                {!formidlerFårDigitalKopi ? (
                   <p>
                     Du må selv vurdere om formidler skal motta en kopi av brevet. Hvis du deler en kopi av brevet med
-                    formidler, vil en kopi av brevet distribueres til formidleren.
+                    formidler, vil en kopi av brevet distribueres fysisk til formidleren.
                   </p>
                 ) : (
                   <p>

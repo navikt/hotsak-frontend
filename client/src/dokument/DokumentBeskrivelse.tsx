@@ -1,15 +1,24 @@
-import { Detail, VStack } from '@navikt/ds-react'
+import { BodyShort, Detail, HStack, VStack, type BodyShortProps } from '@navikt/ds-react'
 
 import { DokumentLink } from './DokumentLink'
-import type { JournalpostDokument } from './dokumentTypes'
+import { JournalposttypeTag } from './DokumentTag'
+import type { JournalpostDokument, Journalposttype } from './dokumentTypes'
 
-export function DokumentBeskrivelse(props: JournalpostDokument) {
-  const { journalpostId, dokumentId, tittel } = props
+export interface DokumentBeskrivelseProps extends JournalpostDokument {
+  journalposttype?: Journalposttype
+  size?: BodyShortProps['size']
+}
+
+export function DokumentBeskrivelse(props: DokumentBeskrivelseProps) {
+  const { journalpostId, dokumentId, tittel, journalposttype, size = 'small' } = props
   return (
     <VStack gap="space-4">
-      <DokumentLink journalpostId={journalpostId} dokumentId={dokumentId}>
-        {tittel}
-      </DokumentLink>
+      <BodyShort as={HStack} align="center" gap="space-12" size={size}>
+        <DokumentLink journalpostId={journalpostId} dokumentId={dokumentId}>
+          {tittel}
+        </DokumentLink>
+        <JournalposttypeTag journalposttype={journalposttype} size="xsmall" />
+      </BodyShort>
       <DokumentAnnetInnhold {...props} />
     </VStack>
   )

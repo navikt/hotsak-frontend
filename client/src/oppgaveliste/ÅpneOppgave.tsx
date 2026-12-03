@@ -1,7 +1,7 @@
 import { Tag, Tooltip } from '@navikt/ds-react'
 import { useCallback } from 'react'
 
-import { LinkButton } from '../felleskomponenter/button/LinkButton.tsx'
+import { RouterButton } from '../felleskomponenter/router.tsx'
 import { type Oppgave } from '../oppgave/oppgaveTypes.ts'
 import { mutateOppgave } from '../oppgave/useOppgave.ts'
 import { preloadBehandling, preloadBehovsmelding, preloadSak } from '../sak/useSak.ts'
@@ -41,7 +41,7 @@ export function ÅpneOppgave(props: ÅpneOppgaveProps) {
   }
 
   return (
-    <LinkButton
+    <RouterButton
       className={classes.root}
       size="xsmall"
       type="button"
@@ -50,6 +50,6 @@ export function ÅpneOppgave(props: ÅpneOppgaveProps) {
       onClick={preload}
     >
       Åpne
-    </LinkButton>
+    </RouterButton>
   )
 }

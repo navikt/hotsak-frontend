@@ -58,6 +58,7 @@ export interface DataGridProps<T extends object, K extends string = string>
 
   onFilterChange?(action: DataGridFilterAction<K>): void
 
+  isContentVisible?(row: T): boolean
   isHighlighted?(row: T): boolean
 }
 
@@ -78,6 +79,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     keyFactory,
     renderContent,
     onFilterChange,
+    isContentVisible,
     isHighlighted,
     filterMode,
     ...tableProps
@@ -174,7 +176,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           })
           if (typeof renderContent === 'function') {
             return (
-              <ExpandableRow key={key} className={rowClassName} renderContent={renderContent} row={row}>
+              <ExpandableRow
+                key={key}
+                className={rowClassName}
+                renderContent={renderContent}
+                isContentVisible={isContentVisible}
+                row={row}
+              >
                 {cells}
               </ExpandableRow>
             )
@@ -263,14 +271,17 @@ function ExpandableRow<T extends object>({
   className,
   row,
   renderContent,
+  isContentVisible = defaultIsContentVisible,
   children,
 }: {
   className?: string
   row: T
+  defaultExpanded?: boolean
+  isContentVisible?: DataGridProps<T>['isContentVisible']
   renderContent: NonNullable<DataGridProps<T>['renderContent']>
   children: ReactNode
 }) {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(() => isContentVisible(row))
   const Content = renderContent
   return (
     <Table.ExpandableRow
@@ -282,4 +293,8 @@ function ExpandableRow<T extends object>({
       {children}
     </Table.ExpandableRow>
   )
+}
+
+function defaultIsContentVisible() {
+  return false
 }

@@ -1,22 +1,26 @@
 .panel {
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .header {
   flex: none;
-  max-height: 100%;
+}
+
+.scrollområde {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
 .container {
-  flex: 1;
-  min-height: 0;
+  height: 100%;
 }
 
 .innhold {
-  flex: 1;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;

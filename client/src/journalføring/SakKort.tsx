@@ -151,7 +151,7 @@ export function SakKort({
                       </BodyShort>
                     ))}
                   </ul>
-                  <JournalposttypeTag journalposttype={journalpost.journalposttype} />
+                  <JournalposttypeTag journalposttype={journalpost.journalposttype} size="xsmall" />
                 </li>
               ))}
             </ul>

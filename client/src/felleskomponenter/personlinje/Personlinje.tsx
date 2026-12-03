@@ -7,7 +7,7 @@ import { Adressebeskyttelse, AdressebeskyttelseAlert, Person } from '../../types
 import { beregnAlder, formaterDato } from '../../utils/dato.ts'
 import { formaterFødselsnummer, formaterNavn, formaterTelefonnummer } from '../../utils/formater.ts'
 import { Kopiknapp } from '../Kopiknapp.tsx'
-import { RouterLink } from '../RouterLink.tsx'
+import { RouterLink } from '../router.tsx'
 import { Tekst } from '../typografi.tsx'
 import classes from './personlinje.module.css'
 

@@ -62,6 +62,7 @@ export function DokumentoversiktPerson(props: DokumentoversiktPersonProps) {
         validating={isValidating}
         emptyMessage="Fant ingen dokumenter for person"
         renderContent={DokumentdetaljerPerson}
+        isContentVisible={isContentVisible}
         onPageChange={setPageRequest}
         stickyHeader
         zebraStripes
@@ -94,7 +95,12 @@ function DokumentdetaljerPerson({ row: journalpost }: { row: Journalpost }) {
   )
 }
 
+function isContentVisible(journalpost: Journalpost) {
+  return journalpost.dokumenter.length > 1
+}
+
 const columns = [
+  dokumentColumns.åpneSak,
   dokumentColumns.beskrivelse,
   dokumentColumns.journalstatus,
   dokumentColumns.journalposttype,
@@ -103,5 +109,4 @@ const columns = [
   dokumentColumns.journalpostId,
   dokumentColumns.fagsakId,
   dokumentColumns.fagsaksystem,
-  dokumentColumns.sakIdLink,
 ]

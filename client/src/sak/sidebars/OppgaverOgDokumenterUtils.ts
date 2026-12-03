@@ -88,7 +88,8 @@ export function filtrerOppgaver(oppgaver: ReadonlyArray<Oppgave>, søk: string):
       OppgavetypeLabel[oppgave.kategorisering.oppgavetype],
       oppgave.ferdigstiltTidspunkt ? formaterVisDato(oppgave.ferdigstiltTidspunkt) : 'åpen',
       oppgave.kategorisering.behandlingstype?.term,
-      oppgave.ferdigstiltTidspunkt
+      oppgave.ferdigstiltTidspunkt,
+      oppgave.kategorisering.behandlingstema?.term
     )
   )
 }

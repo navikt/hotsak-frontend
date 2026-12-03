@@ -1,9 +1,10 @@
-import { BodyLong, Box, HStack, Loader, VStack } from '@navikt/ds-react'
+import { HStack, Loader, VStack } from '@navikt/ds-react'
 
 import { DokumentBeskrivelse } from '../dokument/DokumentBeskrivelse'
 import { journalpostDokumentKey } from '../dokument/dokumentSelectors'
 import { JournalposttypeTag } from '../dokument/DokumentTag'
 import type { Journalpost } from '../dokument/dokumentTypes'
+import { FormatDate } from '../felleskomponenter/format/FormatDate'
 import { useJournalposterForSak } from '../sak/useJournalposterForSak'
 import classes from './OppgaveDetailsDokumenter.module.css'
 import { OppgaveDetailsItem } from './OppgaveDetailsItem'
@@ -16,7 +17,7 @@ export function OppgaveDetailsDokumenter({ sakId }: { sakId: string }) {
         <Loader />
       ) : (
         journalposter.map((journalpost) => (
-          <VStack key={journalpost.journalpostId}>
+          <VStack key={journalpost.journalpostId} as="ul" className={classes.dokumenter} gap="space-12">
             <OppgaveDetailsJournalpost {...journalpost} />
           </VStack>
         ))
@@ -26,25 +27,22 @@ export function OppgaveDetailsDokumenter({ sakId }: { sakId: string }) {
 }
 
 function OppgaveDetailsJournalpost(props: Journalpost) {
-  const { dokumenter, journalposttype } = props
-  const [hoveddokument, ...vedlegg] = dokumenter
+  const { journalpostOpprettetTid, dokumenter, journalposttype } = props
   return (
-    <BodyLong as="ul" size="small" className={classes.dokumenter}>
-      <HStack as="li" gap="space-12" align="start">
-        <DokumentBeskrivelse {...hoveddokument} />
-        <JournalposttypeTag journalposttype={journalposttype} />
-      </HStack>
-      {vedlegg.length > 0 && (
-        <Box as="li" marginBlock="space-8">
-          <Box as="ul" className={classes.vedlegg}>
-            {vedlegg.map((dokument) => (
-              <li key={journalpostDokumentKey(dokument)}>
-                <DokumentBeskrivelse {...dokument} />
-              </li>
-            ))}
-          </Box>
-        </Box>
+    <HStack as="li" align={dokumenter.length === 1 ? 'center' : 'start'} gap="space-16">
+      <FormatDate date={journalpostOpprettetTid} />
+      {dokumenter.length > 0 && (
+        <VStack as="ul" className={classes.dokumenter} gap="space-8">
+          {dokumenter.map((dokument) => (
+            <li key={journalpostDokumentKey(dokument)}>
+              <DokumentBeskrivelse {...dokument} />
+            </li>
+          ))}
+        </VStack>
       )}
-    </BodyLong>
+      <div>
+        <JournalposttypeTag journalposttype={journalposttype} size="xsmall" />
+      </div>
+    </HStack>
   )
 }

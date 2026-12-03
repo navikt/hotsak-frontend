@@ -1,8 +1,6 @@
-import { ExternalLinkIcon } from '@navikt/aksel-icons'
-import { BodyShort, HGrid, Loader } from '@navikt/ds-react'
+import { BodyShort, HGrid, Link, Loader } from '@navikt/ds-react'
 import { Fragment } from 'react'
 
-import { IconLink } from '../felleskomponenter/IconLink.tsx'
 import { useArtiklerForOppgave } from '../oppgave/useArtiklerForOppgave.ts'
 import { naturalBy } from '../utils/array.ts'
 import { select } from '../utils/select.ts'
@@ -21,7 +19,7 @@ export function OppgaveDetailsHjelpemidler(props: OppgaveDetailsHjelpemidlerProp
       {isLoading ? (
         <Loader />
       ) : (
-        <HGrid align="start" gap="space-8" columns="min-content min-content min-content max-content">
+        <HGrid align="start" gap="space-16" columns="min-content min-content min-content max-content">
           {artikler.length === 0 && (
             <BodyShort size="small" className={classes.text}>
               Ingen registrerte.
@@ -30,7 +28,7 @@ export function OppgaveDetailsHjelpemidler(props: OppgaveDetailsHjelpemidlerProp
           {artikler.map((artikkel) => (
             <Fragment key={artikkel.id ?? artikkel.hmsArtNr}>
               {artikkel.url ? (
-                <BodyShort as={IconLink} icon={<ExternalLinkIcon />} href={artikkel.url} size="small" target="_blank">
+                <BodyShort as={Link} href={artikkel.url} size="small" target="_blank">
                   {artikkel.hmsArtNr}
                 </BodyShort>
               ) : (

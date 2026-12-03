@@ -86,6 +86,7 @@ export const Fagsaksystem = {
   EF: 'Enslig forsørger',
   EY: 'Etterlatteytelser',
   FIA: 'FIA',
+  FS22: 'Gosys',
   FS36: 'Foreldrepengeløsningen',
   FS38: 'Melosys',
   HELT: 'Helsetjenester',

@@ -77,15 +77,13 @@ export const dokumentColumns = {
   åpneSak: {
     field: 'åpneSak',
     width: 100,
-    renderCell({ sak, sakId }) {
-      if (sakId)
-        return (
-          <Button as={RouterLink} to={`/sak/${sakId}`} size="xsmall" type="button" variant="secondary">
-            Åpne saken
-          </Button>
-        )
-      if (sak) return sak.fagsakId
-      return null
+    renderCell({ sak }) {
+      if (!sak?.fagsakId || sak?.fagsaksystem !== 'HJELPEMIDLER') return null
+      return (
+        <Button as={RouterLink} to={`/sak/${sak.fagsakId}`} size="xsmall" type="button" variant="secondary">
+          Åpne saken
+        </Button>
+      )
     },
   },
   tittel: {

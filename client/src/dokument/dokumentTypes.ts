@@ -37,7 +37,7 @@ export interface LogiskVedlegg {
 
 export interface JournalpostSak {
   fagsakId?: string | null
-  fagsaksystem?: Fagsaksystem | string | null
+  fagsaksystem?: 'HJELPEMIDLER' | string | null
   datoOpprettet?: Instant | null
 }
 

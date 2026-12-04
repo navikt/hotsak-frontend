@@ -19,7 +19,7 @@ import { BrevHeader } from './BrevHeader.tsx'
 import { BrevHeaderInnstillinger } from './BrevHeaderInnstillinger.tsx'
 import classes from './BrevPanel.module.css'
 import { BrevRedigering } from './BrevRedigering.tsx'
-import { erFormidlerAlltidMottaker, isVedtaksbrev } from './brevSelectors.ts'
+import { erFormidlerAlltidMottaker } from './brevSelectors.ts'
 import { type Brev, Brevmal, Brevstatus, isBreveditorbrevUtenVedtak } from './brevTyper.ts'
 import { NyttBrev } from './NyttBrev.tsx'
 import { SendBrevDialog } from './SendBrevDialog.tsx'
@@ -260,7 +260,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
               brukerPersonInfo={brukerPersonInfo}
               brukerSomMottaker={erInnhentingsbrev ? brukerSomMottaker : undefined}
               formidlerErObligatorisk={erFormidlerAlltidMottaker(valgtBrev.brevmal)}
-              vedtaksbrev={isVedtaksbrev(valgtBrev)}
+              valgtBrev={valgtBrev}
               onSlettUtkast={
                 kanRedigere && valgtBrev && !valgtBrev.ferdigstilt && !brukerSomMottaker.lagrer
                   ? () => setSlettBrevModalOpen(true)

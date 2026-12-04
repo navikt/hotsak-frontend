@@ -1,0 +1,12 @@
+.tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.lukkKnapp {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 -1px var(--ax-border-neutral-subtleA);
+  padding-inline: var(--ax-space-4);
+}

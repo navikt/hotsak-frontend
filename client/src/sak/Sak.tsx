@@ -171,7 +171,11 @@ function SakContent({
           )}
           <ResizablePanel panelId="brevpanel" panel={brevPanel} visible={brevPanel.visible}>
             <AvrundetPanel paddingBlock="space-4">
-              <BrevPanel oppgave={oppgave} brev={breveditorbrev} initialBrevId={vedtaksbrev?.brevId} />
+              <BrevPanel
+                oppgave={oppgave}
+                brev={breveditorbrev}
+                initialBrevId={vedtaksbrev?.brevId ?? breveditorbrev[0]?.brevId ?? 'nytt-utkast'}
+              />
             </AvrundetPanel>
           </ResizablePanel>
           <ResizablePanel

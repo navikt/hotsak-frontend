@@ -205,7 +205,7 @@ export function NySakSkjema({
                   const gjelder = gjelderOptions.find(
                     (option) => option.value === `${verdier.behandlingstema}|${verdier.behandlingstype}`
                   )
-                  if (gjelder && /akt26|arbeidsliv|bytte|tilskudd/i.test(gjelder.label)) {
+                  if (gjelder && /akt26|arbeidsliv|tilskudd|utdanning/i.test(gjelder.label)) {
                     return 'Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys'
                   }
                   return true

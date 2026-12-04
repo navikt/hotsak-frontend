@@ -1,9 +1,10 @@
 import { TrashIcon } from '@navikt/aksel-icons'
-import { Box, Button, Checkbox, CheckboxGroup, HStack, Heading, VStack } from '@navikt/ds-react'
+import { Box, Button, Checkbox, CheckboxGroup, HStack, Heading, HelpText, VStack } from '@navikt/ds-react'
 import { Etikett, Tekst } from '../felleskomponenter/typografi'
 import { UsePersonResponse } from '../personoversikt/usePerson'
 import { formaterNavn, storForbokstavIOrd } from '../utils/formater'
-import { BrevmottakerResponse } from './brevTyper'
+import { isVedtaksbrev } from './brevSelectors'
+import { Brev, Brevdata, BrevmottakerResponse, Mottakertype } from './brevTyper'
 import { DelKopiMedFormidler } from './DelKopiMedFormidler'
 import { BrukerSomMottaker } from './useBrukerSomMottaker'
 
@@ -11,7 +12,7 @@ interface BrevHeaderInnstillingerProps {
   valgtBrevId?: string
   mottakere?: BrevmottakerResponse
   kanRedigere: boolean
-  vedtaksbrev: boolean
+  valgtBrev: Brev<Brevdata>
   brukerPersonInfo?: UsePersonResponse
   onSlettUtkast?(): void
   brukerSomMottaker?: BrukerSomMottaker
@@ -22,7 +23,7 @@ export function BrevHeaderInnstillinger({
   valgtBrevId,
   mottakere,
   kanRedigere,
-  vedtaksbrev,
+  valgtBrev,
   brukerPersonInfo,
   onSlettUtkast,
   brukerSomMottaker,
@@ -46,7 +47,7 @@ export function BrevHeaderInnstillinger({
             brevId={valgtBrevId}
             mottakere={mottakere}
             kanRedigere={kanRedigere}
-            vedtaksbrev={vedtaksbrev}
+            vedtaksbrev={isVedtaksbrev(valgtBrev)}
             formidlerErObligatorisk={formidlerErObligatorisk}
           />
         )}
@@ -73,7 +74,10 @@ export function BrevHeaderInnstillinger({
         {mottakere &&
           mottakere.brevmottakere.map((mottaker) => (
             <VStack key={mottaker.id}>
-              <Etikett>{storForbokstavIOrd(mottaker.mottakertype)}</Etikett>
+              <HStack gap="space-8" align="center">
+                <Etikett>{storForbokstavIOrd(mottaker.mottakertype)}</Etikett>
+                <HelpText>{hentHjelpetekstForMottaker(mottaker.mottakertype)}</HelpText>
+              </HStack>
               <Tekst>
                 {(mottaker.navn ??
                   (mottaker.mottakertype == 'BRUKER'
@@ -97,4 +101,17 @@ export function BrevHeaderInnstillinger({
       </VStack>
     </Box>
   )
+}
+
+function hentHjelpetekstForMottaker(mottakerType: Mottakertype): string {
+  switch (mottakerType) {
+    case 'BRUKER':
+      return 'Brukeren får brevet tilsendt digitalt.'
+    case 'VERGE':
+      return 'Verge får brevet tilsendt digitalt.'
+    case 'FORMIDLER':
+      return 'Formidler får brevet tilsendt til adressen registrert i Innstillinger for brevet.'
+    default:
+      return ''
+  }
 }

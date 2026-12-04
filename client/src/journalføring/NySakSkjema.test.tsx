@@ -134,7 +134,7 @@ describe('NySakSkjema', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))
 
     expect(
-      await screen.findByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+      await screen.findByText('Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys')
     ).toBeVisible()
     expect(onSubmit).not.toHaveBeenCalled()
   })
@@ -146,14 +146,14 @@ describe('NySakSkjema', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
     await userEvent.click(screen.getByRole('option', { name: 'Bytte' }))
     expect(
-      await screen.findByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+      await screen.findByText('Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys')
     ).toBeVisible()
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
     await userEvent.click(screen.getByRole('option', { name: 'Bare behandlingstype' }))
     await waitFor(() =>
       expect(
-        screen.queryByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+        screen.queryByText('Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys')
       ).not.toBeInTheDocument()
     )
     await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))

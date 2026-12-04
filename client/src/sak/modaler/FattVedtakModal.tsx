@@ -50,7 +50,7 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
         problemsammendrag: data.problemsammendrag,
         postbegrunnelse: data.postbegrunnelse,
         utleveringMerknad: data.utleveringMerknad,
-        kontaktopplysninger: erPapirsøknad || erProd ? undefined : data.kontaktopplysninger,
+        kontaktopplysninger: erPapirsøknad ? undefined : data.kontaktopplysninger,
       })
     } else if (erDelvisInnvilget) {
       await ferdigstillBehandling({

@@ -15,7 +15,6 @@ import { useBehandlingActions } from '../behandling/useBehandlingActions.ts'
 import { useClosePanel } from '../paneler/usePanelHooks.ts'
 import classes from './FattVedtakModal.module.css'
 import { useSaksregler } from '../../saksregler/useSaksregler.ts'
-import { useMiljø } from '../../utils/useMiljø.ts'
 
 export interface FattVedtakModalProps {
   open: boolean
@@ -40,7 +39,6 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
   const { harVedtaksbrev } = useBrevForSak(sak.sakId)
 
   const { erPapirsøknad } = useSaksregler()
-  const { erProd } = useMiljø()
 
   const fattVedtak = async (data: VedtakFormValues) => {
     setVedtakLoader(true)

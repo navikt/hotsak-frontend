@@ -23,6 +23,7 @@ import {
   OppgavetypeLabel,
 } from '../oppgave/oppgaveTypes.ts'
 import { stønadsklassifiseringData, stønadstype } from '../oppgave/stønadsklassifiseringData.ts'
+import { useGjelderOptions } from '../oppgave/useKodeverkOppgave.ts'
 import { InlineRedigerbarDato, InlineRedigerbarSelect } from './InlineRedigerbareFelt.tsx'
 import classes from './JournalføringSkjema.module.css'
 import { JournalføringSvartidsbrev } from './JournalføringSvartidsbrev.tsx'
@@ -88,6 +89,7 @@ export function NySakSkjema({
   const valgtPrioritet = watch('prioritet')
   const valgtBehandlingstype = watch('behandlingstype')
   const valgtBehandlingstema = watch('behandlingstema')
+  const gjelderOptions = useGjelderOptions()
 
   return (
     <VStack gap="space-20">
@@ -196,8 +198,18 @@ export function NySakSkjema({
             <Controller
               name="behandlingstema"
               rules={{
-                validate: (_, verdier) =>
-                  Boolean(verdier.behandlingstema || verdier.behandlingstype) || 'Du må velge hva saken gjelder',
+                validate: (_, verdier) => {
+                  if (!verdier.behandlingstema && !verdier.behandlingstype) {
+                    return 'Du må velge hva saken gjelder'
+                  }
+                  const gjelder = gjelderOptions.find(
+                    (option) => option.value === `${verdier.behandlingstema}|${verdier.behandlingstype}`
+                  )
+                  if (gjelder && /akt26|arbeidsliv|bytte|tilskudd/i.test(gjelder.label)) {
+                    return 'Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys'
+                  }
+                  return true
+                },
               }}
               render={({ field, fieldState }) => (
                 <GjelderCombobox

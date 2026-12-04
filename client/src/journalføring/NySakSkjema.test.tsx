@@ -19,6 +19,12 @@ vi.mock('../oppgave/useKodeverkOppgave.ts', () => ({
   useGjelderOptions: () => [
     { label: 'Bare behandlingstema', value: 'ab0550|', searchTerms: 'bare behandlingstema' },
     { label: 'Bare behandlingstype', value: '|ae0034', searchTerms: 'bare behandlingstype' },
+    { label: 'Hjelpemidler | Aktivitetshjelpemidler/AKT26', value: 'ab0550|ae0287', searchTerms: '' },
+    { label: 'Hjelpemidler | Arbeidsliv', value: 'ab0550|ae0276', searchTerms: '' },
+    { label: 'Bytte', value: '|ae0285', searchTerms: '' },
+    { label: 'Hjelpemidler | Digitalt bytte', value: 'ab0550|ae0273', searchTerms: '' },
+    { label: 'Hjelpemidler | Hastebytte', value: 'ab0550|ae0283', searchTerms: '' },
+    { label: 'Tilskudd til rimelige hjelpemidler | Søknad', value: 'ab0999|ae0034', searchTerms: '' },
   ],
 }))
 
@@ -107,6 +113,49 @@ describe('NySakSkjema', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
     await userEvent.click(screen.getByRole('option', { name: 'Bare behandlingstype' }))
     await waitFor(() => expect(screen.queryByText('Du må velge hva saken gjelder')).not.toBeInTheDocument())
+    await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+  })
+
+  it.each([
+    'Hjelpemidler | Aktivitetshjelpemidler/AKT26',
+    'Hjelpemidler | Arbeidsliv',
+    'Bytte',
+    'Hjelpemidler | Digitalt bytte',
+    'Hjelpemidler | Hastebytte',
+    'Tilskudd til rimelige hjelpemidler | Søknad',
+  ])('stopper innsending og ber om overføring til Gosys for %s', async (gjelder) => {
+    const onSubmit = vi.fn()
+    render(<TestSkjema onSubmit={onSubmit} />)
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
+    await userEvent.click(screen.getByRole('option', { name: gjelder }))
+    await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))
+
+    expect(
+      await screen.findByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+    ).toBeVisible()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('fjerner Gosys-feilen og godtar innsending etter at gjelder er rettet', async () => {
+    const onSubmit = vi.fn()
+    render(<TestSkjema onSubmit={onSubmit} />)
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Bytte' }))
+    expect(
+      await screen.findByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+    ).toBeVisible()
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Bare behandlingstype' }))
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Hotsak kan ikke behandle dette valget. Du må overføre saken til Gosys')
+      ).not.toBeInTheDocument()
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())

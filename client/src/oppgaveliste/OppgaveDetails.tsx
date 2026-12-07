@@ -3,7 +3,6 @@ import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
 import { DataGrid, type DataGridColumn, type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
-import { Eksperiment } from '../felleskomponenter/Eksperiment.tsx'
 import { FormatFødselsnummer } from '../felleskomponenter/format/FormatFødselsnummer.tsx'
 import { FormatPersonnavn } from '../felleskomponenter/format/FormatPersonnavn.tsx'
 import { Strek } from '../felleskomponenter/Strek.tsx'
@@ -15,20 +14,16 @@ import { useOppgaveUrl } from '../oppgave/useOppgaveUrl.ts'
 import { useTilbakemeldinger } from '../saksbilde/useTilbakemeldinger.ts'
 import { useInnloggetAnsatt } from '../tilgang/useTilgang.ts'
 import { Saksstatus, Sakstype } from '../types/types.internal.ts'
+import { isProd } from '../utils/useMiljø.ts'
 import { OppgaveDetailsDokumenter } from './OppgaveDetailsDokumenter.tsx'
 import { OppgaveDetailsHjelpemidler } from './OppgaveDetailsHjelpemidler.tsx'
 import { OppgaveDetailsItem } from './OppgaveDetailsItem.tsx'
 import { OppgaveSisteKommentar } from './OppgaveSisteKommentar.tsx'
 
-export interface OppgaveDetailsProps extends DataGridContentProps<Oppgave> {
-  children?: ReactNode
-}
-
-export function OppgaveDetails(props: OppgaveDetailsProps) {
-  const { row: oppgave, children } = props
-  const oppgaveId = oppgave.oppgaveId
+export function OppgaveDetails(props: DataGridContentProps<Oppgave>) {
+  const { row: oppgave } = props
   const { kategorisering, bruker, sak, sakId } = oppgave
-  const oppgaveUrl = useOppgaveUrl(oppgaveId)
+
   const { merkSakshendelseSomLest } = useHendelseActions(oppgave)
   const { id: saksbehandlerId } = useInnloggetAnsatt()
   const location = useLocation()
@@ -36,40 +31,67 @@ export function OppgaveDetails(props: OppgaveDetailsProps) {
     oppgave.tildeltSaksbehandler?.id === saksbehandlerId && !location.pathname.includes('personoversikt')
 
   if (oppgave.sak?.saksstatus === Saksstatus.OVERFØRT_GOSYS) {
-    return <OppgaveDetailsSakOverførtGosys sakId={oppgave.sakId} oppgaveUrl={oppgaveUrl} />
+    return <OppgaveDetailsSakOverførtGosys oppgave={oppgave} />
   }
 
   if (kategorisering.oppgavetype === Oppgavetype.JOURNALFØRING) {
-    return (
-      <VStack gap="space-20">
-        <VStack gap="space-12">
-          {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
-          <OppgaveSisteKommentar oppgaveId={oppgave.oppgaveId} />
-          <Eksperiment>
-            <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
-          </Eksperiment>
-        </VStack>
-      </VStack>
-    )
+    return <Wrapper oppgave={oppgave}>{visBruker && <OppgaveDetailsBruker bruker={bruker} />}</Wrapper>
   }
 
   return (
+    <Wrapper oppgave={oppgave}>
+      {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
+      {sakId && (
+        <OppgaveDetailsDokumenter
+          sakId={sakId}
+          hendelser={oppgave.hendelser}
+          merkSakshendelseSomLest={merkSakshendelseSomLest}
+        />
+      )}
+      {sak?.sakstype !== Sakstype.BARNEBRILLER && <OppgaveDetailsHjelpemidler sakId={sakId} />}
+    </Wrapper>
+  )
+}
+
+function OppgaveDetailsSakOverførtGosys({ oppgave }: { oppgave: Oppgave }) {
+  const tilbakemeldinger = useTilbakemeldinger(oppgave.sakId)
+  return (
+    <Wrapper oppgave={oppgave}>
+      <InlineMessage size="small" status="info">
+        Oppgaven er overført til Gosys
+      </InlineMessage>
+      {tilbakemeldinger.isLoading && <BodyShort>Laster overføringsgrunn...</BodyShort>}
+      {tilbakemeldinger.grupperteOverførtGosysTilbakemeldinger.length > 0 &&
+        tilbakemeldinger.grupperteOverførtGosysTilbakemeldinger.map((tilbakemelding) => (
+          <VStack key={`${tilbakemelding.sti.join('>')}|${tilbakemelding.spørsmål}`} gap="space-6">
+            <BodyShort size="small">
+              <strong>{tilbakemelding.spørsmål}</strong>
+            </BodyShort>
+            {tilbakemelding.svar.length > 1 ? (
+              <ul style={{ margin: '0' }}>
+                {tilbakemelding.svar.map((svar, index) => (
+                  <BodyShort key={`${tilbakemelding.spørsmål}-${svar}-${index}`} as="li" size="small">
+                    {svar}
+                  </BodyShort>
+                ))}
+              </ul>
+            ) : (
+              tilbakemelding.svar[0] && <BodyShort size="small">{tilbakemelding.svar[0]}</BodyShort>
+            )}
+          </VStack>
+        ))}
+    </Wrapper>
+  )
+}
+
+function Wrapper({ oppgave, children }: { oppgave: Oppgave; children: ReactNode }) {
+  const oppgaveUrl = useOppgaveUrl(oppgave.oppgaveId)
+  return (
     <VStack gap="space-20">
       <VStack gap="space-12">
-        {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
-        {sakId && (
-          <OppgaveDetailsDokumenter
-            sakId={sakId}
-            hendelser={oppgave.hendelser}
-            merkSakshendelseSomLest={merkSakshendelseSomLest}
-          />
-        )}
-        {sak?.sakstype !== Sakstype.BARNEBRILLER && <OppgaveDetailsHjelpemidler sakId={sakId} />}
         {children}
         <OppgaveSisteKommentar oppgaveId={oppgave.oppgaveId} />
-        <Eksperiment>
-          <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
-        </Eksperiment>
+        <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
         <div>
           <Strek />
           <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
@@ -77,46 +99,6 @@ export function OppgaveDetails(props: OppgaveDetailsProps) {
           </BodyShort>
         </div>
       </VStack>
-    </VStack>
-  )
-}
-
-function OppgaveDetailsSakOverførtGosys({ sakId, oppgaveUrl }: { sakId?: string; oppgaveUrl?: string }) {
-  const tilbakemeldinger = useTilbakemeldinger(sakId)
-  return (
-    <VStack gap="space-12">
-      <InlineMessage size="small" status="info">
-        Oppgaven er overført til Gosys
-      </InlineMessage>
-      <div>
-        {tilbakemeldinger.isLoading && <BodyShort>Laster overføringsgrunn...</BodyShort>}
-        {tilbakemeldinger.grupperteOverførtGosysTilbakemeldinger.length > 0 &&
-          tilbakemeldinger.grupperteOverførtGosysTilbakemeldinger.map((tilbakemelding) => (
-            <VStack
-              key={`${tilbakemelding.sti.join('>')}|${tilbakemelding.spørsmål}`}
-              gap="space-2"
-              marginBlock="space-0 space-16"
-            >
-              <BodyShort size="small">
-                <strong>{tilbakemelding.spørsmål}</strong>
-              </BodyShort>
-              {tilbakemelding.svar.length > 1 ? (
-                <ul style={{ margin: '0' }}>
-                  {tilbakemelding.svar.map((svar, index) => (
-                    <BodyShort key={`${tilbakemelding.spørsmål}-${svar}-${index}`} as="li" size="small">
-                      {svar}
-                    </BodyShort>
-                  ))}
-                </ul>
-              ) : (
-                tilbakemelding.svar[0] && <BodyShort size="small">{tilbakemelding.svar[0]}</BodyShort>
-              )}
-            </VStack>
-          ))}
-        <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
-          Åpne i Gosys
-        </BodyShort>
-      </div>
     </VStack>
   )
 }
@@ -135,6 +117,7 @@ function OppgaveDetailsBruker({ bruker }: { bruker?: OppgaveBruker }) {
 }
 
 function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[] }) {
+  if (isProd()) return null
   return (
     <div>
       <Strek />

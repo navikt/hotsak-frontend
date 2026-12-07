@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { BrevHeaderInnstillinger } from '../BrevHeaderInnstillinger.tsx'
 import { type BrukerSomMottaker } from '../useBrukerSomMottaker.ts'
+import { Brevmal, Brevstatus, Målform } from '../brevTyper.ts'
 
 vi.mock('../DelKopiMedFormidler.tsx', () => ({ DelKopiMedFormidler: () => null }))
 
@@ -24,7 +25,23 @@ function innstillinger(brukerSomMottaker?: BrukerSomMottaker) {
       valgtBrevId="brev-1"
       mottakere={{ brevmottakere: [] }}
       kanRedigere
-      vedtaksbrev={false}
+      valgtBrev={{
+        brevId: '1',
+        brevmal: Brevmal.BREVEDITOR_VEDTAKSBREV,
+        brevmalVersjon: '0',
+        data: {},
+        målform: Målform.BOKMÅL,
+        sakId: '2',
+        opprettet: new Date().toISOString(),
+        brevstatus: Brevstatus.UTKAST,
+        isUtkast: true,
+        isFerdigstilt: false,
+        isJournalført: false,
+        isDistribuert: false,
+        kanAngreBrev: true,
+        distribusjon: [],
+        serienummer: -1,
+      }}
       brukerSomMottaker={brukerSomMottaker}
     />
   )

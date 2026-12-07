@@ -44,7 +44,7 @@ export const SakEventType = {
 } as const
 export type SakEventType = Enum<typeof SakEventType>
 
-const SakshendelseType = {
+export const SakshendelseType = {
   NYTT_DOKUMENT_JOURNALFØRT: 'NYTT_DOKUMENT_JOURNALFØRT',
 } as const
 export type SakshendelseType = Enum<typeof SakshendelseType>
@@ -57,10 +57,19 @@ interface SakshendelseBase<Type extends SakshendelseType, Data extends object> e
   sakId: string
 }
 
-export interface NyttDokumentJournalførtData {
-  journalpostId: string
-  hoveddokumentId?: string
-  hoveddokumentTittel?: string
-}
+type SakshendelseNyttDokumentJournalført = SakshendelseBase<
+  'NYTT_DOKUMENT_JOURNALFØRT',
+  {
+    journalpostId: string
+    hoveddokumentId?: string
+    hoveddokumentTittel?: string
+  }
+>
 
-export type Sakshendelse = SakshendelseBase<'NYTT_DOKUMENT_JOURNALFØRT', NyttDokumentJournalførtData>
+export type Sakshendelse = SakshendelseNyttDokumentJournalført
+
+export function isSakshendelseNyttDokumentJournalført(
+  hendelse?: HendelseBase
+): hendelse is SakshendelseNyttDokumentJournalført {
+  return hendelse != null && hendelse.type === SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT
+}

@@ -52,7 +52,7 @@ export function lagOppgave(sak: LagretSak, kategorisering: Oppgavekategorisering
     sakId,
     sak: { sakId, sakstype: sak.sakstype, saksstatus: sak.saksstatus, søknadId: '', søknadGjelder: sak.søknadGjelder },
     behandlesAvApplikasjon: 'HOTSAK',
-    isUlest: true,
+    hendelser: [],
     isBehandlesAvApplikasjonHotsak: true,
     isJournalføringsoppgave: false,
   }
@@ -83,10 +83,10 @@ export function lagJournalføringsoppgave(journalføring: LagretJournalpost): In
       : '--- 21.09.2026 14:28 (hm-saksbehandling) ---\nZ994377: Ingen kommentar\n\nDokumentasjon av arbeid eller utdanning',
     tildeltEnhet: enheter.agder,
     tildeltSaksbehandler: undefined,
-    aktivDato: journalføring.journalpostOpprettetTid,
-    fristDato: addBusinessDays(parseISO(journalføring.journalpostOpprettetTid), 5).toISOString(),
-    opprettetTidspunkt: journalføring.journalpostOpprettetTid,
-    endretTidspunkt: journalføring.journalpostOpprettetTid,
+    aktivDato: journalføring.datoOpprettet,
+    fristDato: addBusinessDays(parseISO(journalføring.datoOpprettet), 5).toISOString(),
+    opprettetTidspunkt: journalføring.datoOpprettet,
+    endretTidspunkt: journalføring.datoOpprettet,
     isPåVent: false,
     fnr: journalføring.bruker!.fnr,
     bruker: {
@@ -96,7 +96,7 @@ export function lagJournalføringsoppgave(journalføring: LagretJournalpost): In
     },
     journalpostId: journalpostId,
     behandlesAvApplikasjon: 'HOTSAK',
-    isUlest: true,
+    hendelser: [],
     isBehandlesAvApplikasjonHotsak: true,
     isJournalføringsoppgave: true,
   }

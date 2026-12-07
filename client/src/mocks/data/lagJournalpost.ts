@@ -47,7 +47,7 @@ export function lagJournalpost(
   const fnrBruker = brukerFnr ?? lagTilfeldigFødselsnummer(lagTilfeldigInteger(30, 50))
   const fnrInnsender = avsenderFnr ?? fnrBruker
   const brukerNavn = lagTilfeldigNavn()
-  const journalpostOpprettetTid = nåIso()
+  const datoOpprettet = nåIso()
   const journalposttyper = ['I', 'U', 'N'] as const
   return {
     journalpostId,
@@ -56,7 +56,7 @@ export function lagJournalpost(
     kanal: kanal ?? { kode: 'SKAN_IM', term: 'Skanning Iron Mountain' },
     journalposttype: journalposttyper[lagTilfeldigInteger(0, 2)],
     journalstatus: Journalstatus.MOTTATT,
-    journalpostOpprettetTid,
+    datoOpprettet,
     fnrInnsender,
     fnrBruker,
     ...(sak !== undefined ? { sak: sak === null ? null : { ...sak } } : {}),

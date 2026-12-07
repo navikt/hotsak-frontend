@@ -71,7 +71,7 @@ export function lagSkjemaverdier(
   standardverdier: JournalføringStandardverdier,
   iDag: Date
 ): Partial<JournalføringSkjemaVerdier> {
-  const mottattDato = parseISO(journalpost.journalpostOpprettetTid)
+  const mottattDato = parseISO(journalpost.datoOpprettet)
   return {
     tema: 'HJE',
     prioritet: Oppgaveprioritet.NORMAL,

@@ -1,11 +1,10 @@
-import type { Fagsaksystem } from '../kodeverk/kodeverkTypes'
 import type { FødselsnummerOgNavn, KodeTerm } from '../types/core'
 
 export interface Journalpost {
   journalpostId: string
   journalposttype?: Journalposttype
   journalstatus?: Journalstatus
-  journalpostOpprettetTid: Instant
+  datoOpprettet: Instant
   datoJournalført?: Instant
   tittel?: string
   tema?: KodeTerm

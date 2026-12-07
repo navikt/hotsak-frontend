@@ -21,6 +21,7 @@ vi.mock('../oppgave/useKodeverkOppgave.ts', () => ({
     { label: 'Bare behandlingstype', value: '|ae0034', searchTerms: 'bare behandlingstype' },
     { label: 'Hjelpemidler | Aktivitetshjelpemidler/AKT26', value: 'ab0550|ae0287', searchTerms: '' },
     { label: 'Hjelpemidler | Arbeidsliv', value: 'ab0550|ae0276', searchTerms: '' },
+    { label: 'Hjelpemidler | Utdanning', value: 'ab0550|ae0275', searchTerms: '' },
     { label: 'Bytte', value: '|ae0285', searchTerms: '' },
     { label: 'Hjelpemidler | Digitalt bytte', value: 'ab0550|ae0273', searchTerms: '' },
     { label: 'Hjelpemidler | Hastebytte', value: 'ab0550|ae0283', searchTerms: '' },
@@ -118,12 +119,27 @@ describe('NySakSkjema', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
   })
 
+  it.each(['Bytte', 'Hjelpemidler | Digitalt bytte', 'Hjelpemidler | Hastebytte'])(
+    'godtar innsending for %s',
+    async (gjelder) => {
+      const onSubmit = vi.fn()
+      render(<TestSkjema onSubmit={onSubmit} />)
+
+      await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
+      await userEvent.click(screen.getByRole('option', { name: gjelder }))
+      await userEvent.click(screen.getByRole('button', { name: 'Journalfør' }))
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+      expect(
+        screen.queryByText('Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys')
+      ).not.toBeInTheDocument()
+    }
+  )
+
   it.each([
     'Hjelpemidler | Aktivitetshjelpemidler/AKT26',
     'Hjelpemidler | Arbeidsliv',
-    'Bytte',
-    'Hjelpemidler | Digitalt bytte',
-    'Hjelpemidler | Hastebytte',
+    'Hjelpemidler | Utdanning',
     'Tilskudd til rimelige hjelpemidler | Søknad',
   ])('stopper innsending og ber om overføring til Gosys for %s', async (gjelder) => {
     const onSubmit = vi.fn()
@@ -144,7 +160,7 @@ describe('NySakSkjema', () => {
     render(<TestSkjema onSubmit={onSubmit} />)
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Gjelder' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Bytte' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Hjelpemidler | Arbeidsliv' }))
     expect(
       await screen.findByText('Hotsak kan ikke behandle denne sakstypen. Du må overføre saken til Gosys')
     ).toBeVisible()

@@ -46,7 +46,7 @@ function lagJournalpost(
 ): Journalpost {
   return {
     ...lagMockJournalpost(journalpostId, `Journalpost ${journalpostId}`),
-    journalpostOpprettetTid: '2025-02-03T10:15:00Z',
+    datoOpprettet: '2025-02-03T10:15:00Z',
     journalposttype,
     dokumenter: dokumentTitler.map((tittel, index) => ({
       journalpostId,

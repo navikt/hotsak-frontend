@@ -101,14 +101,6 @@ export function useOppgaveActions(oppgave: OppgaveBase, isOppgaveContext = true)
     }
   )
 
-  const merkSomLest = useSWRMutation<void, HttpError, typeof oppgaveKey>(
-    oppgaveKey,
-    (url) => http.put(`${url}/leste`),
-    {
-      async onSuccess() {},
-    }
-  )
-
   const lagreKommentar = useSWRMutation<void, HttpError, typeof oppgaveKey, string>(
     oppgaveKey,
     (url, { arg: tekst }) =>
@@ -167,11 +159,6 @@ export function useOppgaveActions(oppgave: OppgaveBase, isOppgaveContext = true)
      * Endre oppgave (v2).
      */
     patchOppgave,
-
-    /**
-     * Merk oppgave som lest.
-     */
-    merkSomLest,
 
     /**
      * Lagre en kommentar til oppgaven.

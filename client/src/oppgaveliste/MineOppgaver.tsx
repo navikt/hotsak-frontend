@@ -7,7 +7,7 @@ import { type DefaultOppgaveColumns } from './oppgaveColumns.tsx'
 import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import { OppgavelisteProvider } from './OppgavelisteProvider.tsx'
 import { OppgaverTable } from './OppgaverTable.tsx'
-import { selectIsUlest } from './oppgaveSelectors.ts'
+import { selectIsOppgavehendelseOppgaveOpprettetUlest } from './oppgaveSelectors.ts'
 import { OppgaveToolbar, type OppgaveToolbarProps } from './OppgaveToolbar.tsx'
 import { useClientSideOppgaver } from './useClientSideOppgaver.ts'
 
@@ -55,7 +55,7 @@ function MineOppgaver() {
         filterOptions={filterOptions}
         filterCounts={filterCounts}
         loading={isLoading}
-        isHighlighted={selectIsUlest}
+        isHighlighted={selectIsOppgavehendelseOppgaveOpprettetUlest}
       />
     </Box>
   )

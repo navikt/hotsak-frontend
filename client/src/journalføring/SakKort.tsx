@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { JournalposttypeTag } from '../dokument/DokumentTag.tsx'
 import { FinnHjelpemiddelLink } from '../felleskomponenter/FinnHjelpemiddelLink.tsx'
+import { FormatDate } from '../felleskomponenter/format/FormatDate.tsx'
 import { CompactExpandableCard } from '../felleskomponenter/panel/CompactExpandableCard.tsx'
 import { Etikett } from '../felleskomponenter/typografi.tsx'
 import { type Oppgave } from '../oppgave/oppgaveTypes.ts'
@@ -20,7 +21,7 @@ import { HOTSAK_SYSTEM, type SakvalgVisning } from './useKobleTilSak.ts'
 interface SakKortProps {
   sak: SakvalgVisning
   valgt: boolean
-  onVelg: () => void
+  onVelg(): void
   journalposter?: Journalpost[]
   journalposterLaster?: boolean
   journalposterFeil?: unknown
@@ -134,9 +135,7 @@ export function SakKort({
             <ul className={classes.journalpostListe} role="list">
               {sakensJournalposter.map((journalpost) => (
                 <li key={journalpost.journalpostId} className={classes.journalpost}>
-                  <BodyShort size="small" className={classes.journalpostDato}>
-                    {formaterDato(journalpost.journalpostOpprettetTid)}
-                  </BodyShort>
+                  <FormatDate date={journalpost.datoOpprettet} />
                   <ul className={classes.dokumentListe} role="list">
                     {journalpost.dokumenter.map((dokument) => (
                       <BodyShort as="li" size="small" key={dokument.dokumentId} className={classes.dokument}>

@@ -18,7 +18,7 @@ export function JournalpostInfo({ journalpost }: JournalpostInfoProps) {
           <strong>Kilde:</strong> {kilde}
         </BodyShort>
         <BodyShort size="small">
-          <strong>Registrert dato:</strong> {formaterDato(journalpost.journalpostOpprettetTid)}
+          <strong>Registrert dato:</strong> {formaterDato(journalpost.datoOpprettet)}
         </BodyShort>
       </HStack>
       <Skillelinje />

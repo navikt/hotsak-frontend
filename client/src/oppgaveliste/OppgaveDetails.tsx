@@ -1,11 +1,16 @@
-import { BodyShort, HStack, InlineMessage, Link, VStack } from '@navikt/ds-react'
-import type { ReactNode } from 'react'
+import { BodyShort, Box, Button, HStack, InlineMessage, Link, VStack } from '@navikt/ds-react'
+import { type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 
-import { type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
+import { DataGrid, type DataGridColumn, type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
+import { Eksperiment } from '../felleskomponenter/Eksperiment.tsx'
 import { FormatFødselsnummer } from '../felleskomponenter/format/FormatFødselsnummer.tsx'
 import { FormatPersonnavn } from '../felleskomponenter/format/FormatPersonnavn.tsx'
 import { Strek } from '../felleskomponenter/Strek.tsx'
-import { type Oppgave, type OppgaveBruker, Oppgavetype } from '../oppgave/oppgaveTypes.ts'
+import { selectHendelseId } from '../hendelse/hendelseSelectors.ts'
+import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
+import { useHendelseActions } from '../hendelse/useHendelseActions.ts'
+import { Oppgavetype, type Oppgave, type OppgaveBruker } from '../oppgave/oppgaveTypes.ts'
 import { useOppgaveUrl } from '../oppgave/useOppgaveUrl.ts'
 import { useTilbakemeldinger } from '../saksbilde/useTilbakemeldinger.ts'
 import { useInnloggetAnsatt } from '../tilgang/useTilgang.ts'
@@ -14,7 +19,6 @@ import { OppgaveDetailsDokumenter } from './OppgaveDetailsDokumenter.tsx'
 import { OppgaveDetailsHjelpemidler } from './OppgaveDetailsHjelpemidler.tsx'
 import { OppgaveDetailsItem } from './OppgaveDetailsItem.tsx'
 import { OppgaveSisteKommentar } from './OppgaveSisteKommentar.tsx'
-import { useLocation } from 'react-router'
 
 export interface OppgaveDetailsProps extends DataGridContentProps<Oppgave> {
   children?: ReactNode
@@ -25,6 +29,7 @@ export function OppgaveDetails(props: OppgaveDetailsProps) {
   const oppgaveId = oppgave.oppgaveId
   const { kategorisering, bruker, sak, sakId } = oppgave
   const oppgaveUrl = useOppgaveUrl(oppgaveId)
+  const { merkSakshendelseSomLest } = useHendelseActions(oppgave)
   const { id: saksbehandlerId } = useInnloggetAnsatt()
   const location = useLocation()
   const visBruker =
@@ -37,7 +42,13 @@ export function OppgaveDetails(props: OppgaveDetailsProps) {
   if (kategorisering.oppgavetype === Oppgavetype.JOURNALFØRING) {
     return (
       <VStack gap="space-20">
-        <VStack gap="space-12">{visBruker && <OppgaveDetailsBruker bruker={bruker} />}</VStack>
+        <VStack gap="space-12">
+          {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
+          <OppgaveSisteKommentar oppgaveId={oppgave.oppgaveId} />
+          <Eksperiment>
+            <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
+          </Eksperiment>
+        </VStack>
       </VStack>
     )
   }
@@ -46,10 +57,19 @@ export function OppgaveDetails(props: OppgaveDetailsProps) {
     <VStack gap="space-20">
       <VStack gap="space-12">
         {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
-        {sakId && <OppgaveDetailsDokumenter sakId={sakId} />}
+        {sakId && (
+          <OppgaveDetailsDokumenter
+            sakId={sakId}
+            hendelser={oppgave.hendelser}
+            merkSakshendelseSomLest={merkSakshendelseSomLest}
+          />
+        )}
         {sak?.sakstype !== Sakstype.BARNEBRILLER && <OppgaveDetailsHjelpemidler sakId={sakId} />}
         {children}
         <OppgaveSisteKommentar oppgaveId={oppgave.oppgaveId} />
+        <Eksperiment>
+          <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
+        </Eksperiment>
         <div>
           <Strek />
           <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
@@ -111,5 +131,66 @@ function OppgaveDetailsBruker({ bruker }: { bruker?: OppgaveBruker }) {
         {bruker.brukernummer && <BodyShort size="small">{bruker.brukernummer}</BodyShort>}
       </HStack>
     </OppgaveDetailsItem>
+  )
+}
+
+function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[] }) {
+  return (
+    <div>
+      <Strek />
+      <OppgaveDetailsItem label="Hendelser (vises kun i test)">
+        <Box marginBlock="space-12">
+          <DataGrid
+            rows={hendelser}
+            columns={hendelseColumns}
+            keyFactory={selectHendelseId}
+            size="small"
+            emptyMessage="Ingen hendelser."
+          />
+        </Box>
+      </OppgaveDetailsItem>
+    </div>
+  )
+}
+
+const hendelseColumns: ReadonlyArray<DataGridColumn<HendelseBase>> = [
+  {
+    field: 'id',
+    header: 'ID',
+  },
+  {
+    field: 'type',
+    header: 'Type',
+  },
+  {
+    field: 'tidspunkt',
+    header: 'Tidspunkt',
+    formatDateTime: true,
+  },
+  {
+    field: 'lest',
+    header: 'Lest',
+    formatDateTime: true,
+  },
+  {
+    field: 'merkSomLestButton',
+    header: '',
+    renderCell: MerkSomLestButton,
+  },
+]
+
+function MerkSomLestButton(props: HendelseBase) {
+  const { merkOppgavehendelseSomLest } = useHendelseActions({ oppgaveId: props.oppgaveId, sakId: props.sakId })
+  return (
+    <Button
+      type="button"
+      variant="tertiary"
+      size="xsmall"
+      onClick={() => {
+        merkOppgavehendelseSomLest.trigger(props.id)
+      }}
+    >
+      Merk som lest
+    </Button>
   )
 }

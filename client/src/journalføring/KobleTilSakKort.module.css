@@ -73,10 +73,6 @@
   padding-block: var(--ax-space-4);
 }
 
-.journalpostDato {
-  white-space: nowrap;
-}
-
 .oppgaveSeksjon {
   margin-top: var(--ax-space-12);
 }

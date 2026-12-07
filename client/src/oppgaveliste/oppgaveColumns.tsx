@@ -24,6 +24,7 @@ import classes from './oppgaveColumns.module.css'
 import { OppgavetypeÅpneOppgaveCell } from './OppgavetypeÅpneOppgaveCell.tsx'
 import { TaEllerÅpneOppgave } from './TaEllerÅpneOppgave.tsx'
 import { ÅpneOppgave } from './ÅpneOppgave.tsx'
+import { selectIsHendelseUlest } from '../hendelse/hendelseSelectors.ts'
 
 type OppgaveColumns = {
   [K in string]: DataGridColumn<Oppgave> & { field: K }
@@ -95,8 +96,9 @@ export const oppgaveColumns = {
       sortOptions: true,
     },
     renderCell({ hendelser = [] }) {
-      if (!hendelser.length) return null
-      const title = hendelser
+      const ulesteHendelser = hendelser.filter(selectIsHendelseUlest)
+      if (!ulesteHendelser.length) return null
+      const title = ulesteHendelser
         .map((hendelse) => {
           if (isKeyOfObject(hendelse.type, OppgavehendelseTypeLabel)) return OppgavehendelseTypeLabel[hendelse.type]
           if (isKeyOfObject(hendelse.type, SakshendelseTypeLabel)) return SakshendelseTypeLabel[hendelse.type]
@@ -105,7 +107,7 @@ export const oppgaveColumns = {
         .join(', ')
       return (
         <Tag data-color="info" icon={<BellIcon />} size="small" variant="moderate" title={title}>
-          {hendelser.length}
+          {ulesteHendelser.length}
         </Tag>
       )
     },

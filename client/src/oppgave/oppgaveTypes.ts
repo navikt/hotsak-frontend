@@ -116,12 +116,9 @@ export interface Oppgave extends OppgaveBase {
   totrinnskontroll?: OppgaveTotrinnskontroll
 
   // utvidelser
-  hendelser?: HendelseBase[]
+  hendelser: HendelseBase[]
 
-  isUlest?: boolean
-  sistLest?: string
-
-  //
+  // flagg
   isBehandlesAvApplikasjonHotsak: boolean
   isJournalføringsoppgave: boolean
   isPåVent?: boolean
@@ -271,20 +268,58 @@ export interface Oppgavetilknytning {
 }
 
 const OppgavehendelseType = {
+  OPPGAVE_OPPRETTET: 'OPPGAVE_OPPRETTET',
+  OPPGAVE_FERDIGSTILT: 'OPPGAVE_FERDIGSTILT',
+  OPPGAVE_FEILREGISTRERT: 'OPPGAVE_FEILREGISTRERT',
   NY_KOMMENTAR: 'NY_KOMMENTAR',
 } as const
 export type OppgavehendelseType = Enum<typeof OppgavehendelseType>
 
 export const OppgavehendelseTypeLabel = {
-  [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar til oppgaven',
+  [OppgavehendelseType.OPPGAVE_OPPRETTET]: 'Ny oppgave',
+  [OppgavehendelseType.OPPGAVE_FERDIGSTILT]: 'Oppgaven ble ferdigstilt',
+  [OppgavehendelseType.OPPGAVE_FEILREGISTRERT]: 'Oppgaven ble feilregistrert',
+  [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar',
 } as const satisfies Record<OppgavehendelseType, string>
 
 interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends object> extends HendelseBase<Type, Data> {
-  sakId: string
+  oppgaveId: string
 }
 
-export interface NyKommentarData {
-  tekst: string
+type OppgavehendelseOppgaveOpprettet = OppgavehendelseBase<'OPPGAVE_OPPRETTET', never>
+type OppgavehendelseOppgaveFerdigstilt = OppgavehendelseBase<'OPPGAVE_FERDIGSTILT', never>
+type OppgavehendelseOppgaveFeilregistrert = OppgavehendelseBase<'OPPGAVE_FEILREGISTRERT', never>
+type OppgavehendelseNyKommentar = OppgavehendelseBase<
+  'NY_KOMMENTAR',
+  {
+    tekst: string
+  }
+>
+
+export type Oppgavehendelse =
+  | OppgavehendelseOppgaveOpprettet
+  | OppgavehendelseOppgaveFerdigstilt
+  | OppgavehendelseOppgaveFeilregistrert
+  | OppgavehendelseNyKommentar
+
+export function isOppgavehendelseOppgaveOpprettet(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveOpprettet {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_OPPRETTET
 }
 
-export type Oppgavehendelse = OppgavehendelseBase<'NY_KOMMENTAR', NyKommentarData>
+export function isOppgavehendelseOppgaveFerdigstilt(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveFerdigstilt {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_FERDIGSTILT
+}
+
+export function isOppgavehendelseOppgaveFeilregistrert(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveFeilregistrert {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_FEILREGISTRERT
+}
+
+export function isOppgavehendelseNyKommentar(hendelse?: HendelseBase): hendelse is OppgavehendelseNyKommentar {
+  return hendelse != null && hendelse.type === OppgavehendelseType.NY_KOMMENTAR
+}

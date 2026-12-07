@@ -13,7 +13,7 @@ import {
 
 const journalpost: Journalpost = {
   journalpostId: 'journalpost-1',
-  journalpostOpprettetTid: '2026-01-01T12:00:00Z',
+  datoOpprettet: '2026-01-01T12:00:00Z',
   tittel: ' Overordnet tittel ',
   tema: { kode: 'HJE', term: 'Hjelpemidler' },
   kanal: { kode: 'SKAN_IM', term: 'Skanning' },

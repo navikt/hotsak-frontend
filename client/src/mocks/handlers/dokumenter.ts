@@ -32,8 +32,8 @@ export const dokumentHandlers: StoreHandlersFactory = ({ journalpostStore, sakSt
   http.post<never, DokumentsøkRequest, DokumentsøkResponse>(`/api/dokumenter/sok`, async ({ request }) => {
     const { pageNumber = 1, pageSize = 100, cursor, fraDato, tilDato } = await request.json()
     const alle = (await journalpostStore.søk()).filter((it) => {
-      if (fraDato && it.journalpostOpprettetTid < fraDato) return false
-      if (tilDato && it.journalpostOpprettetTid.slice(0, 10) > tilDato) return false
+      if (fraDato && it.datoOpprettet < fraDato) return false
+      if (tilDato && it.datoOpprettet.slice(0, 10) > tilDato) return false
       return true
     })
     const start = cursor ? alle.findIndex((it) => it.journalpostId === cursor) + 1 : 0

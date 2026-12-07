@@ -106,7 +106,7 @@ export function filtrerJournalposter(
       journalpost.journalpostId,
       journalpost.sak?.fagsakId,
       journalpost.sakId,
-      formaterVisDato(journalpost.journalpostOpprettetTid),
+      formaterVisDato(journalpost.datoOpprettet),
       journalpost.journalposttype === 'I' ? 'inngående' : journalpost.journalposttype === 'U' ? 'utgående' : 'notat',
       journalpost.behandlingstema?.term,
       ...journalpost.dokumenter.map((dokument) => dokument.tittel)

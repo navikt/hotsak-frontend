@@ -1,13 +1,13 @@
-import { lazy, useEffect } from 'react'
+import { lazy } from 'react'
 
 import { DokumentProvider } from '../dokument/DokumentContext.tsx'
 import { AsyncBoundary } from '../felleskomponenter/AsyncBoundary.tsx'
 import { Sidetittel } from '../felleskomponenter/Sidetittel.tsx'
+import { useMerkOppgaveSomLest } from '../hendelse/useHendelseActions.ts'
 import { JournalføringRouter } from './JournalføringRouter.tsx'
 import { OppgaveProvider } from './OppgaveProvider.tsx'
 import { isJournalføringsoppgave, isSaksbehandlingsoppgave, type Oppgave } from './oppgaveTypes.ts'
 import { useOppgave } from './useOppgave.ts'
-import { useOppgaveActions } from './useOppgaveActions.ts'
 import { useOppgavehendelser } from './useOppgavehendelser.ts'
 import { useSkyraOppgavetype } from './useSkyraOppgavetype.ts'
 
@@ -15,17 +15,11 @@ const Saksbilde = lazy(() => import('../saksbilde/Saksbilde.tsx'))
 
 function OppgaveContent() {
   const { oppgave } = useOppgave()
-  const { merkSomLest } = useOppgaveActions(oppgave)
 
+  useMerkOppgaveSomLest(oppgave)
+  useOppgavehendelser()
   useSkyraOppgavetype(oppgave.kategorisering.oppgavetype)
 
-  useEffect(() => {
-    if (oppgave) {
-      merkSomLest.trigger()
-    }
-  }, [oppgave.oppgaveId])
-
-  useOppgavehendelser()
   return (
     <>
       <Sidetittel tittel={`Oppgave ${oppgave.oppgaveId}`} />

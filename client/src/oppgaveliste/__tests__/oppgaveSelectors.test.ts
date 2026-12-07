@@ -8,7 +8,6 @@ import {
   selectBrukerKommuneNavn,
   selectIsHastesak,
   selectIsPåVent,
-  selectIsUlest,
   selectMappenavn,
   selectOppgaveId,
   selectOppgavetype,
@@ -92,11 +91,6 @@ describe('oppgaveSelectors', () => {
   it('selectIsPåVent returnerer riktig verdi', () => {
     expect(selectIsPåVent(lagOppgave({ isPåVent: true }))).toBe(true)
     expect(selectIsPåVent(lagOppgave())).toBe(false)
-  })
-
-  it('selectIsUlest returnerer riktig verdi', () => {
-    expect(selectIsUlest(lagOppgave({ isUlest: true }))).toBe(true)
-    expect(selectIsUlest(lagOppgave())).toBe(false)
   })
 
   it('selectBrukerFødselsnummer returnerer fnr', () => {

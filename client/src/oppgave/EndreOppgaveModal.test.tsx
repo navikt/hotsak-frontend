@@ -51,6 +51,7 @@ const oppgave: Oppgave = {
   tildeltEnhet: { nummer: '4700', navn: 'Testenhet' },
   aktivDato: '2026-11-17',
   nøkkelord: ['Eget nøkkelord'],
+  hendelser: [],
   isBehandlesAvApplikasjonHotsak: true,
   isJournalføringsoppgave: true,
 }

@@ -6,4 +6,8 @@ export interface HendelseBase<Type extends string = string, Data extends object 
   data: Data
   tidspunkt: Instant
   utførtAvId?: UtførtAvId
+  lest?: Instant
+
+  oppgaveId?: string
+  sakId?: string
 }

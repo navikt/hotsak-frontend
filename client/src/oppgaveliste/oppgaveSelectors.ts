@@ -1,6 +1,12 @@
 import { parseISO } from 'date-fns'
 
-import { type Oppgave, type OppgaveId, Oppgaveprioritet, type Oppgavetype } from '../oppgave/oppgaveTypes.ts'
+import {
+  isOppgavehendelseOppgaveOpprettet,
+  type Oppgave,
+  type OppgaveId,
+  Oppgaveprioritet,
+  type Oppgavetype,
+} from '../oppgave/oppgaveTypes.ts'
 import { type Saksstatus } from '../types/types.internal.ts'
 import { OPPGAVE_FILTER_OPTION_TOMME } from './useOppgaveFilterOptions.ts'
 
@@ -83,6 +89,12 @@ export function selectIsPåVent(it: Oppgave): boolean {
   return it.isPåVent === true
 }
 
-export function selectIsUlest(it: Oppgave): boolean {
-  return it.isUlest === true
+export function selectIsOppgavehendelseOppgaveOpprettetLest(it: Oppgave): boolean {
+  const hendelse = it.hendelser.find(isOppgavehendelseOppgaveOpprettet)
+  if (!hendelse) return true
+  return Boolean(hendelse.lest)
+}
+
+export function selectIsOppgavehendelseOppgaveOpprettetUlest(it: Oppgave): boolean {
+  return !selectIsOppgavehendelseOppgaveOpprettetLest(it)
 }

@@ -13,7 +13,7 @@ export function DokumentBeskrivelse(props: DokumentBeskrivelseProps) {
   const { journalpostId, dokumentId, tittel, journalposttype, size = 'small' } = props
   return (
     <VStack gap="space-4">
-      <BodyShort as={HStack} align="center" gap="space-12" size={size}>
+      <BodyShort as={HStack} gap="space-12" size={size}>
         <DokumentLink journalpostId={journalpostId} dokumentId={dokumentId}>
           {tittel}
         </DokumentLink>

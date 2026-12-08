@@ -1,4 +1,5 @@
-import { AnsattGruppe, type InnloggetAnsatt, type NavIdent } from '../../tilgang/Ansatt.ts'
+import { AnsattGruppe, type InnloggetAnsatt } from '../../tilgang/Ansatt.ts'
+import type { Enhet, NavIdent } from '../../types/hotlibs.ts'
 
 export class Saksbehandlere {
   private static readonly innloggetAnsattKey = 'innloggetAnsatt'
@@ -99,7 +100,7 @@ export class Saksbehandlere {
 }
 
 function lagSaksbehandler(saksbehandler: Partial<InnloggetAnsatt> & { id: NavIdent }): Readonly<InnloggetAnsatt> {
-  const enheter = [
+  const enheter: Enhet[] = [
     { nummer: '2970', navn: 'IT-avdelingen' },
     {
       nummer: '4710',

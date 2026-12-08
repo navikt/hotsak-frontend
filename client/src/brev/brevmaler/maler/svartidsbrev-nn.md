@@ -1,6 +1,6 @@
 # Vi treng meir tid for å behandle søknaden din om hjelpemiddel
 
-Vi fekk søknaden din om hjelpemiddel \[auto_dato_soknad_mottatt\]. Vi skriv til deg fordi det vil ta lenger enn 1 månad å behandle saka di. \[Gjer greie for grunnen til at saka ikkje kan behandlast tidlegare.\]
+Vi fekk søknaden din om hjelpemiddel \[auto_dato_soknad_mottatt\]. Vi skriv til deg fordi det kan ta lenger enn 1 månad å behandle saka di. \[Gjer greie for grunnen til at saka ikkje kan behandlast tidlegare.\]
 
 ## Når kan eg få svar?
 

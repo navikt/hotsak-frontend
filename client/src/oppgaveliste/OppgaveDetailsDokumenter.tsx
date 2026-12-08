@@ -5,6 +5,7 @@ import { DokumentBeskrivelse } from '../dokument/DokumentBeskrivelse'
 import { journalpostDokumentKey } from '../dokument/dokumentSelectors'
 import { JournalposttypeTag } from '../dokument/DokumentTag'
 import type { Journalpost } from '../dokument/dokumentTypes'
+import { Eksperiment } from '../felleskomponenter/Eksperiment'
 import { FormatDate } from '../felleskomponenter/format/FormatDate'
 import type { HendelseBase } from '../hendelse/hendelseTypes'
 import type { UseHendelseActionsResponse } from '../hendelse/useHendelseActions'
@@ -78,18 +79,20 @@ function OppgaveDetailsJournalpost(props: OppgaveDetailsJournalpostProps) {
         <JournalposttypeTag journalposttype={journalposttype} size="xsmall" />
       </div>
       {nyttDokumentJournalførtHendelse && (
-        <div>
-          <Button
-            type="button"
-            size="xsmall"
-            variant="tertiary"
-            onClick={() => {
-              merkSakshendelseSomLest.trigger(nyttDokumentJournalførtHendelse.id)
-            }}
-          >
-            Merk som lest
-          </Button>
-        </div>
+        <Eksperiment>
+          <div>
+            <Button
+              type="button"
+              size="xsmall"
+              variant="tertiary"
+              onClick={() => {
+                merkSakshendelseSomLest.trigger(nyttDokumentJournalførtHendelse.id)
+              }}
+            >
+              Merk som lest
+            </Button>
+          </div>
+        </Eksperiment>
       )}
     </HStack>
   )

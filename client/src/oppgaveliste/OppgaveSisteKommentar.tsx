@@ -1,5 +1,4 @@
-import { InformationSquareIcon } from '@navikt/aksel-icons'
-import { BodyShort, Detail, HStack, Loader, VStack } from '@navikt/ds-react'
+import { BodyShort, Detail, HStack, InlineMessage, Loader, VStack } from '@navikt/ds-react'
 
 import { joinElements } from '../felleskomponenter/elements.ts'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
@@ -46,10 +45,9 @@ export function OppgaveSisteKommentar(props: OppgaveSisteKommentarProps) {
                 <BodyShort size="small">{sisteKommentar.tekst}</BodyShort>
               </VStack>
             ) : (
-              <HStack gap="space-8" align="center">
-                <InformationSquareIcon />
-                <BodyShort size="small">Det er ingen kommentarer til oppgaven</BodyShort>
-              </HStack>
+              <InlineMessage size="small" status="info">
+                Det er ingen kommentarer til oppgaven
+              </InlineMessage>
             )}
           </>
         )}

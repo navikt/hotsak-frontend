@@ -1,4 +1,4 @@
-import type { Enhet } from '../types/hotlibs.ts'
+import type { Enhet, NavIdent } from '../types/hotlibs.ts'
 import type { Adressebeskyttelse } from '../types/types.internal.ts'
 
 export enum AnsattGruppe {
@@ -8,11 +8,6 @@ export enum AnsattGruppe {
   HOTSAK_SAKSBEHANDLER = 'HOTSAK_SAKSBEHANDLER',
   BRILLEADMIN_BRUKERE = 'BRILLEADMIN_BRUKERE',
 }
-
-/**
- * Format: /^[A-Z][0-9]{6}$/
- */
-export type NavIdent = string
 
 export function isNavIdent(value: unknown): value is NavIdent {
   if (typeof value !== 'string' || value.length !== 7) {

@@ -1,10 +1,11 @@
 import { createContext } from 'react'
 
+import type { Enhetsnummer } from '../types/hotlibs.ts'
 import type { InnloggetAnsatt } from './Ansatt.ts'
 
 export interface TilgangContextType {
   innloggetAnsatt: InnloggetAnsatt
-  setValgtEnhet(nummer: string): Promise<void>
+  setValgtEnhet(nummer: Enhetsnummer): Promise<void>
 }
 
 export const initialState: TilgangContextType = {
@@ -15,7 +16,7 @@ export const initialState: TilgangContextType = {
     grupper: [],
     enheter: [],
     gjeldendeEnhet: {
-      nummer: '',
+      nummer: '' as Enhetsnummer,
       navn: '',
     },
     gradering: [],

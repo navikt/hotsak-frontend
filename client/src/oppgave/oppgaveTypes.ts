@@ -1,7 +1,7 @@
 import type { Pageable } from '../felleskomponenter/Page.ts'
 import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
 import type { KodeTerm } from '../types/core.ts'
-import type { Bydel, Enhet, Kommune, Personnavn } from '../types/hotlibs.ts'
+import type { Bydel, Enhet, Enhetsnummer, Kommune, NavIdent, Personnavn } from '../types/hotlibs.ts'
 import type { Saksbehandler, Saksstatus, Sakstype } from '../types/types.internal'
 import type { IntervalString } from '../utils/dato.ts'
 
@@ -267,10 +267,17 @@ export interface Oppgavetilknytning {
   statuskategori: Statuskategori
 }
 
-const OppgavehendelseType = {
+export const OppgavehendelseType = {
   OPPGAVE_OPPRETTET: 'OPPGAVE_OPPRETTET',
   OPPGAVE_FERDIGSTILT: 'OPPGAVE_FERDIGSTILT',
   OPPGAVE_FEILREGISTRERT: 'OPPGAVE_FEILREGISTRERT',
+
+  OPPGAVE_TILDELT_SAKSBEHANDLER: 'OPPGAVE_TILDELT_SAKSBEHANDLER',
+  OPPGAVE_OVERFØRT_SAKSBEHANDLER: 'OPPGAVE_OVERFØRT_SAKSBEHANDLER',
+
+  OPPGAVE_TILDELT_ENHET: 'OPPGAVE_TILDELT_ENHET',
+  OPPGAVE_OVERFØRT_ENHET: 'OPPGAVE_OVERFØRT_ENHET',
+
   NY_KOMMENTAR: 'NY_KOMMENTAR',
 } as const
 export type OppgavehendelseType = Enum<typeof OppgavehendelseType>
@@ -279,6 +286,13 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.OPPGAVE_OPPRETTET]: 'Ny oppgave',
   [OppgavehendelseType.OPPGAVE_FERDIGSTILT]: 'Oppgaven ble ferdigstilt',
   [OppgavehendelseType.OPPGAVE_FEILREGISTRERT]: 'Oppgaven ble feilregistrert',
+
+  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt saksbehandler',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført saksbehandler',
+
+  [OppgavehendelseType.OPPGAVE_TILDELT_ENHET]: 'Tildelt enhet',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_ENHET]: 'Overført enhet',
+
   [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar',
 } as const satisfies Record<OppgavehendelseType, string>
 
@@ -289,6 +303,22 @@ interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends obj
 type OppgavehendelseOppgaveOpprettet = OppgavehendelseBase<'OPPGAVE_OPPRETTET', never>
 type OppgavehendelseOppgaveFerdigstilt = OppgavehendelseBase<'OPPGAVE_FERDIGSTILT', never>
 type OppgavehendelseOppgaveFeilregistrert = OppgavehendelseBase<'OPPGAVE_FEILREGISTRERT', never>
+
+type OppgavehendelseOppgaveTildeltSaksbehandler = OppgavehendelseBase<
+  'OPPGAVE_TILDELT_SAKSBEHANDLER',
+  { tilSaksbehandlerId: NavIdent }
+>
+type OppgavehendelseOppgaveOverførtSaksbehandler = OppgavehendelseBase<
+  'OPPGAVE_OVERFØRT_SAKSBEHANDLER',
+  { fraSaksbehandlerId: NavIdent; tilSaksbehandlerId: NavIdent }
+>
+
+type OppgavehendelseOppgaveTildeltEnhet = OppgavehendelseBase<'OPPGAVE_TILDELT_ENHET', { fraSaksbehandlerId: NavIdent }>
+type OppgavehendelseOppgaveOverførtEnhet = OppgavehendelseBase<
+  'OPPGAVE_OVERFØRT_ENHET',
+  { fraEnhet: Enhetsnummer; tilEnhet: Enhetsnummer }
+>
+
 type OppgavehendelseNyKommentar = OppgavehendelseBase<
   'NY_KOMMENTAR',
   {
@@ -300,6 +330,10 @@ export type Oppgavehendelse =
   | OppgavehendelseOppgaveOpprettet
   | OppgavehendelseOppgaveFerdigstilt
   | OppgavehendelseOppgaveFeilregistrert
+  | OppgavehendelseOppgaveTildeltSaksbehandler
+  | OppgavehendelseOppgaveOverførtSaksbehandler
+  | OppgavehendelseOppgaveTildeltEnhet
+  | OppgavehendelseOppgaveOverførtEnhet
   | OppgavehendelseNyKommentar
 
 export function isOppgavehendelseOppgaveOpprettet(

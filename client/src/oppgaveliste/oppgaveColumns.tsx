@@ -1,4 +1,4 @@
-import { BellIcon, ClockDashedIcon, PersonCircleIcon, TimerPauseIcon } from '@navikt/aksel-icons'
+import { ClockDashedIcon, PersonCircleIcon, TimerPauseIcon } from '@navikt/aksel-icons'
 import { BodyShort, Box, HStack, Link, Tag, type TagProps, Tooltip } from '@navikt/ds-react'
 import { isBefore } from 'date-fns'
 import { Link as ReactRouterLink } from 'react-router'
@@ -9,22 +9,19 @@ import { FormatDate } from '../felleskomponenter/format/FormatDate.tsx'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import {
   type Oppgave,
-  OppgavehendelseTypeLabel,
   Oppgaveprioritet,
   OppgaveprioritetLabel,
   Oppgavetype,
   OppgavetypeLabel,
 } from '../oppgave/oppgaveTypes.ts'
-import { SakshendelseTypeLabel } from '../sak/sakTypes.ts'
 import { Saksstatus, SaksstatusLabel } from '../types/types.internal.ts'
 import { formaterFødselsnummer, storForbokstavIOrd } from '../utils/formater.ts'
-import { isKeyOfObject } from '../utils/type.ts'
 import { MineOppgaverMenu } from './MineOppgaverMenu.tsx'
 import classes from './oppgaveColumns.module.css'
+import { OppgaveNytt } from './OppgaveNytt.tsx'
 import { OppgavetypeÅpneOppgaveCell } from './OppgavetypeÅpneOppgaveCell.tsx'
 import { TaEllerÅpneOppgave } from './TaEllerÅpneOppgave.tsx'
 import { ÅpneOppgave } from './ÅpneOppgave.tsx'
-import { selectIsHendelseUlest } from '../hendelse/hendelseSelectors.ts'
 
 type OppgaveColumns = {
   [K in string]: DataGridColumn<Oppgave> & { field: K }
@@ -95,21 +92,8 @@ export const oppgaveColumns = {
       options: new Set(),
       sortOptions: true,
     },
-    renderCell({ hendelser = [] }) {
-      const ulesteHendelser = hendelser.filter(selectIsHendelseUlest)
-      if (!ulesteHendelser.length) return null
-      const title = ulesteHendelser
-        .map((hendelse) => {
-          if (isKeyOfObject(hendelse.type, OppgavehendelseTypeLabel)) return OppgavehendelseTypeLabel[hendelse.type]
-          if (isKeyOfObject(hendelse.type, SakshendelseTypeLabel)) return SakshendelseTypeLabel[hendelse.type]
-          return 'Ukjent'
-        })
-        .join(', ')
-      return (
-        <Tag data-color="info" icon={<BellIcon />} size="small" variant="moderate" title={title}>
-          {ulesteHendelser.length}
-        </Tag>
-      )
+    renderCell(row) {
+      return <OppgaveNytt oppgave={row} />
     },
   },
   saksbehandler: {

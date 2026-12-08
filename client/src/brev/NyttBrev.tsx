@@ -90,6 +90,7 @@ export function NyttBrev({ oppgave, onOpprettet }: NyttBrevProps) {
                   <option value={4}>4 uker</option>
                   <option value={8}>8 uker</option>
                   <option value={12}>12 uker</option>
+                  <option value={16}>16 uker</option>
                   <option value={18}>18 uker</option>
                 </Select>
               )}

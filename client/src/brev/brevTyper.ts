@@ -1,6 +1,5 @@
 import type { OppgaveId } from '../oppgave/oppgaveTypes'
-import type { NavIdent } from '../tilgang/Ansatt'
-import type { Veiadresse } from '../types/hotlibs.ts'
+import type { NavIdent, Veiadresse } from '../types/hotlibs.ts'
 import type { StilarkVersjon } from './breveditor/html/byggDokument.ts'
 
 export const Brevstatus = {

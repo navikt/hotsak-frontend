@@ -1,12 +1,13 @@
-import { BodyShort, Box, Button, HStack, InlineMessage, Link, VStack } from '@navikt/ds-react'
+import { BodyShort, Button, HStack, InlineMessage, Link, ReadMore, Table, VStack } from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
-import { DataGrid, type DataGridColumn, type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
+import { type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
+import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import { FormatFødselsnummer } from '../felleskomponenter/format/FormatFødselsnummer.tsx'
 import { FormatPersonnavn } from '../felleskomponenter/format/FormatPersonnavn.tsx'
 import { Strek } from '../felleskomponenter/Strek.tsx'
-import { selectHendelseId } from '../hendelse/hendelseSelectors.ts'
+import { selectHendelseBeskrivelse } from '../hendelse/hendelseSelectors.ts'
 import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
 import { useHendelseActions } from '../hendelse/useHendelseActions.ts'
 import { Oppgavetype, type Oppgave, type OppgaveBruker } from '../oppgave/oppgaveTypes.ts'
@@ -117,50 +118,43 @@ function OppgaveDetailsBruker({ bruker }: { bruker?: OppgaveBruker }) {
 }
 
 function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[] }) {
-  if (isProd()) return null
+  if (isProd() || hendelser.length === 0) return null
   return (
     <div>
       <Strek />
-      <OppgaveDetailsItem label="Hendelser (vises kun i test)">
-        <Box marginBlock="space-12">
-          <DataGrid
-            rows={hendelser}
-            columns={hendelseColumns}
-            keyFactory={selectHendelseId}
-            size="small"
-            emptyMessage="Ingen hendelser."
-          />
-        </Box>
-      </OppgaveDetailsItem>
+      <ReadMore header="Hendelser (vises kun i test)" size="small">
+        <Table size="small">
+          <Table.Header>
+            <Table.Row>
+              <Table.HeaderCell>ID</Table.HeaderCell>
+              <Table.HeaderCell>Beskrivelse</Table.HeaderCell>
+              <Table.HeaderCell>Saksbehandler</Table.HeaderCell>
+              <Table.HeaderCell>Tidspunkt</Table.HeaderCell>
+              <Table.HeaderCell>Lest</Table.HeaderCell>
+              <Table.HeaderCell />
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {hendelser.map((hendelse) => (
+              <Table.Row key={hendelse.id}>
+                <Table.DataCell>{hendelse.id}</Table.DataCell>
+                <Table.DataCell>{selectHendelseBeskrivelse(hendelse)}</Table.DataCell>
+                <Table.DataCell>{hendelse.utførtAvId}</Table.DataCell>
+                <Table.DataCell>
+                  <FormatDateTime dateTime={hendelse.tidspunkt} />
+                </Table.DataCell>
+                <Table.DataCell>
+                  <FormatDateTime dateTime={hendelse.lest} />
+                </Table.DataCell>
+                <Table.DataCell>{!hendelse.lest && <MerkSomLestButton {...hendelse} />}</Table.DataCell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table>
+      </ReadMore>
     </div>
   )
 }
-
-const hendelseColumns: ReadonlyArray<DataGridColumn<HendelseBase>> = [
-  {
-    field: 'id',
-    header: 'ID',
-  },
-  {
-    field: 'type',
-    header: 'Type',
-  },
-  {
-    field: 'tidspunkt',
-    header: 'Tidspunkt',
-    formatDateTime: true,
-  },
-  {
-    field: 'lest',
-    header: 'Lest',
-    formatDateTime: true,
-  },
-  {
-    field: 'merkSomLestButton',
-    header: '',
-    renderCell: MerkSomLestButton,
-  },
-]
 
 function MerkSomLestButton(props: HendelseBase) {
   const { merkOppgavehendelseSomLest } = useHendelseActions({ oppgaveId: props.oppgaveId, sakId: props.sakId })

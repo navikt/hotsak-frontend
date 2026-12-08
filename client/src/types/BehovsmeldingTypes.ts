@@ -1,4 +1,4 @@
-import type { Bydel, Kilde, Kommune, Personnavn, Veiadresse } from './hotlibs.ts'
+import type { Bydel, Kilde, Kommune, Kommunenummer, Personnavn, Veiadresse } from './hotlibs.ts'
 import type { Kanal } from './types.internal.ts'
 
 export interface BehovsmeldingBase {
@@ -194,7 +194,7 @@ export interface Bruker {
   signaturtype: Signaturtype
   telefon?: string
   veiadresse?: Veiadresse
-  kommunenummer?: string
+  kommunenummer?: Kommunenummer
   brukernummer?: string
   kilde?: Brukerkilde
   legacyopplysninger: EnkelOpplysning[]

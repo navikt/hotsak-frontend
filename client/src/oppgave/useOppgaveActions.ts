@@ -6,7 +6,7 @@ import { http } from '../io/HttpClient.ts'
 import type { HttpError } from '../io/HttpError.ts'
 import { mutateSak } from '../sak/useSak.ts'
 import { useUmami } from '../sporing/useUmami.ts'
-import { type NavIdent } from '../tilgang/Ansatt.ts'
+import type { NavIdent } from '../types/hotlibs.ts'
 import { mutateOppgavekommentarer, mutateOppgavekommentarerForSak } from './kommentar/useOppgavekommentarer.ts'
 import { type OppgaveBase, type Oppgaveprioritet } from './oppgaveTypes.ts'
 

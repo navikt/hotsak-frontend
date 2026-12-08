@@ -2,18 +2,33 @@
  * Typer fra `hotlibs/core`.
  */
 
+/**
+ * Format: /^[0-9]{4}$/
+ */
+export type Enhetsnummer = `${number}`
+
 export interface Enhet {
-  nummer: string
+  nummer: Enhetsnummer
   navn: string
 }
+
+/**
+ * Format: /^[0-9]{4}$/
+ */
+export type Kommunenummer = `${number}`
 
 export interface Kommune {
-  nummer: string
+  nummer: Kommunenummer
   navn: string
 }
 
+/**
+ * Format: /^[0-9]{6}$/
+ */
+export type Bydelsnummer = `${number}`
+
 export interface Bydel {
-  nummer: string
+  nummer: Bydelsnummer
   navn: string
 }
 
@@ -40,3 +55,8 @@ export const Kilde = {
   JOURNALPOST: 'JOURNALPOST',
 } as const
 export type Kilde = Enum<typeof Kilde>
+
+/**
+ * Format: /^[A-Z][0-9]{6}$/
+ */
+export type NavIdent = string

@@ -1,4 +1,5 @@
-import { isNavIdent, type Ansatt, type NavIdent } from './Ansatt'
+import type { NavIdent } from '../types/hotlibs'
+import { isNavIdent, type Ansatt } from './Ansatt'
 import { useAnsatt } from './useAnsatt'
 
 export type System = string

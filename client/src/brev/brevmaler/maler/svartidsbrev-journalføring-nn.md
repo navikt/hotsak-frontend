@@ -1,6 +1,6 @@
 # Vi treng meir tid for å behandle søknaden din om hjelpemiddel
 
-Vi fekk søknaden din om hjelpemiddel \[auto_dato_soknad_mottatt\]. Vi skriv til deg fordi det vil ta lenger enn 1 månad å behandle saka di. \[auto_årsak\]
+Vi fekk søknaden din om hjelpemiddel \[auto_dato_soknad_mottatt\]. Vi skriv til deg fordi det kan ta lenger enn 1 månad å behandle saka di. \[auto_årsak\]
 
 ## Når kan eg få svar?
 

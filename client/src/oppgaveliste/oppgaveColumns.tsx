@@ -92,7 +92,9 @@ export const oppgaveColumns = {
       options: new Set(),
       sortOptions: true,
     },
-    renderCell: OppgaveNytt,
+    renderCell(row) {
+      return <OppgaveNytt oppgave={row} />
+    },
   },
   saksbehandler: {
     field: 'saksbehandler',

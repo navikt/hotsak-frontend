@@ -5,9 +5,12 @@ import { isHendelseOppgaveNyttForSaksbehandlerSelector, selectHendelseBeskrivels
 import type { Oppgave } from '../oppgave/oppgaveTypes'
 import { useInnloggetAnsatt } from '../tilgang/useTilgang'
 
-export type OppgaveNyttProps = Oppgave
+export interface OppgaveNyttProps {
+  oppgave: Oppgave
+}
 
-export function OppgaveNytt({ hendelser = [] }: OppgaveNyttProps) {
+export function OppgaveNytt({ oppgave }: OppgaveNyttProps) {
+  const { hendelser = [] } = oppgave
   const { id: saksbehandlerId } = useInnloggetAnsatt()
   const ulesteHendelserPredicate = useMemo(
     () => isHendelseOppgaveNyttForSaksbehandlerSelector(saksbehandlerId),

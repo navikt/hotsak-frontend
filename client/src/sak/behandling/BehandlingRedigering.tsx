@@ -23,6 +23,7 @@ import { useBrevActions } from '../../brev/useBrevActions.ts'
 import { useToast } from '../../felleskomponenter/toast/useToast.ts'
 import { TextContainer } from '../../felleskomponenter/typografi.tsx'
 import { Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
+import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { useClosePanel, useSetPanelVisibility } from '../paneler/usePanelHooks.ts'
 import { useSakContext } from '../SakContextType.ts'
 import classes from './BehandlingPanel.module.css'
@@ -62,6 +63,7 @@ export function BehandlingRedigering({ oppgave, behandling }: BehandlingRedigeri
   const erBehandlingsutfallOverføring = behandling?.utfall && isBehandlingsutfallOverføring(behandling.utfall)
   const erHenleggelse = henleggelseUtfall != null
   const gjenstående = behandling?.gjenstående || []
+  const brevPåkrevd = gjenstående.includes(Gjenstående.BREV_MANGLER)
 
   // todo -> sjekk brevene på saken direkte?
   const harBrevutkast = !!behandling?.utfallLåst?.includes(UtfallLåst.HAR_VEDTAKSBREV)
@@ -132,12 +134,14 @@ export function BehandlingRedigering({ oppgave, behandling }: BehandlingRedigeri
                 </Heading>
               )}
 
-              {!harBrevutkast && !erHenleggelse && <UnderrettBruker vedtaksresultat={vedtaksresultat} />}
+              {!harBrevutkast && !erHenleggelse && (
+                <UnderrettBruker vedtaksresultat={vedtaksresultat} brevPåkrevd={brevPåkrevd} />
+              )}
 
               {!harBrevutkast && erHenleggelse && (
                 <TextContainer>
                   <InlineMessage status="info" size="small">
-                    {gjenstående.includes(Gjenstående.BREV_MANGLER)
+                    {brevPåkrevd
                       ? 'Du må sende brev om henleggelsen når søknaden er trukket av brukeren.'
                       : 'Du må selv vurdere om det er behov for å sende brev om henleggelsen.'}
                   </InlineMessage>
@@ -158,8 +162,7 @@ export function BehandlingRedigering({ oppgave, behandling }: BehandlingRedigeri
                   <div>
                     <Button
                       variant={
-                        vedtaksresultat === VedtaksResultat.DELVIS_INNVILGET ||
-                        vedtaksresultat === VedtaksResultat.AVSLÅTT ||
+                        (vedtaksresultat && brevPåkrevd) ||
                         henleggelseUtfall?.utfall === Henleggelsesårsak.SØKNAD_TRUKKET
                           ? 'primary'
                           : 'secondary'
@@ -207,7 +210,13 @@ export function BehandlingRedigering({ oppgave, behandling }: BehandlingRedigeri
   )
 }
 
-function UnderrettBruker({ vedtaksresultat }: { vedtaksresultat?: VedtaksResultat }) {
+function UnderrettBruker({
+  vedtaksresultat,
+  brevPåkrevd,
+}: {
+  vedtaksresultat?: VedtaksResultat
+  brevPåkrevd: boolean
+}) {
   if (!vedtaksresultat) {
     return null
   }
@@ -215,7 +224,9 @@ function UnderrettBruker({ vedtaksresultat }: { vedtaksresultat?: VedtaksResulta
   let tekst: string
   switch (vedtaksresultat) {
     case VedtaksResultat.INNVILGET:
-      tekst = 'Du må selv vurdere om det er behov for å sende vedtaksbrev.'
+      tekst = brevPåkrevd
+        ? 'Du må sende vedtaksbrev ved innvilgelse av tilskudd.'
+        : 'Du må selv vurdere om det er behov for å sende vedtaksbrev.'
       break
     case VedtaksResultat.DELVIS_INNVILGET:
       tekst = 'Du må sende vedtaksbrev ved delvis innvilgelse.'
@@ -250,6 +261,7 @@ function VedtaksResultatVelger({
   onSlettBrevutkast(): Promise<void>
 }) {
   const { lagreBehandling } = useBehandlingActions()
+  const { harTilskudd } = useSaksregler()
   const [visSlettBrevutkastModal, setVisSlettBrevutkastModal] = useState(false)
 
   const HENLEGGELSE_VALUE = 'HENLEGGELSE'
@@ -267,8 +279,10 @@ function VedtaksResultatVelger({
           Vurderingen din
         </Heading>
         <HelpText title="Vurderingsinformasjon">
-          Vurder om søknaden skal innvilges, delvis innvilges, avslås eller henlegges. Resultatet du setter blir først
-          synlig for brukeren dagen etter at du har ferdigstilt saken i Hotsak.
+          {harTilskudd
+            ? 'Vurder om søknaden skal innvilges, avslås eller henlegges. '
+            : 'Vurder om søknaden skal innvilges, delvis innvilges, avslås eller henlegges. '}
+          Resultatet du setter blir først synlig for brukeren dagen etter at du har ferdigstilt saken i Hotsak.
         </HelpText>
       </HStack>
       <VStack paddingInline="space-8 space-0" gap="space-12">
@@ -295,7 +309,7 @@ function VedtaksResultatVelger({
         >
           <option value="">-- Velg resultat --</option>
           <option value={VedtaksResultat.INNVILGET}>Innvilget</option>
-          <option value={VedtaksResultat.DELVIS_INNVILGET}>Delvis innvilget</option>
+          {!harTilskudd && <option value={VedtaksResultat.DELVIS_INNVILGET}>Delvis innvilget</option>}
           <option value={VedtaksResultat.AVSLÅTT}>Avslått</option>
           <option value={HENLEGGELSE_VALUE}>Henlagt</option>
           {erBehandlingsutfallOverføring && <option value={OverførtTil.GOSYS}>Overført til Gosys</option>}

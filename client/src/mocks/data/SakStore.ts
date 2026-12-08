@@ -40,6 +40,7 @@ import {
   SaksstatusKategori,
   Sakstype,
   StegType,
+  SøknadslinjeType,
   type Totrinnskontroll,
   type TotrinnskontrollData,
   TotrinnskontrollVurdering,
@@ -225,8 +226,9 @@ export class SakStore extends Dexie {
 
   async opprettBehandling(sakId: string, request: LagreBehandlingRequest) {
     const erBestilling = request.utfall?.type === 'BESTILLING'
-    const gjenstående =
-      erBestilling || request.utfall?.utfall === VedtaksResultat.INNVILGET ? [] : [Gjenstående.BREV_MANGLER]
+    const innvilgetUtenPåkrevdBrev =
+      request.utfall?.utfall === VedtaksResultat.INNVILGET && !(await this.harTilskudd(sakId))
+    const gjenstående = erBestilling || innvilgetUtenPåkrevdBrev ? [] : [Gjenstående.BREV_MANGLER]
 
     const behandlingId = await this.behandlinger.put({
       gjenstående: gjenstående,
@@ -241,12 +243,23 @@ export class SakStore extends Dexie {
     return behandlingId
   }
 
+  // Speiler backend: innvilget tilskudd til rimelige hjelpemidler krever vedtaksbrev.
+  private async harTilskudd(sakId?: string): Promise<boolean> {
+    const sak = sakId ? await this.saker.get(sakId) : undefined
+    return (
+      erLagretHjelpemiddelsak(sak) &&
+      !!sak.søknadslinjer?.some((linje) => linje.type === SøknadslinjeType.TILSKUDD_RIMELIGE_HJELPEMIDLER)
+    )
+  }
+
   async lagreBehandling(behandlingId: string | number, request: LagreBehandlingRequest) {
     behandlingId = Number(behandlingId)
 
     const behandling = await this.behandlinger.get(behandlingId)
+    const innvilgetUtenPåkrevdBrev =
+      request.utfall?.utfall === VedtaksResultat.INNVILGET && !(await this.harTilskudd(behandling?.sakId))
     const gjenstående =
-      request.utfall?.utfall === VedtaksResultat.INNVILGET ||
+      innvilgetUtenPåkrevdBrev ||
       request.utfall?.utfall === Henleggelsesårsak.TRUKKET_AV_BEGRUNNER ||
       request.utfall?.utfall === Henleggelsesårsak.FLERE_SØKNADER_SAMME_BEHOV ||
       request.utfall?.utfall === Henleggelsesårsak.ANNET ||
@@ -691,7 +704,7 @@ export class SakStore extends Dexie {
         const angringLåst = behandling.operasjoner.angreVedtak.angringLåst || []
         console.log('Gjenstende ved slett av brev ', gjenståendeOverfør)
 
-        if (behandling.utfall?.utfall === VedtaksResultat.INNVILGET) {
+        if (behandling.utfall?.utfall === VedtaksResultat.INNVILGET && !(await this.harTilskudd(behandling.sakId))) {
           console.log('Fjerner brevutkast når utfall innvilget')
           await this.behandlinger.update(behandling.behandlingId, {
             ...behandling,

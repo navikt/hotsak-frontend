@@ -23,6 +23,46 @@ test.describe('Tilskudd', () => {
     await expect(page.getByRole('dialog', { name: 'Mangler kontonummer' })).toBeVisible()
   })
 
+  test('kan ikke delvis innvilge tilskudd', async ({ page }) => {
+    await åpneSakSomMatcher(page, /Tilskudd rimelige hjelpemidler/i)
+
+    const resultat = page.getByRole('combobox', { name: /resultat/i })
+    await expect(resultat.getByRole('option', { name: 'Innvilget', exact: true })).toBeAttached()
+    await expect(resultat.getByRole('option', { name: 'Delvis innvilget' })).not.toBeAttached()
+  })
+
+  test('krever vedtaksbrev ved innvilgelse', async ({ page }) => {
+    await åpneSakSomMatcher(page, /Tilskudd rimelige hjelpemidler/i)
+
+    await settBehandlingsresultat(page, 'Innvilget')
+    await expect(page.getByText('Du må sende vedtaksbrev ved innvilgelse av tilskudd.')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Send til godkjenning' }).click()
+    await expect(page.getByRole('dialog', { name: /Mangler brev/i })).toBeVisible()
+  })
+
+  test('bruker egen brevmal for innvilgelse av tilskudd', async ({ page }) => {
+    await åpneSakSomMatcher(page, /Tilskudd rimelige hjelpemidler/i)
+
+    await settBehandlingsresultat(page, 'Innvilget')
+    await page.getByRole('button', { name: /Opprett vedtaksbrev/i }).click()
+
+    await expect(page.getByText(/innvilget søknaden din om tilskudd til rimelige hjelpemidler/i)).toBeVisible({
+      timeout: 10_000,
+    })
+  })
+
+  test('bruker egen brevmal for avslag av tilskudd', async ({ page }) => {
+    await åpneSakSomMatcher(page, /Tilskudd rimelige hjelpemidler/i)
+
+    await settBehandlingsresultat(page, 'Avslått')
+    await page.getByRole('button', { name: /Opprett vedtaksbrev/i }).click()
+
+    await expect(page.getByText(/avslått søknaden din om tilskudd til rimelige hjelpemidler/i)).toBeVisible({
+      timeout: 10_000,
+    })
+  })
+
   test('viser feilmelding i kortet når kontonummer ikke kan hentes', async ({ page }) => {
     await åpneSakSomMatcher(page, 'Test: tilskudd med feil ved henting av kontonummer')
 

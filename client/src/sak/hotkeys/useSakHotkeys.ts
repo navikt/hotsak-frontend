@@ -23,7 +23,7 @@ export function useSakHotkeys({
   onGodkjenneBestilling: () => void
 }) {
   const { oppgave } = useOppgave()
-  const { erSøknad, erBestilling } = useSaksregler()
+  const { erSøknad, erBestilling, harTilskudd } = useSaksregler()
   const oppgaveUrl = useOppgaveUrl(oppgave?.oppgaveId)
   const { oppgaveErUnderBehandlingAvInnloggetAnsatt } = useOppgaveregler(oppgave)
   const { logOppgaveÅpnetIGosys } = useUmami()
@@ -48,7 +48,8 @@ export function useSakHotkeys({
 
       if (
         gjenstående.includes(Gjenstående.BREV_IKKE_FERDIGSTILT) ||
-        gjenstående.includes(Gjenstående.BREV_MANGLER || gjenstående.includes(Gjenstående.UNDERVEISBREV_IKKE_SENDT))
+        gjenstående.includes(Gjenstående.BREV_MANGLER) ||
+        gjenstående.includes(Gjenstående.UNDERVEISBREV_IKKE_SENDT)
       ) {
         onBrevMangler()
       } else if (gjenstående.includes(Gjenstående.NOTAT_IKKE_FERDIGSTILT)) {
@@ -57,7 +58,10 @@ export function useSakHotkeys({
         onFattVedtak()
       }
     },
-    { enabled: oppgaveErUnderBehandlingAvInnloggetAnsatt && erSøknad }
+    // Tilskudd krever alltid vedtaksbrev ved innvilgelse.
+    // Hotkey er midlertidig deaktivert frem til vi vet om det skal være mulig å lge og ferdigstille brev
+    // automatisk. I så fall kan hotkey sette resultat, lage brev, ferdigstille og fatte midlertidig vedtak
+    { enabled: oppgaveErUnderBehandlingAvInnloggetAnsatt && erSøknad && !harTilskudd }
   )
 
   useHotkey(

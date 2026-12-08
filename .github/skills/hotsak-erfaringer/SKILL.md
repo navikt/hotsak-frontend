@@ -26,6 +26,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Bruk SWR sin `isLoading` og cache i stedet for egen state. Samme SWR-nøkkel deler kallet.
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
 - Tilskudd (pengestøtte) er `SØKNAD` med søknadslinje `TILSKUDD_RIMELIGE_HJELPEMIDLER`, sjekket med `harTilskudd` i `useSaksregler`. Søknadslinjer finnes bare på `Sak` fra `useSak`, ikke på `oppgave.sak`.
+- Breveditor-malvalg: ordnet regelliste i `brev/brevmaler/velgBrevmal.ts` (første treff vinner, dekket av tester). Malfiler i `maler/` lastes automatisk; `-nn` er nynorsk. Påkrevd brev styres av backend (`BREV_MANGLER`).
 - Modaler i saksbildet: state og `modalVelger` i `sak/Sak.tsx`, og `InfoModal` for rene beskjeder (se `ResultatManglerModal`). Hurtigtaster i `sak/hotkeys/useSakHotkeys.ts` må følge de samme reglene som knappene.
 - `PersonProvider` kan nøstes. Toppmeny/Modia leser rot-konteksten, og bare `setFodselsnummer` går oppover (ikke `initialFnr`). `Personlinje` synker personen opp og tømmer ved unmount.
 - Personoversikten leser fnr bare fra router-state (`history.state`), ikke URL, context eller localStorage. Naviger dit med `useNavigerTilPersonoversikt` eller `personoversiktState` (`personoversikt/personoversiktNavigering.ts`). Ikke sett aktiv person ved navigering. Det gjør `Personlinje` når personen vises. `setSearchParams` og `navigate` fjerner state, så send med `{ state: location.state }` (se `usePageRequest`).

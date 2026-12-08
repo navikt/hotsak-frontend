@@ -2,8 +2,9 @@ import { http, HttpResponse } from 'msw'
 
 import type { DokumentsøkRequest, DokumentsøkResponse } from '../../dokument/useDokumentsøk.ts'
 import type { JournalføringRequest, JournalføringResponse } from '../../journalføring/journalføringTypes.ts'
-import { type Oppgave, Oppgavetype, Statuskategori } from '../../oppgave/oppgaveTypes.ts'
+import { type Oppgave, Oppgavestatus, Oppgavetype, Statuskategori } from '../../oppgave/oppgaveTypes.ts'
 import type { StoreHandlersFactory } from '../data'
+import { Saksbehandlere } from '../data/Saksbehandlere.ts'
 import { velgDokumentFil } from '../data/dokumentvelger.ts'
 import { lastDokument } from '../data/felles.ts'
 import { lagOppgave } from '../data/lagOppgave.ts'
@@ -107,6 +108,10 @@ export const dokumentHandlers: StoreHandlersFactory = ({ journalpostStore, sakSt
           },
           tema: saksgrunnlag.tema,
         })
+        if (saksgrunnlag.tildeltSaksbehandler) {
+          nyOppgave.tildeltSaksbehandler = Saksbehandlere.hent(saksgrunnlag.tildeltSaksbehandler)
+          nyOppgave.oppgavestatus = Oppgavestatus.UNDER_BEHANDLING
+        }
         await Promise.all([
           oppgaveStore.lagreOppgave(nyOppgave),
           oppgaveStore.ferdigstillOppgave(journalføringRequest.oppgaveId),

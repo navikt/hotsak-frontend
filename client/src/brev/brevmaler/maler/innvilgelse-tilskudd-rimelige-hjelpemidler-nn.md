@@ -1,4 +1,4 @@
-# Vi har innvilga søknaden din om tilskot til rimelege hjelpemiddel
+# NB PLACEHOLDER TEKST. IKKE GJENNOMGÅTT JURIDISK ELLER KLARSPRÅK ENDA Vi har innvilga søknaden din om tilskot til rimelege hjelpemiddel
 
 Vi har innvilga søknaden din om hjelpemiddel, som vi fekk \[auto_dato_soknad_mottatt\]. Du får låne desse hjelpemidla: \[auto_hjelpemidler_innvilget\]
 

@@ -1,7 +1,7 @@
 import useSWRImmutable from 'swr/immutable'
 import { Målform } from '../brevTyper.ts'
 
-// Typen krever lat lasting: hver mal blir en egen chunk. Med `eager: true` havner alle malene i bundlen og tsc feiler.
+// Typen krever lazy loading: hver mal blir en egen chunk. Med `eager: true` havner alle malene i bundlen og tsc feiler.
 const maler: Record<string, () => Promise<string>> = import.meta.glob<string>('./maler/*.md', {
   query: '?raw',
   import: 'default',

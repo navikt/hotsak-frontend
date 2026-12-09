@@ -1,6 +1,8 @@
 import { createContext, type Dispatch, useCallback, useContext } from 'react'
 
 export enum OppgaveModalType {
+  SETT_PÅ_VENT,
+  GJENOPPTA_OPPGAVE,
   ENDRE_OPPGAVE,
   OVERFØR_TIL_GOSYS,
 }

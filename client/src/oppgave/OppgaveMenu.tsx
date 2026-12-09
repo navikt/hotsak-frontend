@@ -1,4 +1,4 @@
-import { ExternalLinkIcon } from '@navikt/aksel-icons'
+import { ExternalLinkIcon, TimerPauseIcon, TimerStartIcon } from '@navikt/aksel-icons'
 import { ActionMenu } from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 
@@ -20,6 +20,7 @@ export function OppgaveMenu(props: OppgaveMenuProps) {
     oppgaveErKlarTilBehandling,
     oppgaveErUnderBehandlingAvAnnenAnsatt,
     oppgaveErUnderBehandlingAvInnloggetAnsatt,
+    oppgaveErPåVent,
   } = useOppgaveregler(oppgave)
   const { endreOppgavetildeling } = useOppgaveActions(oppgave)
 
@@ -46,6 +47,24 @@ export function OppgaveMenu(props: OppgaveMenuProps) {
   const isJournalføring = oppgave.kategorisering.oppgavetype === Oppgavetype.JOURNALFØRING
   return (
     <ActionMenu.Group label="Oppgave">
+      {oppgaveErUnderBehandlingAvInnloggetAnsatt && oppgaveErPåVent && (
+        <OppgaveModalActionMenuItem
+          modal={OppgaveModalType.GJENOPPTA_OPPGAVE}
+          underBehandlingAvInnloggetAnsatt
+          icon={<TimerStartIcon />}
+        >
+          Gjenoppta oppgave
+        </OppgaveModalActionMenuItem>
+      )}
+      {oppgaveErUnderBehandlingAvInnloggetAnsatt && !oppgaveErPåVent && (
+        <OppgaveModalActionMenuItem
+          modal={OppgaveModalType.SETT_PÅ_VENT}
+          underBehandlingAvInnloggetAnsatt
+          icon={<TimerPauseIcon />}
+        >
+          Sett på vent
+        </OppgaveModalActionMenuItem>
+      )}
       <OppgaveModalActionMenuItem
         modal={OppgaveModalType.ENDRE_OPPGAVE}
         underBehandlingAvInnloggetAnsatt={oppgaveErUnderBehandlingAvInnloggetAnsatt}
@@ -74,17 +93,19 @@ function OppgaveModalActionMenuItem({
   modal,
   underBehandlingAvInnloggetAnsatt,
   disabled,
+  icon,
   children,
 }: {
   modal: OppgaveModalType
   underBehandlingAvInnloggetAnsatt: boolean
   disabled?: boolean
+  icon?: ReactNode
   children: ReactNode
 }) {
   const åpneModal = useOppgaveÅpneModalHandler()
   const handleSelect = () => åpneModal(modal)
   return (
-    <ActionMenu.Item disabled={!underBehandlingAvInnloggetAnsatt || disabled} onSelect={handleSelect}>
+    <ActionMenu.Item disabled={!underBehandlingAvInnloggetAnsatt || disabled} onSelect={handleSelect} icon={icon}>
       {children}
     </ActionMenu.Item>
   )

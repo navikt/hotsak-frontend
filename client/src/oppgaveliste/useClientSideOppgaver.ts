@@ -4,10 +4,6 @@ import { DataGridCollection } from '../felleskomponenter/data/DataGridCollection
 import { type DataGridFilterValues } from '../felleskomponenter/data/DataGridFilter.ts'
 import { useDataGridFilterContext } from '../felleskomponenter/data/DataGridFilterContext.ts'
 import { type HttpError } from '../io/HttpError.ts'
-import { type FinnOppgaverRequest, type Oppgave, Oppgaveprioritet } from '../oppgave/oppgaveTypes.ts'
-import { useOppgavesøk } from '../oppgave/useOppgavesøk.ts'
-import { type OppgaveColumnField } from './oppgaveColumns.tsx'
-import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import {
   selectBehandlingstemaTerm,
   selectBehandlingstypeTerm,
@@ -22,7 +18,11 @@ import {
   selectPrioritet,
   selectSaksstatus,
   selectTildeltSaksbehandlerNavn,
-} from './oppgaveSelectors.ts'
+} from '../oppgave/oppgaveSelectors.ts'
+import { type FinnOppgaverRequest, type Oppgave, Oppgaveprioritet } from '../oppgave/oppgaveTypes.ts'
+import { useOppgavesøk } from '../oppgave/useOppgavesøk.ts'
+import { type OppgaveColumnField } from './oppgaveColumns.tsx'
+import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import { useOppgaveComparator } from './useOppgaveComparator.ts'
 import {
   type OppgaveFilterCounts,

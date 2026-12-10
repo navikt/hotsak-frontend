@@ -7,6 +7,11 @@
  */
 export type Enhetsnummer = `${number}`
 
+/**
+ * Format: /^[0-9]{11}$/
+ */
+export type Fødselsnummer = string
+
 export interface Enhet {
   nummer: Enhetsnummer
   navn: string

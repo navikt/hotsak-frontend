@@ -44,7 +44,7 @@ export const oppgaveColumns = {
   },
   overtaOppgave: {
     field: 'overtaOppgave',
-    width: 120,
+    width: 125,
     renderCell(row) {
       return <TaEllerÅpneOppgave oppgave={row} />
     },

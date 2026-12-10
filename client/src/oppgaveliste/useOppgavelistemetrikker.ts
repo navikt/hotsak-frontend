@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 
-import { useUmami } from '../sporing/useUmami.ts'
 import { DataGridFilterAction } from '../felleskomponenter/data/DataGridFilterContext.ts'
+import { useUmami } from '../sporing/useUmami.ts'
 import { OppgaveColumnField } from './oppgaveColumns.tsx'
 
 export function useOppgavelisteFiltrertHandler() {

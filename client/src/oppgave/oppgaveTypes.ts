@@ -300,7 +300,7 @@ interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends obj
   oppgaveId: string
 }
 
-type OppgavehendelseOppgaveOpprettet = OppgavehendelseBase<'OPPGAVE_OPPRETTET', never>
+export type OppgavehendelseOppgaveOpprettet = OppgavehendelseBase<'OPPGAVE_OPPRETTET', never>
 type OppgavehendelseOppgaveFerdigstilt = OppgavehendelseBase<'OPPGAVE_FERDIGSTILT', never>
 type OppgavehendelseOppgaveFeilregistrert = OppgavehendelseBase<'OPPGAVE_FEILREGISTRERT', never>
 

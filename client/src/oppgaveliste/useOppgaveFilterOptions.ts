@@ -1,9 +1,6 @@
 import { useMemo } from 'react'
 
 import { toDataGridFilterOptions } from '../felleskomponenter/data/DataGridFilter.ts'
-import { type Oppgave, Oppgavetype, OppgavetypeLabel } from '../oppgave/oppgaveTypes.ts'
-import { useIsSaksbehandlerBarnebriller } from '../tilgang/useTilgang.ts'
-import { type OppgaveColumnField } from './oppgaveColumns.tsx'
 import {
   selectBehandlingstemaTerm,
   selectBehandlingstypeTerm,
@@ -13,7 +10,10 @@ import {
   selectNøkkelord,
   selectOppgavetype,
   selectTildeltSaksbehandlerNavn,
-} from './oppgaveSelectors.ts'
+} from '../oppgave/oppgaveSelectors.ts'
+import { type Oppgave, Oppgavetype, OppgavetypeLabel } from '../oppgave/oppgaveTypes.ts'
+import { useIsSaksbehandlerBarnebriller } from '../tilgang/useTilgang.ts'
+import { type OppgaveColumnField } from './oppgaveColumns.tsx'
 
 export const OPPGAVE_FILTER_OPTION_TOMME = '(Tomme)'
 

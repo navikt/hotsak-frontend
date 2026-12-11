@@ -84,6 +84,7 @@ export function NyttBrev({ oppgave, onOpprettet }: NyttBrevProps) {
               {valgtBrevmal === Brevmal.BREVEDITOR_SVARTIDSBREV && (
                 <Select
                   label="Forventet behandlingstid"
+                  description="Forventet behandlingstid fra dagens dato"
                   value={antallUker}
                   onChange={(event) => setAntallUker(Number(event.target.value))}
                 >

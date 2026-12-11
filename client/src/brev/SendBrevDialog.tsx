@@ -101,8 +101,8 @@ export function SendBrevDialog({
         <Dialog.Body>
           <VStack gap="space-8">
             <Tekst>
-              {`${!erSvartidsbrev ? 'Når brevet sendes kan du velge å fortsette behandling av saken, eller å sette den på vent. ' : ''}Distribusjon av
-              brevet vil starte 08:00 påfølgende virkedag.`}
+              {`${!erSvartidsbrev ? 'Når brevet sendes kan du velge å fortsette behandling av saken, eller å sette den på vent. ' : ''}
+              Brevet sendes neste virkdag, kl. 08:00.`}
             </Tekst>
             {!erSvartidsbrev && (
               <>

@@ -248,7 +248,7 @@ test.describe('Brevutkast', () => {
     }
     await innstillinger.getByRole('textbox', { name: 'Adresselinje 1' }).fill('E2E gate 1')
     await innstillinger.getByRole('textbox', { name: 'Postnummer' }).fill('0123')
-    await innstillinger.getByRole('textbox', { name: 'Poststed' }).fill('OSLO')
+    await expect(innstillinger.getByRole('textbox', { name: 'Poststed' })).toHaveValue('OSLO')
     await innstillinger.getByRole('button', { name: 'Lagre mottaker', exact: true }).click()
     await expect(mottakere.getByText('Formidler', { exact: true })).toBeVisible()
     await expect(innstillinger.getByText(/E2E gate 1/i)).toBeVisible()

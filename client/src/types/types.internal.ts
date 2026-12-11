@@ -597,3 +597,10 @@ export type Ressurs<T> =
       frontendFeilmelding: string
       status: RessursStatus.FUNKSJONELL_FEIL
     }
+
+export interface Poststed {
+  postnummer: string
+  poststed: string
+  kommunenummer: string
+  kommunenavn: string
+}

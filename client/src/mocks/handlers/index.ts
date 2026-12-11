@@ -16,6 +16,7 @@ import { kodeverkHandlers } from './kodeverk.ts'
 import { modiaHandlers } from './modia.ts'
 import { notatHandlers } from './notater.ts'
 import { oppgaveHandlers } from './oppgaver.ts'
+import { oppslagHandlers } from './oppslag.ts'
 import { personHandlers } from './person.ts'
 import { problemsammendragHandlers } from './problemsammendrag.ts'
 import { saksbehandlingHandlers } from './saksbehandling.ts'
@@ -41,6 +42,7 @@ export const setupHotsakApiHandlers: StoreHandlersFactory = (store) => [
   ...kodeverkHandlers(store),
   ...notatHandlers(store),
   ...oppgaveHandlers(store),
+  ...oppslagHandlers(),
   ...personHandlers(store),
   ...problemsammendragHandlers(store),
   ...saksbehandlingHandlers(store),

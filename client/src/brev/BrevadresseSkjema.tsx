@@ -2,6 +2,7 @@ import { Button, ErrorMessage, HStack, TextField, VStack } from '@navikt/ds-reac
 import { type FormEvent, useState } from 'react'
 
 import { type Veiadresse } from '../types/hotlibs.ts'
+import { usePoststed } from './usePoststeder.ts'
 
 interface BrevadresseSkjemaProps {
   initiellAdresse?: Veiadresse
@@ -14,7 +15,7 @@ interface BrevadresseSkjemaProps {
   digitalBehovsmelding: boolean
 }
 
-type Feil = Partial<Record<'formidlerNavn' | 'adresselinje1' | 'postnummer' | 'poststed', string>>
+type Feil = Partial<Record<'formidlerNavn' | 'adresselinje1' | 'postnummer', string>>
 
 export function BrevadresseSkjema({
   initiellAdresse,
@@ -33,8 +34,12 @@ export function BrevadresseSkjema({
   )
   const [adresselinje3, setAdresselinje3] = useState(initiellAdresse?.adresselinje3 ?? '')
   const [postnummer, setPostnummer] = useState(initiellAdresse?.postnummer ?? '')
-  const [poststed, setPoststed] = useState(initiellAdresse?.poststed ?? '')
   const [feil, setFeil] = useState<Feil>({})
+
+  const { data: poststedData, isLoading: henterPoststed, error: poststedFeil } = usePoststed(postnummer)
+  const trimmedPostnummer = postnummer.trim()
+  const poststed =
+    poststedData?.poststed ?? (trimmedPostnummer === initiellAdresse?.postnummer ? initiellAdresse.poststed : '')
 
   function handleFormidlerNavnChange(navn: string) {
     if (!adresselinje2.trim() || adresselinje2 === `v/ ${formidlerNavn}`) {
@@ -48,9 +53,12 @@ export function BrevadresseSkjema({
     const nyeFeil: Feil = {}
     if (!formidlerNavn.trim()) nyeFeil.formidlerNavn = 'Du må fylle ut formidlers navn'
     if (!adresselinje1.trim()) nyeFeil.adresselinje1 = 'Du må fylle ut adresselinje 1'
-    if (!postnummer.trim()) nyeFeil.postnummer = 'Du må fylle ut postnummer'
-    else if (!/^\d{4}$/.test(postnummer.trim())) nyeFeil.postnummer = 'Postnummer må være fire siffer'
-    if (!poststed.trim()) nyeFeil.poststed = 'Du må fylle ut poststed'
+    if (!trimmedPostnummer) nyeFeil.postnummer = 'Du må fylle ut postnummer'
+    else if (!/^\d{4}$/.test(trimmedPostnummer)) nyeFeil.postnummer = 'Postnummer må være fire siffer'
+    else if (poststedFeil) nyeFeil.postnummer = 'Fant ikke poststed for dette postnummeret'
+    else if (!poststed.trim()) {
+      nyeFeil.postnummer = henterPoststed ? 'Henter poststed, prøv igjen' : 'Fant ikke poststed for dette postnummeret'
+    }
     setFeil(nyeFeil)
     if (Object.keys(nyeFeil).length > 0) return
 
@@ -59,7 +67,7 @@ export function BrevadresseSkjema({
         adresselinje1: adresselinje1.trim(),
         adresselinje2: adresselinje2.trim() || undefined,
         adresselinje3: adresselinje3.trim() || undefined,
-        postnummer: postnummer.trim(),
+        postnummer: trimmedPostnummer,
         poststed: poststed.trim(),
       },
       formidlerNavn.trim()
@@ -104,16 +112,13 @@ export function BrevadresseSkjema({
             inputMode="numeric"
             htmlSize={6}
             value={postnummer}
-            onChange={(e) => setPostnummer(e.target.value)}
-            error={feil.postnummer}
+            onChange={(e) => {
+              setPostnummer(e.target.value)
+              if (feil.postnummer) setFeil((prev) => ({ ...prev, postnummer: undefined }))
+            }}
+            error={feil.postnummer ?? (poststedFeil ? 'Fant ikke poststed for dette postnummeret' : undefined)}
           />
-          <TextField
-            size="small"
-            label="Poststed"
-            value={poststed}
-            onChange={(e) => setPoststed(e.target.value)}
-            error={feil.poststed}
-          />
+          <TextField size="small" label="Poststed" value={poststed} readOnly />
         </HStack>
         {feilmelding && (
           <ErrorMessage showIcon size="small">

@@ -24,7 +24,7 @@ import { useModia } from './useModia.ts'
 export function Toppmeny() {
   const { innloggetAnsatt, setValgtEnhet } = useTilgangContext()
   const { erMedlemAvEnAvGrupper } = useInnloggetAnsatt()
-  const valgtEnhet = innloggetAnsatt.gjeldendeEnhet
+  const gjeldendeEnhet = innloggetAnsatt.gjeldendeEnhet
   const erTeamdigihot = erMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)
   const { erIkkeProd } = useMiljø()
   const navigerTilPersonoversikt = useNavigerTilPersonoversikt()
@@ -178,14 +178,14 @@ export function Toppmeny() {
           <ActionMenu.Trigger>
             <InternalHeader.UserButton
               name={innloggetAnsatt.navn}
-              description={valgtEnhet?.navn}
+              description={gjeldendeEnhet?.navn}
               className={classes.userButton}
             />
           </ActionMenu.Trigger>
           <ActionMenu.Content>
             <ActionMenu.Group label="Andre enheter">
               {innloggetAnsatt.enheter
-                ?.filter(({ nummer }) => valgtEnhet?.nummer !== nummer)
+                ?.filter(({ nummer }) => gjeldendeEnhet?.nummer !== nummer)
                 .map((enhet) => (
                   <ActionMenu.Item
                     key={enhet.nummer}

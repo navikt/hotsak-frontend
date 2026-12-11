@@ -7,9 +7,9 @@ import { HttpError } from '../io/HttpError.ts'
 import { lagJournalpost } from '../mocks/data/lagJournalpost.ts'
 import { lagJournalføringsoppgave } from '../mocks/data/lagOppgave.ts'
 import { useJournalpostSuspense } from '../saksbilde/useJournalpost.ts'
+import { type Journalpost } from '../types/types.internal'
 import { JournalføringRouter } from './JournalføringRouter.tsx'
 import { type Journalføringsoppgave, Oppgavetype } from './oppgaveTypes.ts'
-import { type Journalpost } from '../types/types.internal'
 
 vi.mock('../saksbilde/useJournalpost.ts', () => ({ useJournalpostSuspense: vi.fn() }))
 vi.mock('../felleskomponenter/personlinje/Personlinje.tsx', () => ({ LasterPersonlinje: () => null }))
@@ -68,6 +68,9 @@ describe('JournalføringRouter', () => {
       journalpost: medBrevkode('NAV 10-07.03'),
       mutate: vi.fn(),
       erBarnebrilleSøknad: false,
+      error: undefined,
+      isValidating: false,
+      isLoading: false,
     })
     render(<JournalføringRouter oppgave={oppgave} />)
 

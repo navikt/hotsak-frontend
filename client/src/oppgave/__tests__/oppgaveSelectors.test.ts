@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type Oppgave, Oppgaveprioritet, Statuskategori } from '../../oppgave/oppgaveTypes'
+import { OPPGAVE_FILTER_OPTION_TOMME } from '../../oppgaveliste/useOppgaveFilterOptions'
 import {
   selectBrukerAlder,
   selectBrukerFødselsdato,
@@ -15,7 +15,7 @@ import {
   selectSakId,
   selectTildeltSaksbehandlerNavn,
 } from '../oppgaveSelectors'
-import { OPPGAVE_FILTER_OPTION_TOMME } from '../useOppgaveFilterOptions'
+import { type Oppgave, Oppgaveprioritet, Statuskategori } from '../oppgaveTypes'
 
 function lagOppgave(overrides: Partial<Oppgave> = {}): Oppgave {
   return {

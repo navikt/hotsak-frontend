@@ -1,8 +1,5 @@
 import { useMemo } from 'react'
 
-import { type Oppgave } from '../oppgave/oppgaveTypes.ts'
-import { comparator, type Comparator, compareBy } from '../utils/array.ts'
-import { useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import {
   selectBrukerAlder,
   selectBrukerFødselsdato,
@@ -10,7 +7,10 @@ import {
   selectFerdigstiltTidspunkt,
   selectOppgaveId,
   selectSakId,
-} from './oppgaveSelectors.ts'
+} from '../oppgave/oppgaveSelectors.ts'
+import { type Oppgave } from '../oppgave/oppgaveTypes.ts'
+import { comparator, type Comparator, compareBy } from '../utils/array.ts'
+import { useOppgavelisteContext } from './OppgavelisteContext.tsx'
 
 export function useOppgaveComparator(): Comparator<Oppgave> | undefined {
   const {

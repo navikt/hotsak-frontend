@@ -1,13 +1,13 @@
 import { Box } from '@navikt/ds-react'
 
 import { Sidetittel } from '../felleskomponenter/Sidetittel.tsx'
+import { selectIsOppgavehendelseOppgaveOpprettetUlest } from '../oppgave/oppgaveSelectors.ts'
 import { OppgaveTildelt, Statuskategori } from '../oppgave/oppgaveTypes.ts'
 import { intervalString } from '../utils/dato.ts'
 import { type DefaultOppgaveColumns } from './oppgaveColumns.tsx'
 import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import { OppgavelisteProvider } from './OppgavelisteProvider.tsx'
 import { OppgaverTable } from './OppgaverTable.tsx'
-import { selectIsOppgavehendelseOppgaveOpprettetUlest } from './oppgaveSelectors.ts'
 import { OppgaveToolbar, type OppgaveToolbarProps } from './OppgaveToolbar.tsx'
 import { useClientSideOppgaver } from './useClientSideOppgaver.ts'
 

@@ -1,6 +1,6 @@
 import { BodyShort, Detail, HStack, InlineMessage, Loader, VStack } from '@navikt/ds-react'
 
-import { joinElements } from '../felleskomponenter/elements.ts'
+import { joinElements } from '../felleskomponenter/elements.tsx'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import { Strek } from '../felleskomponenter/Strek.tsx'
 import { useOppgavekommentarer } from '../oppgave/kommentar/useOppgavekommentarer.ts'

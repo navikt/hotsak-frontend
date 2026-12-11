@@ -5,12 +5,12 @@ import { type Oppgave } from '../oppgave/oppgaveTypes.ts'
 import { getOppgaveColumn } from './oppgaveColumns.tsx'
 import { useOppgavelisteColumnsContext } from './OppgavelisteColumnsContext.ts'
 import { useOppgavelisteContext } from './OppgavelisteContext.tsx'
-import { useOppgaveFiltre } from './useOppgaveFiltre.ts'
 import {
   OPPGAVE_FILTER_OPTION_TOMME,
   type OppgaveFilterCounts,
   type OppgaveFilterOptions,
 } from './useOppgaveFilterOptions.ts'
+import { useOppgaveFiltre } from './useOppgaveFiltre.ts'
 
 export function useOppgaveColumns(
   filterOptions: OppgaveFilterOptions,

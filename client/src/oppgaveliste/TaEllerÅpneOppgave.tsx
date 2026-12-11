@@ -11,19 +11,19 @@ export interface TaEllerÅpneOppgaveProps {
 
 export function TaEllerÅpneOppgave(props: TaEllerÅpneOppgaveProps) {
   const { oppgave } = props
-  const { id: saksbehandlerId } = useInnloggetAnsatt()
-  const [tildelt, setTildelt] = useState(false)
+  const { id: innloggetSaksbehandlerId } = useInnloggetAnsatt()
+  const [isTildelt, setIsTildelt] = useState(false)
   const handleOppgavetildeling = useCallback(() => {
-    setTildelt(true)
+    setIsTildelt(true)
   }, [])
-  if (tildelt) {
+  if (isTildelt) {
     return <ÅpneOppgave oppgave={oppgave} />
   }
   const { kategorisering, totrinnskontroll } = oppgave
   // kan ikke godkjenne egen sak
   if (
     kategorisering.oppgavetype === Oppgavetype.GODKJENNE_VEDTAK &&
-    totrinnskontroll?.saksbehandlerId === saksbehandlerId
+    totrinnskontroll?.saksbehandlerId === innloggetSaksbehandlerId
   ) {
     return <>-</>
   }
@@ -31,7 +31,7 @@ export function TaEllerÅpneOppgave(props: TaEllerÅpneOppgaveProps) {
   const tildeltSaksbehandlerId = oppgave.tildeltSaksbehandler?.id
   return (
     <TaOppgaveButton oppgave={oppgave} variant="tertiary" size="xsmall" onOppgavetildeling={handleOppgavetildeling}>
-      {tildeltSaksbehandlerId != null && tildeltSaksbehandlerId !== saksbehandlerId ? 'Overta' : 'Ta oppgaven'}
+      {tildeltSaksbehandlerId != null && tildeltSaksbehandlerId !== innloggetSaksbehandlerId ? 'Overta' : 'Ta oppgaven'}
     </TaOppgaveButton>
   )
 }

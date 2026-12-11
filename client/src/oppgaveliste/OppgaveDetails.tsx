@@ -1,4 +1,15 @@
-import { BodyShort, Button, HStack, InlineMessage, Link, ReadMore, Table, VStack } from '@navikt/ds-react'
+import {
+  BodyShort,
+  Button,
+  CopyButton,
+  HStack,
+  InlineMessage,
+  Link,
+  ReadMore,
+  Table,
+  Tooltip,
+  VStack,
+} from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
@@ -108,10 +119,16 @@ function OppgaveDetailsBruker({ bruker }: { bruker?: OppgaveBruker }) {
   if (!bruker) return null
   return (
     <OppgaveDetailsItem label="Bruker">
-      <HStack gap="space-12">
+      <HStack gap="space-12" align="center">
         <FormatPersonnavn size="small" value={bruker.navn} />
-        <FormatFødselsnummer size="small" value={bruker.fnr} />
-        {bruker.brukernummer && <BodyShort size="small">{bruker.brukernummer}</BodyShort>}
+        <Tooltip content="Fødselsnummer">
+          <FormatFødselsnummer size="xsmall" value={bruker.fnr} copyable />
+        </Tooltip>
+        {bruker.brukernummer && (
+          <Tooltip content="Brukernummer">
+            <CopyButton size="xsmall" copyText={bruker.brukernummer} text={bruker.brukernummer} />
+          </Tooltip>
+        )}
       </HStack>
     </OppgaveDetailsItem>
   )

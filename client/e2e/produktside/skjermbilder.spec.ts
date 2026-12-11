@@ -6,7 +6,7 @@ import { type Page, test } from '@playwright/test'
 const assets = '../product-site/assets'
 
 const skjulUtviklerverktøy = `
-  div:has(> [data-testid="utviklerverktoy-lukk"]),
+  div:has(> [data-testid="utviklerverktøy-lukk"]),
   .unleash-toolbar-container { display: none !important; }
 `
 

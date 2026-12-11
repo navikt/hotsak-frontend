@@ -1,8 +1,10 @@
-import { BellIcon } from '@navikt/aksel-icons'
+import { BellIcon, ChatIcon, FileIcon } from '@navikt/aksel-icons'
 import { Tag } from '@navikt/ds-react'
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
+
 import { isHendelseOppgaveNyttForSaksbehandlerSelector, selectHendelseBeskrivelse } from '../hendelse/hendelseSelectors'
-import type { Oppgave } from '../oppgave/oppgaveTypes'
+import { isOppgavehendelseNyKommentar, type Oppgave } from '../oppgave/oppgaveTypes'
+import { isSakshendelseNyttDokumentJournalført } from '../sak/sakTypes'
 import { useInnloggetAnsatt } from '../tilgang/useTilgang'
 
 export interface OppgaveNyttProps {
@@ -22,8 +24,16 @@ export function OppgaveNytt({ oppgave }: OppgaveNyttProps) {
   )
   if (!ulesteHendelser.length) return null
   const title = ulesteHendelser.map(selectHendelseBeskrivelse).join(', ')
+
+  let icon: ReactNode = <BellIcon />
+  if (ulesteHendelser.every(isOppgavehendelseNyKommentar)) {
+    icon = <ChatIcon />
+  } else if (ulesteHendelser.every(isSakshendelseNyttDokumentJournalført)) {
+    icon = <FileIcon />
+  }
+
   return (
-    <Tag data-color="info" icon={<BellIcon />} size="small" variant="moderate" title={title}>
+    <Tag data-color="info" icon={icon} size="small" variant="moderate" title={title}>
       {ulesteHendelser.length}
     </Tag>
   )

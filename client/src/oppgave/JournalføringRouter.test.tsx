@@ -66,7 +66,10 @@ describe('JournalføringRouter', () => {
   it('viser journalføring for vanlige søknader', async () => {
     vi.mocked(useJournalpostSuspense).mockReturnValue({
       journalpost: medBrevkode('NAV 10-07.03'),
+      error: undefined,
       mutate: vi.fn(),
+      isValidating: false,
+      isLoading: false,
       erBarnebrilleSøknad: false,
       error: undefined,
       isValidating: false,

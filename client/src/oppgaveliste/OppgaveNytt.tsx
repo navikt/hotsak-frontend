@@ -13,28 +13,28 @@ export interface OppgaveNyttProps {
 
 export function OppgaveNytt({ oppgave }: OppgaveNyttProps) {
   const { hendelser = [] } = oppgave
-  const { id: saksbehandlerId } = useInnloggetAnsatt()
-  const ulesteHendelserPredicate = useMemo(
-    () => isHendelseOppgaveNyttForSaksbehandlerSelector(saksbehandlerId),
-    [saksbehandlerId]
+  const { id: ansattId } = useInnloggetAnsatt()
+  const selectIsHendelseOppgaveNyttForSaksbehandler = useMemo(
+    () => isHendelseOppgaveNyttForSaksbehandlerSelector(ansattId),
+    [ansattId]
   )
-  const ulesteHendelser = useMemo(
-    () => hendelser.filter(ulesteHendelserPredicate),
-    [hendelser, ulesteHendelserPredicate]
+  const nyeHendelser = useMemo(
+    () => hendelser.filter(selectIsHendelseOppgaveNyttForSaksbehandler),
+    [hendelser, selectIsHendelseOppgaveNyttForSaksbehandler]
   )
-  if (!ulesteHendelser.length) return null
-  const title = ulesteHendelser.map(selectHendelseBeskrivelse).join(', ')
+  if (!nyeHendelser.length) return null
 
   let icon: ReactNode = <BellIcon />
-  if (ulesteHendelser.every(isOppgavehendelseNyKommentar)) {
+  if (nyeHendelser.every(isOppgavehendelseNyKommentar)) {
     icon = <ChatIcon />
-  } else if (ulesteHendelser.every(isSakshendelseNyttDokumentJournalført)) {
+  } else if (nyeHendelser.every(isSakshendelseNyttDokumentJournalført)) {
     icon = <FileIcon />
   }
+  const title = nyeHendelser.map(selectHendelseBeskrivelse).join(', ')
 
   return (
     <Tag data-color="info" icon={icon} size="small" variant="moderate" title={title}>
-      {ulesteHendelser.length}
+      {nyeHendelser.length}
     </Tag>
   )
 }

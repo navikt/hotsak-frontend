@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   associateBy,
-  compareBy,
   comparator,
+  compareBy,
   directionalComparator,
   groupBy,
-  hasAny,
   natural,
   naturalBy,
   notEmpty,
@@ -176,23 +175,6 @@ describe('array', () => {
       const cmp = compareBy<Item>('ascending', (i) => i.num)
       const sorted = [{ num: 10 }, { num: 2 }, { num: 1 }].toSorted(cmp)
       expect(sorted.map((i) => i.num)).toEqual([1, 2, 10])
-    })
-  })
-
-  describe('hasAny', () => {
-    it('returnerer true hvis settet inneholder noen av verdiene', () => {
-      const set = new Set([1, 2, 3])
-      expect(hasAny(set, [2, 4])).toBe(true)
-    })
-
-    it('returnerer false hvis settet ikke inneholder noen av verdiene', () => {
-      const set = new Set([1, 2, 3])
-      expect(hasAny(set, [4, 5])).toBe(false)
-    })
-
-    it('returnerer false for tom verdiliste', () => {
-      const set = new Set([1, 2, 3])
-      expect(hasAny(set, [])).toBe(false)
     })
   })
 })

@@ -2,9 +2,9 @@ import { type UniqueIdentifier } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { type ReactNode } from 'react'
 
+import { environment } from '../environment.ts'
 import { useLocalReducer } from '../state/useLocalReducer.ts'
 import { associateBy } from '../utils/array.ts'
-import { useMiljø } from '../utils/useMiljø.ts'
 import { type DefaultOppgaveColumns, getOppgaveColumn, OppgaveColumnField } from './oppgaveColumns.tsx'
 import {
   OppgaveColumnState,
@@ -22,7 +22,6 @@ export interface OppgavelisteColumnsProviderProps {
 
 export function OppgavelisteColumnsProvider(props: OppgavelisteColumnsProviderProps) {
   const { suffix, defaultColumns, children } = props
-  const { erIkkeProd } = useMiljø()
   const [state, dispatch] = useLocalReducer(
     'oppgaveColumns' + suffix,
     reducer,
@@ -32,7 +31,7 @@ export function OppgavelisteColumnsProvider(props: OppgavelisteColumnsProviderPr
         .filter((column) => {
           const [id] = asTuple(column)
           const { experiment } = getOppgaveColumn(id)
-          return !experiment || erIkkeProd
+          return !experiment || !environment.isProd
         })
         .map((column, defaultOrder) => {
           const [id, defaultChecked] = asTuple(column)

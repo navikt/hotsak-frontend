@@ -3,15 +3,14 @@ import { ActionMenu, HStack, InternalHeader } from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 import { Link, type To, useLocation, useNavigate } from 'react-router'
 
+import { environment } from '../environment.ts'
 import { HurtigtasterModal } from '../hotkeys/HurtigtasterModal.tsx'
 import { useGlobaleHotkeys } from '../hotkeys/useGlobaleHotkeys.ts'
 import { useHurtigtasterModal } from '../hotkeys/useHurtigtasterModal.tsx'
 import { useNavigerTilPersonoversikt } from '../personoversikt/personoversiktNavigering.ts'
 import { useUmami } from '../sporing/useUmami.ts'
-import { AnsattGruppe } from '../tilgang/Ansatt.ts'
-import { useInnloggetAnsatt, useTilgangContext } from '../tilgang/useTilgang.ts'
+import { useIsInnloggetAnsattITeamDigiHoT, useTilgangContext } from '../tilgang/useTilgang.ts'
 import { fjernMellomrom } from '../utils/formater.ts'
-import { useMiljø } from '../utils/useMiljø.ts'
 import { useIsLargeScreen } from '../utils/useViewportSize.ts'
 import { EndringsloggMenu } from './endringslogg/EndringsloggMenu.tsx'
 import { Snø } from './Snø.tsx'
@@ -23,10 +22,8 @@ import { useModia } from './useModia.ts'
 
 export function Toppmeny() {
   const { innloggetAnsatt, setValgtEnhet } = useTilgangContext()
-  const { erMedlemAvEnAvGrupper } = useInnloggetAnsatt()
   const gjeldendeEnhet = innloggetAnsatt.gjeldendeEnhet
-  const erTeamdigihot = erMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)
-  const { erIkkeProd } = useMiljø()
+  const isInnloggetAnsattITeamDigiHoT = useIsInnloggetAnsattITeamDigiHoT()
   const navigerTilPersonoversikt = useNavigerTilPersonoversikt()
   const navigate = useNavigate()
   const [darkMode, setDarkMode] = useDarkMode()
@@ -110,7 +107,7 @@ export function Toppmeny() {
                 Modia
               </ActionMenu.Item>
             </ActionMenu.Group>
-            {(erIkkeProd || erTeamdigihot) && (
+            {(!environment.isProd || isInnloggetAnsattITeamDigiHoT) && (
               <>
                 <ActionMenu.Divider />
                 <ActionMenu.Group label="Administrasjon">

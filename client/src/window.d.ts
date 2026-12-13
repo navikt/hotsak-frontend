@@ -11,7 +11,7 @@ declare global {
     }
     msw?: unknown
     appSettings: {
-      NAIS_CLUSTER_NAME?: 'local' | 'dev-gcp' | 'prod-gcp' | string
+      NAIS_CLUSTER_NAME?: 'local' | 'dev-gcp' | 'prod-gcp'
 
       FARO_URL?: string
       IMAGE_PROXY_URL: string

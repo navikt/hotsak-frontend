@@ -287,8 +287,8 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.OPPGAVE_FERDIGSTILT]: 'Oppgaven ble ferdigstilt',
   [OppgavehendelseType.OPPGAVE_FEILREGISTRERT]: 'Oppgaven ble feilregistrert',
 
-  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt saksbehandler',
-  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført saksbehandler',
+  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt deg',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført deg',
 
   [OppgavehendelseType.OPPGAVE_TILDELT_ENHET]: 'Tildelt enhet',
   [OppgavehendelseType.OPPGAVE_OVERFØRT_ENHET]: 'Overført enhet',
@@ -352,6 +352,18 @@ export function isOppgavehendelseOppgaveFeilregistrert(
   hendelse?: HendelseBase
 ): hendelse is OppgavehendelseOppgaveFeilregistrert {
   return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_FEILREGISTRERT
+}
+
+export function isOppgavehendelseOppgaveTildeltSaksbehandler(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveTildeltSaksbehandler {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER
+}
+
+export function isOppgavehendelseOppgaveOverførtSaksbehandler(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveOverførtSaksbehandler {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER
 }
 
 export function isOppgavehendelseNyKommentar(hendelse?: HendelseBase): hendelse is OppgavehendelseNyKommentar {

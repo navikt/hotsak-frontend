@@ -1,6 +1,6 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
-import { isLocal } from '../utils/useMiljø'
+import { environment } from '../environment'
 import { PersonContext } from './PersonContext'
 
 export function PersonProvider({
@@ -32,6 +32,6 @@ const sessionFnr = {
     return sessionStorage.getItem(this.KEY) ?? ''
   },
   set(fnr: string) {
-    if (isLocal() && window) sessionStorage.setItem(this.KEY, fnr)
+    if (window && environment.isLocal) sessionStorage.setItem(this.KEY, fnr)
   },
 } as const

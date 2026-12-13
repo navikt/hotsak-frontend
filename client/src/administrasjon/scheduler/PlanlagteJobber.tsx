@@ -2,14 +2,13 @@ import { Button, Dialog, Heading, InlineMessage, Table, VStack } from '@navikt/d
 import { useRef, useState } from 'react'
 import { useSWRConfig } from 'swr'
 
+import { environment } from '../../environment.ts'
 import { Feilmelding } from '../../felleskomponenter/feil/Feilmelding.tsx'
 import { HttpError } from '../../io/HttpError.ts'
-import { AnsattGruppe } from '../../tilgang/Ansatt.ts'
-import { useInnloggetAnsatt } from '../../tilgang/useTilgang.ts'
-import { useMiljø } from '../../utils/useMiljø.ts'
+import { useIsInnloggetAnsattITeamDigiHoT } from '../../tilgang/useTilgang.ts'
+import classes from './PlanlagteJobber.module.css'
 import { type SchedulerJob, type SchedulerJobStatus } from './schedulerTyper.ts'
 import { scheduleJobNow, schedulerHistoryUrl, useSchedulerHistory, useSchedulerJobs } from './useScheduler.ts'
-import classes from './PlanlagteJobber.module.css'
 
 const datoFormatter = new Intl.DateTimeFormat('nb-NO', {
   dateStyle: 'medium',
@@ -17,10 +16,9 @@ const datoFormatter = new Intl.DateTimeFormat('nb-NO', {
 })
 
 export default function PlanlagteJobber() {
-  const { erIkkeProd } = useMiljø()
-  const { erMedlemAvEnAvGrupper } = useInnloggetAnsatt()
+  const isInnloggetAnsattITeamDigiHoT = useIsInnloggetAnsattITeamDigiHoT()
 
-  if (!erIkkeProd && !erMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)) {
+  if (environment.isProd && !isInnloggetAnsattITeamDigiHoT) {
     return <Feilmelding status={403} />
   }
 

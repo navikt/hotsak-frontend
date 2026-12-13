@@ -13,6 +13,7 @@ import {
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
+import { environment } from '../environment.ts'
 import { type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import { FormatFødselsnummer } from '../felleskomponenter/format/FormatFødselsnummer.tsx'
@@ -26,7 +27,6 @@ import { useOppgaveUrl } from '../oppgave/useOppgaveUrl.ts'
 import { useTilbakemeldinger } from '../saksbilde/useTilbakemeldinger.ts'
 import { useInnloggetAnsatt } from '../tilgang/useTilgang.ts'
 import { Saksstatus, Sakstype } from '../types/types.internal.ts'
-import { isProd } from '../utils/useMiljø.ts'
 import { OppgaveDetailsDokumenter } from './OppgaveDetailsDokumenter.tsx'
 import { OppgaveDetailsHjelpemidler } from './OppgaveDetailsHjelpemidler.tsx'
 import { OppgaveDetailsItem } from './OppgaveDetailsItem.tsx'
@@ -135,7 +135,7 @@ function OppgaveDetailsBruker({ bruker }: { bruker?: OppgaveBruker }) {
 }
 
 function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[] }) {
-  if (isProd() || hendelser.length === 0) return null
+  if (environment.isProd || !hendelser.length) return null
   return (
     <div>
       <Strek />
@@ -145,7 +145,7 @@ function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[]
             <Table.Row>
               <Table.HeaderCell>ID</Table.HeaderCell>
               <Table.HeaderCell>Beskrivelse</Table.HeaderCell>
-              <Table.HeaderCell>Saksbehandler</Table.HeaderCell>
+              <Table.HeaderCell>Utført av</Table.HeaderCell>
               <Table.HeaderCell>Tidspunkt</Table.HeaderCell>
               <Table.HeaderCell>Lest</Table.HeaderCell>
               <Table.HeaderCell />

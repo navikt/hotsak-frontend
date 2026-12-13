@@ -13,13 +13,13 @@ import { Skjermlesertittel } from '../felleskomponenter/typografi'
 import { useUtlånoversikt } from '../saksbilde/høyrekolonne/hjelpemiddeloversikt/useUtlånoversikt'
 import { naturalBy } from '../utils/array.ts'
 import { sorterKronologiskStigende } from '../utils/dato.ts'
-import { select } from '../utils/select.ts'
 import { DokumentoversiktPerson } from './DokumentoversiktPerson.tsx'
 import { HjelpemiddeloversiktTable } from './HjelpemiddeloversiktTable.tsx'
 import { OppgaveoversiktPerson } from './OppgaveoversiktPerson.tsx'
 import { usePersonoversiktFnr } from './personoversiktNavigering.ts'
 import { PersonoversiktTabs } from './PersonoversiktTabs.tsx'
 import { Saksoversikt } from './Saksoversikt'
+import type { SaksoversiktBase } from './saksoversiktTypes.ts'
 import { usePerson } from './usePerson'
 import { useSaksoversikt } from './useSaksoversikt.ts'
 
@@ -36,7 +36,7 @@ function PersonoversiktContent() {
 
   const sakerOgBarnebrillekrav = useMemo(() => {
     if (!saksoversikt) return []
-    return [...saksoversikt.saker, ...saksoversikt.barnebrillekrav].sort(naturalBy(select('mottattTidspunkt')))
+    return [...saksoversikt.saker, ...saksoversikt.barnebrillekrav].sort(naturalBy(selectSaksoversiktMottattTidspunkt))
   }, [saksoversikt])
 
   if (personInfoError) {
@@ -111,6 +111,10 @@ function PersonoversiktContent() {
       )}
     </>
   )
+}
+
+function selectSaksoversiktMottattTidspunkt(base: SaksoversiktBase) {
+  return base.mottattTidspunkt
 }
 
 export default function Personoversikt() {

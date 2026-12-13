@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { DataGridCollection } from '../felleskomponenter/data/DataGridCollection.ts'
 import { type DataGridFilterValues } from '../felleskomponenter/data/DataGridFilter.ts'
 import { useDataGridFilterContext } from '../felleskomponenter/data/DataGridFilterContext.ts'
+import { isHendelseOppgaveNyttForSaksbehandlerSelector } from '../hendelse/hendelseSelectors.ts'
 import { type HttpError } from '../io/HttpError.ts'
 import {
   selectBehandlingstemaTerm,
@@ -21,6 +22,7 @@ import {
 } from '../oppgave/oppgaveSelectors.ts'
 import { type FinnOppgaverRequest, type Oppgave, Oppgaveprioritet } from '../oppgave/oppgaveTypes.ts'
 import { useOppgavesøk } from '../oppgave/useOppgavesøk.ts'
+import { useInnloggetAnsatt } from '../tilgang/useTilgang.ts'
 import { type OppgaveColumnField } from './oppgaveColumns.tsx'
 import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
 import { useOppgaveComparator } from './useOppgaveComparator.ts'
@@ -50,6 +52,7 @@ export interface UseClientSideOppgaverResponse {
 }
 
 export function useClientSideOppgaver(request: Partial<FinnOppgaverRequest> = {}): UseClientSideOppgaverResponse {
+  const { id: innloggetSaksbehandlerId } = useInnloggetAnsatt()
   const { currentTab, sort } = useOppgavelisteContext()
   const { tildelt, ...rest } = request
 
@@ -67,25 +70,43 @@ export function useClientSideOppgaver(request: Partial<FinnOppgaverRequest> = {}
   )
   const alleOppgaver = response.data?.oppgaver ?? ingenOppgaver
 
+  const selectIsHendelseOppgaveNyttForSaksbehandler = useMemo(
+    () => isHendelseOppgaveNyttForSaksbehandlerSelector(innloggetSaksbehandlerId),
+    [innloggetSaksbehandlerId]
+  )
+  const selectUlesteHendelsestyper = useCallback(
+    (oppgave: Oppgave): string[] => {
+      if (!oppgave.hendelser?.length) return []
+      return oppgave.hendelser.filter(selectIsHendelseOppgaveNyttForSaksbehandler).map((it) => it.type)
+    },
+    [selectIsHendelseOppgaveNyttForSaksbehandler]
+  )
+
   const filterState = useDataGridFilterContext<OppgaveColumnField>(currentTab)
   const comparator = useOppgaveComparator()
   const filtrerteOppgaver = useMemo(() => {
-    return filtrer(alleOppgaver, filterState, currentTab).toSorted(comparator).toArray()
-  }, [alleOppgaver, currentTab, filterState, comparator])
+    return filtrer(alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper).toSorted(comparator).toArray()
+  }, [alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper, comparator])
 
   // Antall per verdi, regnet mot alle aktive filtre bortsett fra kolonnens eget filter
   const filterCounts = useMemo((): OppgaveFilterCounts => {
     const result: OppgaveFilterCounts = {}
     for (const [field, selector] of filterSelectors) {
       const counts = new Map<string, number>()
-      for (const oppgave of filtrer(alleOppgaver, filterState, currentTab, field).toArray()) {
+      for (const oppgave of filtrer(
+        alleOppgaver,
+        filterState,
+        currentTab,
+        selectUlesteHendelsestyper,
+        field
+      ).toArray()) {
         const value = selector(oppgave)
         counts.set(value, (counts.get(value) ?? 0) + 1)
       }
       result[field] = counts
     }
     return result
-  }, [alleOppgaver, currentTab, filterState])
+  }, [alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper])
 
   const filterOptions = useOppgaveFilterOptions(alleOppgaver)
   const totalElements = response.data ? response.data.totalElements : 0
@@ -124,10 +145,12 @@ function filtrer(
   oppgaver: ReadonlyArray<Oppgave>,
   filterState: Partial<Record<OppgaveColumnField, DataGridFilterValues>>,
   currentTab: OppgaveToolbarTab,
+  selectUlesteHendelsestyper: (oppgave: Oppgave) => string[],
   utenFelt?: OppgaveColumnField
 ): DataGridCollection<Oppgave> {
   const filter = (field: OppgaveColumnField) => (field === utenFelt ? undefined : filterState[field])
   return DataGridCollection.from(oppgaver)
+    .filterByAny(selectUlesteHendelsestyper, filter('nytt'))
     .filterBy(selectTildeltSaksbehandlerNavn, filter('saksbehandler'))
     .filterBy(selectOppgavetype, filter('oppgavetype'))
     .filterBy(selectBehandlingstemaTerm, filter('behandlingstema'))

@@ -1,6 +1,7 @@
 import { Box, Button, InfoCard, VStack } from '@navikt/ds-react'
 import { type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 
+import { environment } from '../environment.ts'
 import { useToast } from '../felleskomponenter/toast/useToast.ts'
 import { Tekst, TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Saksbehandlingsoppgave } from '../oppgave/oppgaveTypes.ts'
@@ -9,7 +10,6 @@ import { usePerson } from '../personoversikt/usePerson.ts'
 import { useBehandling } from '../sak/behandling/useBehandling.ts'
 import { useSak } from '../saksbilde/useSak.ts'
 import { formaterTidsstempel } from '../utils/dato.ts'
-import { useMiljø } from '../utils/useMiljø.ts'
 import { AngreSendingAvBrevDialog } from './AngreSendingAvBrevDialog.tsx'
 import { BrevContext } from './BrevContext.ts'
 import { BreveditorBrevdata, isBreveditorState } from './breveditor/breveditorTyper.ts'
@@ -36,7 +36,6 @@ export interface BrevPanelProps {
 
 export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const { sak } = useSak()
-  const { erIkkeProd } = useMiljø()
   const { gjeldendeBehandling } = useBehandling()
   const { oppgaveErAvsluttet, oppgaveErUnderBehandlingAvInnloggetAnsatt } = useOppgaveregler(oppgave)
   const [valgtBrevId, setValgtBrevId] = useState<string | null | undefined>(initialBrevId)
@@ -186,7 +185,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
 
   const handlinger = valgtBrev && (
     <>
-      {kanAngreBrev && brevUtenVedtak && erIkkeProd && (
+      {kanAngreBrev && brevUtenVedtak && !environment.isProd && (
         <Button variant="secondary" size="small" onClick={() => setAngreSendingAvBrevDialogOpen(true)}>
           Angre sending
         </Button>

@@ -2,8 +2,8 @@ import { BodyShort, HGrid, Link, Loader } from '@navikt/ds-react'
 import { Fragment } from 'react'
 
 import { useArtiklerForOppgave } from '../oppgave/useArtiklerForOppgave.ts'
+import type { Delkontrakt } from '../types/types.internal.ts'
 import { naturalBy } from '../utils/array.ts'
-import { select } from '../utils/select.ts'
 import classes from './OppgaveDetailsHjelpemidler.module.css'
 import { OppgaveDetailsItem } from './OppgaveDetailsItem.tsx'
 
@@ -44,7 +44,7 @@ export function OppgaveDetailsHjelpemidler(props: OppgaveDetailsHjelpemidlerProp
                     Ikke på avtale
                   </BodyShort>
                 )}
-                {artikkel.delkontrakter.toSorted(naturalBy(select('posttittel'))).map((delkontrakt, index) => (
+                {artikkel.delkontrakter.toSorted(naturalBy(selectDelkontraktPosttittel)).map((delkontrakt, index) => (
                   <BodyShort as="li" size="small" key={index}>
                     {delkontrakt.rangering === 99 ? (
                       <>{`Delkontrakt ${delkontrakt.posttittel} | Ingen rangering.`}</>
@@ -60,4 +60,8 @@ export function OppgaveDetailsHjelpemidler(props: OppgaveDetailsHjelpemidlerProp
       )}
     </OppgaveDetailsItem>
   )
+}
+
+function selectDelkontraktPosttittel(delkontrakt: Delkontrakt) {
+  return delkontrakt.posttittel
 }

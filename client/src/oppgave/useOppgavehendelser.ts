@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 
+import { environment } from '../environment'
 import { useEventSource } from '../event/useEventSource'
 import { useToast } from '../felleskomponenter/toast/useToast'
-import { isProd } from '../utils/useMiljø'
 import { useOppgaveId } from './useOppgave'
 
 export function useOppgavehendelser() {
   const oppgaveId = useOppgaveId()
-  const url = oppgaveId && !isProd() ? `/api/oppgaver/${oppgaveId}/hendelser` : null
+  const url = oppgaveId && !environment.isProd ? `/api/oppgaver/${oppgaveId}/hendelser` : null
   const { data } = useEventSource<Oppgavehendelse>({
     url,
     event: oppgavePredicate,
@@ -22,7 +22,7 @@ export function useOppgavehendelser() {
 }
 
 export function useOppgavehendelserForEnhet() {
-  const url = !isProd() ? `/api/oppgaver/hendelser` : null
+  const url = !environment.isProd ? `/api/oppgaver/hendelser` : null
   const { data } = useEventSource<Oppgavehendelse>({
     url,
     event: oppgavePredicate,

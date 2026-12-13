@@ -1,6 +1,6 @@
 import { type IConfig } from '@unleash/proxy-client-react'
 
-import { mswAktivert } from '../utils/useMiljø.ts'
+import { environment } from '../environment.ts'
 import { FEATURE_TOGGLE_BOOTSTRAP } from './FeatureToggle.ts'
 
 /**
@@ -25,7 +25,7 @@ export const unleashEnabled = window.appSettings.UNLEASH_ENABLED === true
  * finnes ekte brukerdata (lokal utvikling og labs), og `false` i development
  * og production, som er riktig avgrensning for toolbaren.
  */
-export const unleashToolbarAktivert = mswAktivert
+export const unleashToolbarAktivert = environment.isMswAktivert
 
 export const unleashConfig: IConfig = {
   url: `${window.location.origin}/api/unleash`,
@@ -36,7 +36,7 @@ export const unleashConfig: IConfig = {
   disableMetrics: !unleashEnabled,
   bootstrap: Object.entries(FEATURE_TOGGLE_BOOTSTRAP).map(([name, enabled]) => ({
     name,
-    enabled: mswAktivert && enabled,
+    enabled: environment.isMswAktivert && enabled,
     variant: { name: 'disabled', enabled: false },
     impressionData: false,
   })),

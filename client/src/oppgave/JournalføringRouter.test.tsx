@@ -71,9 +71,6 @@ describe('JournalføringRouter', () => {
       isValidating: false,
       isLoading: false,
       erBarnebrilleSøknad: false,
-      error: undefined,
-      isValidating: false,
-      isLoading: false,
     })
     render(<JournalføringRouter oppgave={oppgave} />)
 

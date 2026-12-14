@@ -52,6 +52,7 @@ export function useNotat(sakId?: string, notatId?: string) {
     notatKey,
     ([url]) => http.delete(url),
     {
+      revalidate: false,
       async onSuccess() {
         showSuccessToast('Notatet er slettet')
         // todo -> usikker på om det gir mening å oppdatere behandling her,er det bedre å sjekke dette på notater enn gjenstående på behandling?

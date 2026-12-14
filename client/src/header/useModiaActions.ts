@@ -1,27 +1,33 @@
-import { Actions, useActionState } from '../action/Actions.ts'
+import useSWR from 'swr'
+import useSWRMutation from 'swr/mutation'
+
 import { http } from '../io/HttpClient.ts'
+import type { HttpError } from '../io/HttpError.ts'
+import type { Fødselsnummer } from '../types/hotlibs.ts'
 
-export interface ModiaActions extends Actions {
-  /**
-   * Setter aktiv bruker med modiacontextholder. Må kalles før navigasjon til Modia
-   * slik at riktig bruker åpnes i Modia personoversikt.
-   */
-  settAktivBruker(fodselsnummer: string): Promise<void>
-}
+export function useModiaActions() {
+  const modiaContextKey = '/modiacontextholder-api/api/context'
+  const modiaContextResponse = useSWR<ModiaContext, HttpError>(modiaContextKey)
 
-export function useModiaActions(): ModiaActions {
-  const { execute, state } = useActionState()
+  const settAktivBruker = useSWRMutation<ModiaContext, HttpError, string, Fødselsnummer>(
+    modiaContextKey,
+    (key, { arg: verdi }) =>
+      http.post(key, {
+        verdi,
+        eventType: 'NY_AKTIV_BRUKER',
+      })
+  )
 
   return {
-    async settAktivBruker(fodselsnummer) {
-      return execute(() =>
-        http.post('/modiacontextholder-api/api/context', {
-          verdi: fodselsnummer,
-          eventType: 'NY_AKTIV_BRUKER',
-        })
-      )
-    },
-
-    state,
+    gjeldendeModiaContext: modiaContextResponse.data ?? emptyModiaContext,
+    settAktivBruker,
   }
 }
+
+export interface ModiaContext {
+  aktivBruker?: string
+  aktivEnhet?: string
+  aktivGruppeId?: string
+}
+
+const emptyModiaContext: Readonly<ModiaContext> = {}

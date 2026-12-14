@@ -10,7 +10,12 @@ import { erFagsak, lagSakvalg, useKobleTilSak } from './useKobleTilSak.ts'
 
 vi.mock('../personoversikt/useSaksoversikt.ts', () => ({ useSaksoversikt: vi.fn() }))
 
-const sak = (sakId: string, dato: string, saksstatus: Saksstatus, sakstype = Sakstype.SØKNAD): SaksoversiktSak => ({
+const sak = (
+  sakId: string,
+  dato: string,
+  saksstatus: Saksstatus,
+  sakstype: Sakstype = Sakstype.SØKNAD
+): SaksoversiktSak => ({
   sakId,
   sakstype,
   saksstatus,

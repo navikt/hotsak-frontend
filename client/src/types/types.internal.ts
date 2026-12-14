@@ -46,7 +46,7 @@ export interface SakBase {
  * Sak for digital behovsmeldig pt.
  */
 export interface Sak extends SakBase {
-  sakstype: Sakstype.BESTILLING | Sakstype.SØKNAD
+  sakstype: typeof Sakstype.BESTILLING | typeof Sakstype.SØKNAD
   søknadslinjer?: Søknadslinje[]
   hast?: Hast
 }
@@ -63,7 +63,7 @@ export enum SøknadslinjeType {
 }
 
 export interface Barnebrillesak extends SakBase {
-  sakstype: Sakstype.BARNEBRILLER
+  sakstype: typeof Sakstype.BARNEBRILLER
   steg: StegType
   vilkårsgrunnlag?: Vilkårsgrunnlag
   vilkårsvurdering?: Vilkårsvurdering
@@ -424,41 +424,47 @@ export interface SaksdokumentOriginalTekst {
   brevtekst: string
 }
 
-export enum Sakstype {
-  BARNEBRILLER = 'BARNEBRILLER',
-  BESTILLING = 'BESTILLING',
-  SØKNAD = 'SØKNAD',
-}
-
 export interface Saksbehandler extends Ansatt {}
 
-export enum Saksstatus {
-  MOTTATT = 'MOTTATT',
+export const Sakstype = {
+  BARNEBRILLER: 'BARNEBRILLER',
+  BESTILLING: 'BESTILLING',
+  SØKNAD: 'SØKNAD',
+} as const
+export type Sakstype = Enum<typeof Sakstype>
 
-  AVVENTER_SAKSBEHANDLER = 'AVVENTER_SAKSBEHANDLER',
-  TILDELT_SAKSBEHANDLER = 'TILDELT_SAKSBEHANDLER',
+export const Saksstatus = {
+  MOTTATT: 'MOTTATT',
 
-  AVVENTER_GODKJENNER = 'AVVENTER_GODKJENNER',
-  TILDELT_GODKJENNER = 'TILDELT_GODKJENNER',
+  UNDER_BEHANDLING: 'UNDER_BEHANDLING',
 
-  AVVENTER_DOKUMENTASJON = 'AVVENTER_DOKUMENTASJON',
+  AVVENTER_SAKSBEHANDLER: 'AVVENTER_SAKSBEHANDLER',
+  TILDELT_SAKSBEHANDLER: 'TILDELT_SAKSBEHANDLER',
 
-  FERDIGBEHANDLET = 'FERDIGBEHANDLET',
-  OVERFØRT_GOSYS = 'OVERFØRT_GOSYS',
-  ANNULLERT = 'ANNULLERT',
-}
+  AVVENTER_GODKJENNER: 'AVVENTER_GODKJENNER',
+  TILDELT_GODKJENNER: 'TILDELT_GODKJENNER',
+
+  AVVENTER_DOKUMENTASJON: 'AVVENTER_DOKUMENTASJON',
+
+  FERDIGBEHANDLET: 'FERDIGBEHANDLET',
+  OVERFØRT_GOSYS: 'OVERFØRT_GOSYS',
+  ANNULLERT: 'ANNULLERT',
+} as const
+export type Saksstatus = Enum<typeof Saksstatus>
 
 /**
  * NB! Heter Saksstatus.Statuskategori i backend.
  */
-export enum SaksstatusKategori {
-  PÅ_VENT = 'PÅ_VENT',
-  ÅPEN = 'ÅPEN',
-  LUKKET = 'LUKKET',
-}
+export const SaksstatusKategori = {
+  PÅ_VENT: 'PÅ_VENT',
+  ÅPEN: 'ÅPEN',
+  LUKKET: 'LUKKET',
+} as const
+export type SaksstatusKategori = Enum<typeof SaksstatusKategori>
 
 export const SaksstatusLabel = new Map<Saksstatus, string>([
   [Saksstatus.MOTTATT, 'Mottatt'],
+  [Saksstatus.UNDER_BEHANDLING, 'Under behandling'],
   [Saksstatus.AVVENTER_SAKSBEHANDLER, 'Til behandling'],
   [Saksstatus.TILDELT_SAKSBEHANDLER, 'Under behandling'],
   [Saksstatus.AVVENTER_GODKJENNER, 'Til godkjenning'],

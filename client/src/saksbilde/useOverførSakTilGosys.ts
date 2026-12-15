@@ -8,10 +8,10 @@ export function useOverførSakTilGosys(
   spørreundersøkelseId: SpørreundersøkelseId
 ): OverførSakTilGosysModalProps & { onOpen(): void } {
   const [open, setOpen] = useState(false)
-  const { overførSakTilGosys, state } = useSakActions()
+  const { overførSakTilGosys } = useSakActions()
   return {
     open,
-    loading: state.loading,
+    loading: overførSakTilGosys.isMutating,
     spørreundersøkelseId,
     onOpen() {
       setOpen(true)
@@ -21,7 +21,7 @@ export function useOverførSakTilGosys(
     },
     async onBekreft(tilbakemelding) {
       try {
-        await overførSakTilGosys(tilbakemelding.svar)
+        await overførSakTilGosys.trigger(tilbakemelding.svar)
       } finally {
         setOpen(false)
       }

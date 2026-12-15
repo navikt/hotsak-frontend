@@ -6,9 +6,9 @@ import { type ISvar } from '../../innsikt/Besvarelse'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
 import { useSakId } from '../../saksbilde/useSak'
 import { useSakActions } from '../../saksbilde/useSakActions'
+import { useBehandling } from '../behandling/useBehandling'
 import { isNotatTypeJournalført } from '../notat/notatSelectors'
 import { useNotater } from '../notat/useNotater'
-import { useBehandling } from '../behandling/useBehandling'
 
 export interface OverførTilGosysModalProps {
   open: boolean
@@ -25,14 +25,14 @@ const OVERFØRING_ÅRSAK: ISvar = {
 export function OverførTilGosysModal({ open, onClose }: OverførTilGosysModalProps) {
   const sakId = useSakId()
   const { notater } = useNotater(sakId)
-  const { overførSakTilGosys, state } = useSakActions()
+  const { overførSakTilGosys } = useSakActions()
   const { mutate: mutateBehandling } = useBehandling()
   const [loading, setLoading] = useState(false)
 
   async function onBekreft() {
     setLoading(true)
     try {
-      await overførSakTilGosys([OVERFØRING_ÅRSAK])
+      await overførSakTilGosys.trigger([OVERFØRING_ÅRSAK])
       await mutateBehandling()
       onClose()
     } finally {
@@ -43,7 +43,7 @@ export function OverførTilGosysModal({ open, onClose }: OverførTilGosysModalPr
   return (
     <BekreftelsesDialog
       heading="Vil du overføre saken til Gosys?"
-      loading={loading || state.loading}
+      loading={loading || overførSakTilGosys.isMutating}
       open={open}
       bekreftButtonLabel="Overfør til Gosys"
       onBekreft={onBekreft}

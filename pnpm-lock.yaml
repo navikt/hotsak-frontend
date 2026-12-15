@@ -190,7 +190,7 @@ importers:
     devDependencies:
       '@trivago/prettier-plugin-sort-imports':
         specifier: ^7.0.0
-        version: 7.0.0(prettier@3.10.2)
+        version: 7.0.0(prettier@3.10.3)
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -207,8 +207,8 @@ importers:
         specifier: ^1.97.0
         version: 1.97.0
       prettier:
-        specifier: ^3.10.2
-        version: 3.10.2
+        specifier: ^3.10.3
+        version: 3.10.3
 
 packages:
 
@@ -724,8 +724,8 @@ packages:
     resolution: {integrity: sha512-S3UwM3yj5mtUSEfP41UZmt/0SCoVYUcU1rkXv+BQ5Ig8ndL4sPoJNBUJERafdPb5jjHJGuMgytgKvKIf58XNBw==}
     engines: {node: '>= 0.10.0'}
 
-  minimatch@11.0.12:
-    resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
+  minimatch@11.0.13:
+    resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
 
   nice-try@1.0.5:
@@ -810,8 +810,8 @@ packages:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -1099,15 +1099,15 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.97.0':
     optional: true
 
-  '@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.2)':
+  '@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.3)':
     dependencies:
       '@babel/generator': 7.29.19
       '@babel/parser': 7.29.19
       '@babel/types': 7.29.18
       javascript-natural-sort: 0.7.1
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       parse-imports-exports: 0.2.4
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   ansi-styles@3.2.1:
     dependencies:
@@ -1540,7 +1540,7 @@ snapshots:
 
   memorystream@0.3.1: {}
 
-  minimatch@11.0.12:
+  minimatch@11.0.13:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4
@@ -1560,7 +1560,7 @@ snapshots:
       chalk: 2.4.2
       cross-spawn: 6.0.10
       memorystream: 0.3.1
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       pidtree: 0.3.1
       read-pkg: 3.0.0
       shell-quote: 1.12.0
@@ -1637,7 +1637,7 @@ snapshots:
 
   possible-typed-array-names@1.1.0: {}
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   read-pkg@3.0.0:
     dependencies:

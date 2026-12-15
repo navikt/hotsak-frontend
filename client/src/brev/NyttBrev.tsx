@@ -70,6 +70,7 @@ export function NyttBrev({ oppgave, onOpprettet }: NyttBrevProps) {
                 Opprett nytt utkast
               </Heading>
               <RadioCardGroup
+                size="small"
                 legend="Velg en brevmal"
                 onChange={(val: string) => {
                   if (isBreveditorbrevUtenVedtak(val)) setValgtBrevmal(val)

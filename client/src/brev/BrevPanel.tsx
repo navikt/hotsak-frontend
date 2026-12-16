@@ -309,7 +309,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
                   )}
                   {gyldigDistribueresEtter && !erDistribuert && (
                     <BrevInfoCard title="Brev lagt til utsending">
-                      Utsending vil starte {formaterTidsstempel(gyldigDistribueresEtter)}. Du kan angre utsending frem
+                      Utsending vil starte {formaterTidsstempel(gyldigDistribueresEtter)}. Du kan angre utsendingen frem
                       til dette tidspunktet.
                     </BrevInfoCard>
                   )}

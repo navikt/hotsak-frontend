@@ -7,8 +7,8 @@ import {
   Brevmal,
   Brevmottaker,
   Brevstatus,
-  isBreveditorbrevUtenVedtak,
   type EndreMottakerRequest,
+  isBreveditorbrevUtenVedtak,
   type LeggTilMottakerRequest,
   Mottakertype,
   Målform,
@@ -23,7 +23,7 @@ import {
   Gjenstående,
   GjenståendeOverfør,
   Henleggelsesårsak,
-  type LagreBehandlingRequest,
+  type OpprettBehandlingRequest,
   UtfallLåst,
   VedtaksResultat,
 } from '../../sak/behandling/behandlingTyper.ts'
@@ -49,12 +49,12 @@ import {
   VilkårsResultat,
   type VurderVilkårRequest,
 } from '../../types/types.internal'
+import { formaterNavn } from '../../utils/formater.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { enheter } from './enheter.ts'
 import { nesteArbeidsdagKlokkenÅtte, nåIso } from './felles.ts'
 import { JOURNALFOERING_BRUKER_FNR } from './journalpostKonstanter.ts'
 import { JournalpostStore } from './JournalpostStore.ts'
-import { formaterNavn } from '../../utils/formater.ts'
 import {
   erInsertBarnebrillesak,
   erLagretBarnebrillesak,
@@ -224,7 +224,7 @@ export class SakStore extends Dexie {
     return sak
   }
 
-  async opprettBehandling(sakId: string, request: LagreBehandlingRequest) {
+  async opprettBehandling(sakId: string, request: OpprettBehandlingRequest) {
     const erBestilling = request.utfall?.type === 'BESTILLING'
     const innvilgetUtenPåkrevdBrev =
       request.utfall?.utfall === VedtaksResultat.INNVILGET && !(await this.harTilskudd(sakId))
@@ -252,7 +252,7 @@ export class SakStore extends Dexie {
     )
   }
 
-  async lagreBehandling(behandlingId: string | number, request: LagreBehandlingRequest) {
+  async lagreBehandling(behandlingId: string | number, request: OpprettBehandlingRequest) {
     behandlingId = Number(behandlingId)
 
     const behandling = await this.behandlinger.get(behandlingId)

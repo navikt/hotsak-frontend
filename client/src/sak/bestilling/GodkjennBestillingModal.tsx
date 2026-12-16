@@ -5,9 +5,9 @@ import { Tekst } from '../../felleskomponenter/typografi'
 import { useOppgave } from '../../oppgave/useOppgave'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
 import { useBehovsmelding } from '../../saksbilde/useBehovsmelding'
-import { FritekstPanel } from '../felles/FritekstPanel'
 import { Bestillingsresultat } from '../behandling/behandlingTyper'
 import { useBehandlingActions } from '../behandling/useBehandlingActions'
+import { FritekstPanel } from '../felles/FritekstPanel'
 
 export interface GodkjennBestillingModalProps {
   open: boolean
@@ -18,12 +18,12 @@ export function GodkjennBestillingModal({ open, onClose }: GodkjennBestillingMod
   const { behovsmelding } = useBehovsmelding()
   const leveringsmerknad = behovsmelding?.levering?.utleveringMerknad
   const { oppgave } = useOppgave()
-  const { opprettOgferdigstillBestillingBehandling } = useBehandlingActions()
+  const { lagreBehandlingForBestilling } = useBehandlingActions()
 
   const form = useForm({ defaultValues: { utleveringMerknad: leveringsmerknad ?? '' } })
 
   const handleBekreft = form.handleSubmit(async (data) => {
-    await opprettOgferdigstillBestillingBehandling.trigger({
+    await lagreBehandlingForBestilling.trigger({
       oppgaveId: oppgave?.oppgaveId,
       utfall: {
         type: 'BESTILLING',
@@ -42,7 +42,7 @@ export function GodkjennBestillingModal({ open, onClose }: GodkjennBestillingMod
         heading="Godkjenn bestillingen"
         bekreftButtonLabel="Godkjenn bestillingen"
         onBekreft={handleBekreft}
-        loading={opprettOgferdigstillBestillingBehandling.isMutating}
+        loading={lagreBehandlingForBestilling.isMutating}
         onClose={onClose}
       >
         <VStack gap="space-16">

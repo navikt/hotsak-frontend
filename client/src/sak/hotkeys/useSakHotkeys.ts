@@ -42,7 +42,7 @@ export function useSakHotkeys({
         onAnnetResultat()
         return
       }
-      await lagreBehandling({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
+      await lagreBehandling.trigger({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
       const oppdatert = await mutateBehandling()
       const gjenstående = oppdatert?.behandlinger[0]?.gjenstående || []
 

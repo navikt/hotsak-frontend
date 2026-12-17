@@ -213,6 +213,10 @@ export interface KontonummerResponse {
 
 export type Utbetalingsmottaker = KontonummerResponse
 
+export interface LøpenummerResponse {
+  sakId?: string
+}
+
 export interface VurderVilkårRequest {
   sakId: string | number
   sakstype: Sakstype

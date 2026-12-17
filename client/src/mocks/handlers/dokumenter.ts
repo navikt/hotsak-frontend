@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import type { DokumentsøkRequest, DokumentsøkResponse } from '../../dokument/useDokumentsøk.ts'
 import type { JournalføringRequest, JournalføringResponse } from '../../journalføring/journalføringTypes.ts'
 import { type Oppgave, Oppgavestatus, Oppgavetype, Statuskategori } from '../../oppgave/oppgaveTypes.ts'
+import type { LøpenummerResponse } from '../../types/types.internal.ts'
 import type { StoreHandlersFactory } from '../data'
 import { Saksbehandlere } from '../data/Saksbehandlere.ts'
 import { velgDokumentFil } from '../data/dokumentvelger.ts'
@@ -17,6 +18,10 @@ interface JournalpostParams {
 
 interface DokumentParams extends JournalpostParams {
   dokumentId: string
+}
+
+interface LøpenummerParams {
+  lopenummer: string
 }
 
 function tilJournalføringOppgave(oppgave: Oppgave): JournalføringResponse['oppgaver'][number] {
@@ -69,6 +74,20 @@ export const dokumentHandlers: StoreHandlersFactory = ({ journalpostStore, sakSt
       return respondNotFound()
     }
   }),
+
+  http.get<LøpenummerParams, never, LøpenummerResponse>(
+    `/api/journalpost/lopenummer/:lopenummer`,
+    async ({ params }) => {
+      const { lopenummer } = params
+      await delay(200)
+      const sak = await sakStore.hent(lopenummer)
+      if (sak) {
+        return HttpResponse.json({ sakId: sak.sakId })
+      }
+      const journalpost = await journalpostStore.hent(lopenummer)
+      return HttpResponse.json({ sakId: journalpost?.sak?.fagsakId ?? undefined })
+    }
+  ),
 
   http.get<DokumentParams>(`/api/journalpost/:journalpostId/:dokumentId`, async ({ params }) => {
     const { filsti } = velgDokumentFil(params.journalpostId, params.dokumentId)

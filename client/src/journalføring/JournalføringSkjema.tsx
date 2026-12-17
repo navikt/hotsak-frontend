@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { Journalstatus } from '../dokument/dokumentTypes.ts'
+import { environment } from '../environment.ts'
 import { SelectController } from '../felleskomponenter/skjema/SelectController.tsx'
 import { TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Journalføringsoppgave } from '../oppgave/oppgaveTypes.ts'
@@ -38,7 +39,8 @@ import {
 } from './journalføringValg.ts'
 import { useDokumentredigering } from './useDokumentredigering.ts'
 import { useJournalføringActions } from './useJournalføringActions.ts'
-import { erFagsak, useKobleTilSak, type Sakvalg } from './useKobleTilSak.ts'
+import { erFagsak, finnForeslåttSak, useKobleTilSak, type Sakvalg } from './useKobleTilSak.ts'
+import { useLøpenummer } from './useLøpenummer.ts'
 
 interface JournalføringSkjemaProps {
   oppgave: Journalføringsoppgave
@@ -55,8 +57,10 @@ export function JournalføringSkjema({
   erBarnebrilleSøknad,
   standardverdier,
 }: JournalføringSkjemaProps) {
-  const [sakType, setSakType] = useState<'ny' | 'eksisterende'>('ny')
-  const [valgtSak, setValgtSak] = useState<Sakvalg | null>(null)
+  const { sakId: løpenummerSakId } = useLøpenummer(environment.isProd ? undefined : journalpost.referansenummer)
+  const [valgtSakType, setValgtSakType] = useState<'ny' | 'eksisterende' | null>(null)
+  const sakType = valgtSakType ?? (løpenummerSakId ? 'eksisterende' : 'ny')
+  const [manueltValgtSak, setManueltValgtSak] = useState<Sakvalg | null>(null)
   const [valgtSakIdFeil, setValgtSakIdFeil] = useState<string | null>(null)
   const [journalføringResultat, setJournalføringResultat] = useState<JournalføringResponse | null>(null)
   const [tilordnetEnhet, setTilordnetEnhet] = useState<TilordnetEnhet>()
@@ -84,7 +88,7 @@ export function JournalføringSkjema({
   const [forrigeFodselsnummer, setForrigeFodselsnummer] = useState(fodselsnummer)
   if (fodselsnummer !== forrigeFodselsnummer) {
     setForrigeFodselsnummer(fodselsnummer)
-    setValgtSak(null)
+    setManueltValgtSak(null)
     setValgtSakIdFeil(null)
   }
 
@@ -94,6 +98,9 @@ export function JournalføringSkjema({
     isLoading: sakerIsLoading,
     error: sakerError,
   } = useKobleTilSak(kanRedigere ? fodselsnummer : undefined, journalpost.dokumenter[0]?.brevkode)
+
+  const foreslåttSak = finnForeslåttSak(saker, løpenummerSakId)
+  const valgtSak = manueltValgtSak ?? foreslåttSak?.valg ?? null
 
   const tildeltEnhet = `${oppgave.tildeltEnhet.navn} - ${oppgave.tildeltEnhet.nummer}`
 
@@ -211,9 +218,9 @@ export function JournalføringSkjema({
               kanRedigere={kanRedigere}
               antallSaker={antallSaker}
               onSakTypeChange={(type) => {
-                setSakType(type)
+                setValgtSakType(type)
                 if (type === 'ny') {
-                  setValgtSak(null)
+                  setManueltValgtSak(null)
                   setValgtSakIdFeil(null)
                 }
               }}
@@ -229,8 +236,9 @@ export function JournalføringSkjema({
                   isLoading={sakerIsLoading}
                   error={sakerError}
                   valgtSak={valgtSak}
+                  løpenummerSakId={løpenummerSakId}
                   onChange={(sak) => {
-                    setValgtSak(sak)
+                    setManueltValgtSak(sak)
                     if (sak) setValgtSakIdFeil(null)
                   }}
                   feilmelding={valgtSakIdFeil ?? undefined}

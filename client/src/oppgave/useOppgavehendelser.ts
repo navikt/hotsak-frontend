@@ -7,7 +7,7 @@ import { useOppgaveId } from './useOppgave'
 
 export function useOppgavehendelser() {
   const oppgaveId = useOppgaveId()
-  const url = oppgaveId && !environment.isProd ? `/api/oppgaver/${oppgaveId}/hendelser` : null
+  const url = oppgaveId && !environment.isProd ? `/api/oppgaver/${oppgaveId}/hendelser/stream` : null
   const { data } = useEventSource<Oppgavehendelse>({
     url,
     event: oppgavePredicate,
@@ -22,7 +22,7 @@ export function useOppgavehendelser() {
 }
 
 export function useOppgavehendelserForEnhet() {
-  const url = !environment.isProd ? `/api/oppgaver/hendelser` : null
+  const url = !environment.isProd ? `/api/oppgaver/hendelser/stream` : null
   const { data } = useEventSource<Oppgavehendelse>({
     url,
     event: oppgavePredicate,

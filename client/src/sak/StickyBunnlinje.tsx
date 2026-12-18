@@ -28,9 +28,9 @@ export interface StickyBunnlinjeProps {
 }
 
 export function StickyBunnlinje({ oppgave, sak, onClick }: StickyBunnlinjeProps) {
-  const { oppgaveErAvsluttet, oppgaveErUnderBehandlingAvInnloggetAnsatt, oppgaveErPåVent } = useOppgaveregler(oppgave)
+  const { oppgaveErAvsluttet, oppgaveErPåVent } = useOppgaveregler(oppgave)
   const { gjeldendeBehandling } = useBehandling()
-  const { erBestilling, harTilskudd } = useSaksregler()
+  const { erBestilling, harTilskudd, kanBehandleSak } = useSaksregler()
 
   const knappevariant = useMemo(
     () =>
@@ -51,7 +51,7 @@ export function StickyBunnlinje({ oppgave, sak, onClick }: StickyBunnlinjeProps)
         {erBestilling ? (
           <BestillingKnapper />
         ) : (
-          oppgaveErUnderBehandlingAvInnloggetAnsatt && (
+          kanBehandleSak && (
             <Button type="button" variant={knappevariant} size="small" onClick={() => onClick()}>
               {velgKnappetekst(gjeldendeBehandling?.utfall, harTilskudd)}
             </Button>

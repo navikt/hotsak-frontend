@@ -7,6 +7,7 @@ import {
   type Hendelse,
   Kjønn,
   type Sak,
+  type Tilskuddsak,
   Saksstatus,
   SaksstatusKategori,
   Sakstype,
@@ -44,7 +45,7 @@ export function erInsertBarnebrillesak(sak?: InsertSak | null): sak is InsertBar
   return sak != null && sak.sakstype === Sakstype.BARNEBRILLER
 }
 
-export type LagretHjelpemiddelsak = Sak & { journalposter?: string[] }
+export type LagretHjelpemiddelsak = Tilskuddsak & { journalposter?: string[] }
 export type InsertHjelpemiddelsak = LagretHjelpemiddelsak & { behovsmeldingCasePath: string }
 
 export function erTilskuddRimeligeHjelpemidler(behovsmelding: Innsenderbehovsmelding): boolean {

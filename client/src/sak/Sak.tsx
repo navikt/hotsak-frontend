@@ -14,13 +14,7 @@ import { useSaksregler } from '../saksregler/useSaksregler.ts'
 import { Innsenderbehovsmelding } from '../types/BehovsmeldingTypes.ts'
 import { type Sak } from '../types/types.internal.ts'
 import BehandlingPanel from './behandling/BehandlingPanel.tsx'
-import {
-  Gjenstående,
-  isBehandlingsutfallHenleggelse,
-  isBehandlingsutfallOverføring,
-  isBehandlingsutfallVedtak,
-  VedtaksResultat,
-} from './behandling/behandlingTyper.ts'
+import { isBehandlingsutfallHenleggelse, isBehandlingsutfallVedtak } from './behandling/behandlingTyper.ts'
 import { useBehandling } from './behandling/useBehandling.ts'
 import { utledPengestøtte } from './behovsmelding/pengestøtte/pengestøtte.ts'
 import { BehovsmeldingsPanel } from './BehovsmeldingsPanel.tsx'
@@ -37,6 +31,9 @@ import { OverførTilGosysModal } from './modaler/OverførTilGosysModal.tsx'
 import { OverførtilGosysValideringFeil } from './modaler/OverførtilGosysValideringFeil.tsx'
 import { ResultatManglerModal } from './modaler/ResultatManglerModal.tsx'
 import { UgyldigSnarveiModal } from './modaler/UgyldigSnarveiModal.tsx'
+import { SendTilGodkjenningModal } from './modaler/SendTilGodkjenningModal.tsx'
+import { SendtTilGodkjenningModal } from './modaler/SendtTilGodkjenningModal.tsx'
+import { type SakModal, velgModal } from './modaler/velgModal.ts'
 import { AvrundetPanel } from './paneler/AvrundetPanel.tsx'
 import { ResizablePanel } from './paneler/ResizablePanel.tsx'
 import { PapirsøknadPanel } from './PapirsøknadPanel.tsx'
@@ -59,18 +56,11 @@ function SakContent({
   sak: Sak
   behovsmelding: Innsenderbehovsmelding
 }) {
-  const [visGodkjennBestillingModal, setVisGodkjennBestillingModal] = useState(false)
-  const [visFerdigstillModal, setVisFerdigstillModal] = useState(false)
-  const [visHenleggModal, setVisHenleggModal] = useState(false)
-  const [visOverførGosysModal, setVisOverførGosysModal] = useState(false)
+  const [aktivModal, setAktivModal] = useState<SakModal | undefined>()
+  const lukkModal = () => setAktivModal(undefined)
   const { personInfo, isLoading: personInfoLoading, manglerIOebs } = usePerson(sak.bruker.fnr)
-  const [visBrukerManglerIOebs, setVisBrukerManglerIOebs] = useState(false)
-  const [visResultatManglerModal, setVisResultatManglerModal] = useState(false)
-  const [visBrevMangler, setVisBrevMangler] = useState(false)
-  const [visNotatIkkeFerdigstilt, setVisNotatIkkeFerdigstilt] = useState(false)
-  const [annetResultatValgt, setAnnetResultatValgt] = useState(false)
-  const [visKontonummerMangler, setVisKontonummerMangler] = useState(false)
   const { erPapirsøknad, erBestilling, harTilskudd } = useSaksregler()
+  const { gjeldendeBehandling } = useBehandling()
   const mottakerFnr = harTilskudd ? utledPengestøtte(behovsmelding)?.mottaker.fnr : undefined
   const { manglerKontonummer } = useKontonummer(sak.sakId, mottakerFnr)
   useVelgFørsteDokumentForPapirsøknad()
@@ -85,12 +75,7 @@ function SakContent({
   } = useSakContext()
   const { panels } = panelState
 
-  const { gjeldendeBehandling } = useBehandling()
   const behandlingsutfall = gjeldendeBehandling?.utfall
-  const erVedtakSomIkkeErAvslag =
-    isBehandlingsutfallVedtak(behandlingsutfall) && behandlingsutfall.utfall !== VedtaksResultat.AVSLÅTT
-  const innvilgelseSperretPgaOebs = manglerIOebs && erVedtakSomIkkeErAvslag
-  const innvilgelseSperretPgaKontonummer = manglerKontonummer && erVedtakSomIkkeErAvslag
 
   const { brevForSak, finnBrev } = useBrevForSak(sak.sakId)
   const vedtaksbrev = finnBrev(isVedtaksbrev)
@@ -98,29 +83,8 @@ function SakContent({
 
   const gjenstående = gjeldendeBehandling?.gjenstående || []
   const gjenståendeForOverføringTilGosys = gjeldendeBehandling?.operasjoner.overfør.gjenstående || []
-  const [visOverføringValideringsfeil, setVisOverføringValideringsfeil] = useState(false)
 
-  useSakHotkeys({
-    onAnnetResultat: () => setAnnetResultatValgt(true),
-    onBrevMangler: () => setVisBrevMangler(true),
-    onNotatIkkeFerdigstilt: () => setVisNotatIkkeFerdigstilt(true),
-    onFattVedtak: () => {
-      if (manglerIOebs) {
-        setVisBrukerManglerIOebs(true)
-      } else if (manglerKontonummer) {
-        setVisKontonummerMangler(true)
-      } else {
-        setVisFerdigstillModal(true)
-      }
-    },
-    onGodkjenneBestilling: () => setVisGodkjennBestillingModal(true),
-  })
-
-  const notaterIkkeFerdigstilt = gjenstående.includes(Gjenstående.NOTAT_IKKE_FERDIGSTILT)
-  const brevutkastIkkeFerdigstilt =
-    gjenstående.includes(Gjenstående.BREV_IKKE_FERDIGSTILT) ||
-    gjenstående.includes(Gjenstående.BREV_MANGLER) ||
-    gjenstående.includes(Gjenstående.UNDERVEISBREV_IKKE_SENDT)
+  useSakHotkeys({ manglerIOebs, manglerKontonummer, onVisModal: setAktivModal })
 
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ groupId: 'sakv2', storage: localStorage })
 
@@ -235,84 +199,65 @@ function SakContent({
         <VertikalIkonBar oppgave={oppgave} />
       </Box>
       <StickyBunnlinje oppgave={oppgave} sak={sak} onClick={() => modalVelger()} />
-      {erBestilling && (
-        <GodkjennBestillingModal
-          open={visGodkjennBestillingModal}
-          onClose={() => setVisGodkjennBestillingModal(false)}
-        />
-      )}
-      <ResultatManglerModal open={visResultatManglerModal} onClose={() => setVisResultatManglerModal(false)} />
-      <BrukerManglerIOebsModal open={visBrukerManglerIOebs} onClose={() => setVisBrukerManglerIOebs(false)} />
-      <KontonummerManglerModal open={visKontonummerMangler} onClose={() => setVisKontonummerMangler(false)} />
+      {erBestilling && <GodkjennBestillingModal open={aktivModal === 'GODKJENN_BESTILLING'} onClose={lukkModal} />}
+      <ResultatManglerModal open={aktivModal === 'RESULTAT_MANGLER'} onClose={lukkModal} />
+      <BrukerManglerIOebsModal open={aktivModal === 'BRUKER_MANGLER_I_OEBS'} onClose={lukkModal} />
+      <KontonummerManglerModal open={aktivModal === 'KONTONUMMER_MANGLER'} onClose={lukkModal} />
       {isBehandlingsutfallVedtak(behandlingsutfall) && (
         <BrevManglerModal
-          open={visBrevMangler}
-          onClose={() => setVisBrevMangler(false)}
+          open={aktivModal === 'BREV_MANGLER'}
+          onClose={lukkModal}
           gjenstående={gjenstående}
           vedtaksresultat={behandlingsutfall.utfall}
         />
       )}
       {isBehandlingsutfallHenleggelse(behandlingsutfall) && (
         <BrevManglerModal
-          open={visBrevMangler}
-          onClose={() => setVisBrevMangler(false)}
+          open={aktivModal === 'BREV_MANGLER'}
+          onClose={lukkModal}
           gjenstående={gjenstående}
           henleggelsesutfall={behandlingsutfall.utfall}
         />
       )}
-      <NotatIUtkastModal open={visNotatIkkeFerdigstilt} onClose={() => setVisNotatIkkeFerdigstilt(false)} />
-      <UgyldigSnarveiModal open={annetResultatValgt} onClose={() => setAnnetResultatValgt(false)} />
+      <NotatIUtkastModal open={aktivModal === 'NOTAT_IKKE_FERDIGSTILT'} onClose={lukkModal} />
+      <UgyldigSnarveiModal open={aktivModal === 'UGYLDIG_SNARVEI'} onClose={lukkModal} />
 
       {isBehandlingsutfallVedtak(behandlingsutfall) && (
         <FattVedtakModal
-          open={visFerdigstillModal}
-          onClose={() => setVisFerdigstillModal(false)}
+          open={aktivModal === 'FATT_VEDTAK'}
+          onClose={lukkModal}
           sak={sak}
           vedtaksresultat={behandlingsutfall.utfall}
         />
       )}
-      {isBehandlingsutfallHenleggelse(behandlingsutfall) && (
-        <HenleggModal
-          open={visHenleggModal}
-          onClose={() => setVisHenleggModal(false)}
+      {isBehandlingsutfallVedtak(behandlingsutfall) && (
+        <SendTilGodkjenningModal
+          open={aktivModal === 'SEND_TIL_GODKJENNING'}
           sak={sak}
-          årsak={behandlingsutfall.utfall}
+          vedtaksresultat={behandlingsutfall.utfall}
+          onClose={lukkModal}
+          onSendt={() => setAktivModal('SENDT_TIL_GODKJENNING')}
         />
       )}
-      <OverførTilGosysModal open={visOverførGosysModal} onClose={() => setVisOverførGosysModal(false)} />
+      <SendtTilGodkjenningModal open={aktivModal === 'SENDT_TIL_GODKJENNING'} />
+      {isBehandlingsutfallHenleggelse(behandlingsutfall) && (
+        <HenleggModal open={aktivModal === 'HENLEGG'} onClose={lukkModal} sak={sak} årsak={behandlingsutfall.utfall} />
+      )}
+      <OverførTilGosysModal open={aktivModal === 'OVERFØR_GOSYS'} onClose={lukkModal} />
       <OverførtilGosysValideringFeil
         gjenstående={gjenståendeForOverføringTilGosys}
-        open={visOverføringValideringsfeil}
-        onClose={() => setVisOverføringValideringsfeil(false)}
+        open={aktivModal === 'OVERFØRING_VALIDERINGSFEIL'}
+        onClose={lukkModal}
       />
     </Box>
   )
 
   async function modalVelger() {
-    if (!gjeldendeBehandling || !behandlingsutfall) {
-      setVisResultatManglerModal(true)
-    } else if (isBehandlingsutfallOverføring(behandlingsutfall)) {
-      if (gjenståendeForOverføringTilGosys.length > 0) {
-        setVisOverføringValideringsfeil(true)
-      } else {
-        setVisOverførGosysModal(true)
-      }
-    } else if (innvilgelseSperretPgaOebs) {
-      setVisBrukerManglerIOebs(true)
-    } else if (innvilgelseSperretPgaKontonummer) {
-      setVisKontonummerMangler(true)
-    } else if (brevutkastIkkeFerdigstilt) {
-      setVisBrevMangler(true)
-    } else if (notaterIkkeFerdigstilt) {
-      setVisNotatIkkeFerdigstilt(true)
-    } else if (isBehandlingsutfallHenleggelse(behandlingsutfall)) {
-      const valid = await henleggFormRef.current?.validate()
-      if (valid) {
-        setVisHenleggModal(true)
-      }
-    } else {
-      setVisFerdigstillModal(true)
+    const modal = velgModal({ behandling: gjeldendeBehandling, manglerIOebs, manglerKontonummer, harTilskudd })
+    if (modal === 'HENLEGG' && !(await henleggFormRef.current?.validate())) {
+      return
     }
+    setAktivModal(modal)
   }
 }
 

@@ -1,16 +1,19 @@
-import { ClockDashedIcon, PersonEnvelopeIcon, SackKronerIcon } from '@navikt/aksel-icons'
+import { ClockDashedIcon, PersonEnvelopeIcon, PersonGavelIcon } from '@navikt/aksel-icons'
 import { Box, Button, Tooltip, VStack } from '@navikt/ds-react'
 import { useEffect, useRef } from 'react'
 
 import { useOppgavekommentarerForSak } from '../../oppgave/kommentar/useOppgavekommentarer'
-import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes'
+import { Oppgavetype, type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes'
 import { useSak } from '../../saksbilde/useSak'
 import { useSaksregler } from '../../saksregler/useSaksregler'
+import { erTilskuddsak } from '../../saksregler/erTilskuddsak'
 import { NotaterIcon } from '../notat/NotaterIcon'
 import { UtlånsoversiktIcon } from '../notat/UtlånsoversiktIcon'
 import { useNotater } from '../notat/useNotater'
+import { PengestøtteIcon } from '../utbetalinger/PengestøtteIcon'
 import { SidebarValg } from '../SakPanelTabTypes'
 import { useSakContext } from '../SakContextType'
+import classes from './VertikalIkonBar.module.css'
 
 export interface VertikalIkonBarProps {
   oppgave?: Saksbehandlingsoppgave
@@ -26,13 +29,17 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
   const { harTilskudd } = useSaksregler()
 
   const totaltAntall = antallNotater + antallKommentarer
+  const harTotrinnskontroll = erTilskuddsak(sak?.data) && !!sak.data.totrinnskontroll
+  const erTotrinnsoppgave =
+    oppgave?.kategorisering.oppgavetype === Oppgavetype.GODKJENNE_VEDTAK ||
+    oppgave?.kategorisering.oppgavetype === Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK
 
   useEffect(() => {
     if (!sak || sidebarErInitialisert.current) return
 
     if (harTilskudd) {
       sidebarErInitialisert.current = true
-      setAktivSidebar(SidebarValg.PENGESTØTTE)
+      setAktivSidebar(erTotrinnsoppgave ? SidebarValg.TOTRINNSKONTROLL : SidebarValg.PENGESTØTTE)
       return
     }
 
@@ -42,11 +49,15 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
     if (totaltAntall > 0) {
       setAktivSidebar(SidebarValg.NOTATER)
     }
-  }, [sak, harTilskudd, totaltAntall, harHentetNotater, harHentetKommentarer, setAktivSidebar])
+  }, [sak, harTilskudd, erTotrinnsoppgave, totaltAntall, harHentetNotater, harHentetKommentarer, setAktivSidebar])
 
   function velgSidebar(sidebar: SidebarValg) {
     sidebarErInitialisert.current = true
     setAktivSidebar(sidebar)
+  }
+
+  function aktivKlasse(sidebar: SidebarValg) {
+    return sidePanel.visible && aktivSidebar === sidebar ? classes.aktiv : undefined
   }
 
   return (
@@ -63,11 +74,7 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
           <Button
             onClick={() => velgSidebar(SidebarValg.SAKSHISTORIKK)}
             size="small"
-            style={
-              sidePanel.visible && aktivSidebar === SidebarValg.SAKSHISTORIKK
-                ? { outline: '2px solid var(--ax-border-accent)', background: 'var(--ax-bg-accent-soft)' }
-                : {}
-            }
+            className={aktivKlasse(SidebarValg.SAKSHISTORIKK)}
             icon={<ClockDashedIcon title="Sakshistorikk" />}
             variant="tertiary"
             data-color="neutral"
@@ -78,28 +85,32 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
             size="small"
             variant="tertiary"
             data-color="neutral"
-            style={
-              sidePanel.visible && aktivSidebar === SidebarValg.HJELPEMIDDELOVERSIKT
-                ? { outline: '2px solid var(--ax-border-accent)', background: 'var(--ax-bg-accent-soft)' }
-                : {}
-            }
+            className={aktivKlasse(SidebarValg.HJELPEMIDDELOVERSIKT)}
             onClick={() => velgSidebar(SidebarValg.HJELPEMIDDELOVERSIKT)}
             icon={<UtlånsoversiktIcon />}
           />
         </Tooltip>
+        {harTotrinnskontroll && (
+          <Tooltip content="Totrinnskontroll" placement="left">
+            <Button
+              size="small"
+              variant="tertiary"
+              data-color="neutral"
+              className={aktivKlasse(SidebarValg.TOTRINNSKONTROLL)}
+              onClick={() => velgSidebar(SidebarValg.TOTRINNSKONTROLL)}
+              icon={<PersonGavelIcon title="Totrinnskontroll" />}
+            />
+          </Tooltip>
+        )}
         {harTilskudd && (
           <Tooltip content="Pengestøtte" placement="left">
             <Button
               size="small"
               variant="tertiary"
               data-color="neutral"
-              style={
-                sidePanel.visible && aktivSidebar === SidebarValg.PENGESTØTTE
-                  ? { outline: '2px solid var(--ax-border-accent)', background: 'var(--ax-bg-accent-soft)' }
-                  : {}
-              }
+              className={aktivKlasse(SidebarValg.PENGESTØTTE)}
               onClick={() => velgSidebar(SidebarValg.PENGESTØTTE)}
-              icon={<SackKronerIcon title="Pengestøtte" />}
+              icon={<PengestøtteIcon />}
             />
           </Tooltip>
         )}
@@ -108,11 +119,7 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
             size="small"
             variant="tertiary"
             data-color="neutral"
-            style={
-              sidePanel.visible && aktivSidebar === SidebarValg.NOTATER
-                ? { outline: '2px solid var(--ax-border-accent)', background: 'var(--ax-bg-accent-soft)' }
-                : {}
-            }
+            className={aktivKlasse(SidebarValg.NOTATER)}
             onClick={() => velgSidebar(SidebarValg.NOTATER)}
             icon={<NotaterIcon oppgaveId={oppgave?.oppgaveId} sakId={sak?.data.sakId} />}
           />
@@ -122,11 +129,7 @@ export function VertikalIkonBar({ oppgave }: VertikalIkonBarProps) {
             size="small"
             variant="tertiary"
             data-color="neutral"
-            style={
-              sidePanel.visible && aktivSidebar === SidebarValg.OPPGAVER_OG_DOKUMENTER
-                ? { outline: '2px solid var(--ax-border-accent)', background: 'var(--ax-bg-accent-soft)' }
-                : {}
-            }
+            className={aktivKlasse(SidebarValg.OPPGAVER_OG_DOKUMENTER)}
             onClick={() => velgSidebar(SidebarValg.OPPGAVER_OG_DOKUMENTER)}
             icon={<PersonEnvelopeIcon />}
           />

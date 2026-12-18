@@ -18,6 +18,6 @@ export function useKontonummer(sakId?: string, fnr?: string) {
     data,
     error,
     loading: isLoading,
-    manglerKontonummer: data !== undefined && !data.kontonummer,
+    manglerKontonummer: error !== undefined || (data !== undefined && !data.kontonummer),
   }
 }

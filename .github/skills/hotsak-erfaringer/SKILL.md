@@ -20,8 +20,10 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 ## Kodekonvensjoner
 
 - Bruk Aksel-komponenter og tokens. Sjekk Aksel-skill eller -dokumentasjon før du lager egen styling.
+- Ikke bruk inline `style`. Legg egen styling i en CSS-modul ved komponenten (Aksel ligger i `@layer`, så modulklasser vinner).
 - Hold komponenter små. Flytt logikk til hooks når det gjør koden klarere eller lettere å teste, ikke ellers.
 - Bruk norske domenenavn som beskriver tilstanden (`erPapirsøknad`, ikke `erSkanIm`).
+- Bruk variabel- og funksjonsnavn som forklarer koden. Kommenter bare det som ikke kommer fram av koden.
 - Boolske flagg fra asynkrone data skal bare være `true` når data bekrefter tilstanden, for eksempel `manglerIOebs` (som er `false` under lasting og ved feil). Da unngår du blinkende varsler og sperrer.
 - Bruk SWR sin `isLoading` og cache i stedet for egen state. Samme SWR-nøkkel deler kallet.
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
@@ -40,6 +42,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Playwright: bruk spesifikke tilgjengelige selektorer. Tekster som «Endre» og «Lagret» finnes mange steder og gir feil i strict mode.
 - Oppgavelisten viser ikke brukernavn. Finn rader med «gjelder»-teksten (`åpneSakSomMatcher` i `e2e/helpers.ts`).
 - Ikke vent på `networkidle` i Playwright: appen har SSE-tilkoblinger som aldri blir stille. Vent på elementer.
+- Høyre sidebarpanel skjules ved smal viewport. E2E-tester som bruker panelene trenger `test.use({ viewport: { width: 1920, height: 1080 } })`.
 - Produktsiden (`product-site/`, skjermbilder, FAQ): bruk skillen `hotsak-produktside`.
 
 ## Mock-data (MSW + Dexie)
@@ -55,7 +58,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 
 - Tester: `pnpm run test:copilot` og `pnpm run e2e:copilot`. Disse leser ikke `.env`. Enkeltfiler: `VITE_ENV_DIR=.testenv npx vitest --run <sti>`. `pnpm run e2e:copilot -- <spec>` kjører hele suiten. Kjør `./node_modules/.bin/playwright test <spec>` med de samme miljøvariablene.
 - Python er sperret i cplt. Bruk edit-verktøyet til filendringer.
-- `client/.env` er sperret (content exclusion). Ikke prøv å lese den. `pnpm run build` og `vite build` feiler derfor. Verifiser med `tsc -b` og `pnpm run lint`.
+- `client/.env` er sperret (content exclusion). Ikke prøv å lese den. `pnpm run build` og `vite build` feiler derfor. Verifiser med `./node_modules/.bin/tsc -b` og `./node_modules/.bin/oxlint --quiet .` (pnpm-skriptene kjører en install som feiler i cplt).
 - `/usr/local/bin/pnpm` (corepack) gir EPERM i cplt. Kjør `export PATH=~/Library/pnpm/bin:$PATH` først. Playwright sin webServer starter `pnpm run dev`. Gir også `~/Library/pnpm/bin/node` EPERM, kan ingen tester kjøres. Si fra og be utvikleren kjøre dem.
 - I cplt er `~/.npmrc` ulesbar, så pnpm henter `@navikt/*` fra npmjs og skriver om `client/pnpm-lock.yaml`. Sjekk `git status` etter pnpm-kjøringer og tilbakestill lock-filen med `git checkout -- client/pnpm-lock.yaml`.
 

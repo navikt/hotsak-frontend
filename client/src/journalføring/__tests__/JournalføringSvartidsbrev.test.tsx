@@ -97,6 +97,28 @@ describe('JournalføringSvartidsbrev', () => {
     expect(dokument.querySelector('main')?.textContent).toContain('innan 4 veker')
   })
 
+  it('populates the textarea when selecting a suggested reason', async () => {
+    const user = userEvent.setup()
+    renderSkjema()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Ja, opprett brev' }))
+    await user.selectOptions(screen.getByLabelText('Forventet behandlingstid'), '12')
+    await user.selectOptions(screen.getByLabelText('Årsak til forlenget saksbehandlingstid'), 'Stor sakspågang')
+
+    const tekstfelt = screen.getByRole('textbox', {
+      name: /Forklar til bruker hvorfor saken ikke kan behandles i løpet/,
+    }) as HTMLTextAreaElement
+    expect(tekstfelt.value).toBe('Dette er på grunn av stor pågang av saker.')
+
+    await user.type(tekstfelt, ' Vi behandler saken så snart vi kan.')
+    await user.click(screen.getByRole('button', { name: 'Forhåndsvis brev' }))
+    const ramme = (await screen.findByTitle('Forhåndsvisning av svartidsbrev')) as HTMLIFrameElement
+    const dokument = new DOMParser().parseFromString(ramme.srcdoc, 'text/html')
+    expect(dokument.querySelector('main')?.textContent).toContain(
+      'Dette er på grunn av stor pågang av saker. Vi behandler saken så snart vi kan.'
+    )
+  })
+
   it('previews the Nynorsk template with reason for longer waiting time', async () => {
     const user = userEvent.setup()
     renderSkjema()

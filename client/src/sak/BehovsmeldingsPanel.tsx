@@ -18,6 +18,7 @@ import { Vilkår } from './behovsmelding/Vilkår.tsx'
 import { SøktForTidligVarsel } from './utbetalinger/SøktForTidligVarsel.tsx'
 import classes from './BehovsmeldingsPanel.module.css'
 import { useClosePanel } from './paneler/usePanelHooks.ts'
+import { Eksperiment } from '../felleskomponenter/Eksperiment.tsx'
 
 export function BehovsmeldingsPanel({ sak, behovsmelding }: { sak: Sak; behovsmelding: Innsenderbehovsmelding }) {
   const lukkPanel = useClosePanel('behovsmeldingspanel')
@@ -43,7 +44,9 @@ export function BehovsmeldingsPanel({ sak, behovsmelding }: { sak: Sak; behovsme
         </HStack>
 
         <VStack gap="space-16" paddingInline="space-4">
-          <SøktForTidligVarsel />
+          <Eksperiment>
+            <SøktForTidligVarsel />
+          </Eksperiment>
           {behovsmelding?.levering?.hast && <Hast hast={behovsmelding.levering.hast} />}
           {behovsmelding.saksbehandlingvarsel.length > 0 && <Varsler varsler={behovsmelding.saksbehandlingvarsel} />}
           <section className={classes.panel}>

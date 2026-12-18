@@ -1,11 +1,11 @@
 import { createEventSource } from 'eventsource-client'
 import { useEffect, useState } from 'react'
-import { type Predicate } from '../utils/predicate'
+
 import { isFunction, isString } from '../utils/type'
 
 export interface EventSourceProps {
   url: string | null
-  event: string | Predicate<string>
+  event: string | ((event: string) => boolean)
 }
 
 export function useEventSource<T = unknown>(props: EventSourceProps) {

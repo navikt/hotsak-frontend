@@ -680,6 +680,48 @@ describe('KobleTilSakKort', () => {
     expect(statusOgDato).toHaveTextContent('Mottatt')
     expect(statusOgDato).toHaveTextContent('Dato: 21.08.2024')
   })
+
+  it('viser foreslått sak øverst under egen overskrift og uten duplikat i øvrige saker', () => {
+    const saker = [lagSak('9901'), lagSak('9902'), lagSak('9903')]
+    renderInternal(
+      <KobleTilSakKort
+        brukerFnr={brukerFnr}
+        saker={saker}
+        isLoading={false}
+        valgtSak={saker[1].valg}
+        løpenummerSakId="9902"
+        onChange={() => {}}
+      />
+    )
+
+    expect(screen.getByRole('heading', { name: 'Foreslått sak', level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Andre saker', level: 3 })).toBeInTheDocument()
+
+    const radioer = screen.getAllByRole('radio')
+    expect(radioer).toHaveLength(4)
+    expect(radioer[0]).toHaveAccessibleName(/Velg sak 9902/)
+    expect(radioer[0]).toBeChecked()
+    expect(radioer[1]).toHaveAccessibleName('Velg Generell sak')
+    expect(radioer[2]).toHaveAccessibleName(/Velg sak 9901/)
+    expect(radioer[3]).toHaveAccessibleName(/Velg sak 9903/)
+  })
+
+  it('viser ikke foreslått-seksjon når løpenummerSakId ikke matcher noen Hotsak-sak i listen', () => {
+    const saker = [lagSak('9901'), lagSak('9902', 'IT01')]
+    renderInternal(
+      <KobleTilSakKort
+        brukerFnr={brukerFnr}
+        saker={saker}
+        isLoading={false}
+        valgtSak={null}
+        løpenummerSakId="9902"
+        onChange={() => {}}
+      />
+    )
+
+    expect(screen.queryByRole('heading', { name: 'Foreslått sak' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Andre saker' })).not.toBeInTheDocument()
+  })
 })
 
 describe('SakLink', () => {

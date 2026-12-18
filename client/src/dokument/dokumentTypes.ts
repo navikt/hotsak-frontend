@@ -17,6 +17,7 @@ export interface Journalpost {
   sak?: JournalpostSak | null
   dokumenter: JournalpostDokument[]
   innsynsregel: KodeTerm
+  referansenummer?: string
   fnrInnsender: string // optional i backend
   fnrBruker: string // optional i backend
 }

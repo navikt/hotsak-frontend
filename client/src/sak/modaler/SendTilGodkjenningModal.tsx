@@ -22,7 +22,7 @@ export function SendTilGodkjenningModal({
   onClose,
   onSendt,
 }: SendTilGodkjenningModalProps) {
-  const { ferdigstillBehandling, state } = useBehandlingActions()
+  const { ferdigstillBehandling } = useBehandlingActions()
   const erAvslag = vedtaksresultat === VedtaksResultat.AVSLÅTT
 
   return (
@@ -32,11 +32,8 @@ export function SendTilGodkjenningModal({
       open={open}
       width="700px"
       buttonSize="small"
-      loading={state.loading}
-      onBekreft={async () => {
-        const sendt = await ferdigstillBehandling({})
-        if (sendt) onSendt()
-      }}
+      loading={ferdigstillBehandling.isMutating}
+      onBekreft={() => ferdigstillBehandling.trigger({}, { onSuccess: onSendt })}
       onClose={onClose}
     >
       <VStack gap="space-16">

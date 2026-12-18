@@ -42,26 +42,26 @@ export function Utviklingsverktøy() {
   return (
     <div className={classes.wrapper}>
       <Button
-        data-testid={'utviklerverktoy-lukk'}
-        className={classes.closeButton}
         size="small"
         variant="secondary"
+        className={classes.closeButton}
+        tabIndex={-1}
+        data-testid="utviklerverktøy-lukk"
         onClick={() => {
           handleSkjul(true)
         }}
-        tabIndex={-1}
       >
         -
       </Button>
       <VStack gap="space-8">
         <Heading size="xsmall">[UTVIKLINGSVERKTØY]</Heading>
         <Select
-          data-testid="select-bytt-bruker"
           size="small"
           label="Innlogget saksbehandler"
+          autoComplete="off"
+          data-testid="utviklerverktøy-bytt-bruker"
           value={innloggetSaksbehandlerId}
           onChange={byttSaksbehandler}
-          autoComplete="off"
         >
           {Saksbehandlere.alle().map(({ id, navn }) => (
             <option key={id} value={id}>

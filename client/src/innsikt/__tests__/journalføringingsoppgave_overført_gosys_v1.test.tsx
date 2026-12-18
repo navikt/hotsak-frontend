@@ -5,14 +5,19 @@ import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
+import { Enhet } from '../../tilgang/Enhet'
+import { initialState, TilgangContext } from '../../tilgang/TilgangContext'
+import type { Enhetsnummer } from '../../types/hotlibs'
 import { besvarelseToSvar, type IBesvarelse, type ISvar } from '../Besvarelse'
-import { journalføringingsoppgave_overført_gosys_v1 as spørreundersøkelse } from '../journalføringingsoppgave_overført_gosys_v1'
+import { journalføringingsoppgave_overført_gosys_v1 } from '../journalføringingsoppgave_overført_gosys_v1'
 import { SpørreundersøkelseStack } from '../SpørreundersøkelseStack'
+import { useSpørreundersøkelse } from '../useSpørreundersøkelse'
 
 const HOVEDSPØRSMÅL = 'Hvorfor overfører du journalføringsoppgaven til Gosys?'
 
 function Skjema({ onBesvar }: { onBesvar(svar: ISvar[]): void }) {
-  const form = useForm<IBesvarelse>({ defaultValues: {} })
+  const { spørreundersøkelse, defaultValues } = useSpørreundersøkelse('journalføringingsoppgave_overført_gosys_v1')
+  const form = useForm<IBesvarelse>({ defaultValues })
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit((besvarelse) => onBesvar(besvarelseToSvar(spørreundersøkelse, besvarelse)))}>
@@ -23,10 +28,23 @@ function Skjema({ onBesvar }: { onBesvar(svar: ISvar[]): void }) {
   )
 }
 
-function renderSkjema() {
+function renderSkjema(enhetsnummer: Enhetsnummer = Enhet.NAV_HJELPEMIDDELSENTRAL_AGDER) {
   const bruker = userEvent.setup()
   const onBesvar = vi.fn()
-  render(<Skjema onBesvar={onBesvar} />)
+  render(
+    <TilgangContext.Provider
+      value={{
+        ...initialState,
+        innloggetAnsatt: {
+          ...initialState.innloggetAnsatt,
+          gjeldendeEnhet: { nummer: enhetsnummer, navn: '' },
+          enhetsnumre: [Enhet.NAV_HJELPEMIDDELSENTRAL_AGDER, Enhet.NAV_HJELPEMIDDELSENTRAL_OSLO],
+        },
+      }}
+    >
+      <Skjema onBesvar={onBesvar} />
+    </TilgangContext.Provider>
+  )
   return { bruker, onBesvar }
 }
 
@@ -50,10 +68,11 @@ function overfør(bruker: ReturnType<typeof userEvent.setup>) {
 
 describe('journalføringingsoppgave_overført_gosys_v1', () => {
   it('bruker riktig skjema-id', () => {
+    const spørreundersøkelse = journalføringingsoppgave_overført_gosys_v1(Enhet.NAV_HJELPEMIDDELSENTRAL_AGDER)
     expect(spørreundersøkelse.skjema).toBe('journalføringingsoppgave_overført_gosys_v1')
   })
 
-  it('viser hovedårsakene som radioknapper', () => {
+  it('viser de vanlige hovedårsakene når gjeldende enhet ikke er Oslo', () => {
     renderSkjema()
 
     expect(hentRadioAlternativerFraGruppe(new RegExp(HOVEDSPØRSMÅL))).toEqual([
@@ -61,6 +80,17 @@ describe('journalføringingsoppgave_overført_gosys_v1', () => {
       'Saken skal ikke behandles av Nav hjelpemiddelsentral',
       'Saken er sendt inn på feil bruker eller inneholder dokumentasjon om flere brukere',
       'Annet',
+    ])
+  })
+
+  it('kan sende inn Ordreskjema som hovedårsak når gjeldende enhet er Oslo', async () => {
+    const { bruker, onBesvar } = renderSkjema(Enhet.NAV_HJELPEMIDDELSENTRAL_OSLO)
+
+    await velgHovedårsak(bruker, 'Ordreskjema')
+    await overfør(bruker)
+
+    expect(onBesvar).toHaveBeenCalledWith([
+      { type: 'enkeltvalg', spørsmål: HOVEDSPØRSMÅL, sti: [], svar: 'Ordreskjema' },
     ])
   })
 

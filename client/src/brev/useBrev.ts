@@ -5,7 +5,6 @@ import useSWRMutation from 'swr/mutation'
 import { http, type HttpAccept, type HttpAcceptKey } from '../io/HttpClient'
 import { type HttpError } from '../io/HttpError'
 import { useSakId } from '../saksbilde/useSak'
-import { and, type Predicate } from '../utils/predicate'
 import { isBrevstatusUtkast, isVedtaksbrev } from './brevSelectors'
 import {
   type Brev,
@@ -118,9 +117,10 @@ export function useBrevForSak(sakId?: string) {
   }, [brevForSak])
 
   const finnBrev = useCallback(
-    <T extends Brevdata = Brevdata>(...predicates: Predicate<Brev>[]): Brev<T> | undefined => {
+    <T extends Brevdata = Brevdata>(...predicates: ReadonlyArray<(brev: Brev) => boolean>): Brev<T> | undefined => {
       if (!brevForSak) return
-      return brevForSak.brev.find(and(...predicates)) as Brev<T> | undefined
+      const predicate = (brev: Brev) => predicates.every((predicate) => predicate(brev))
+      return brevForSak.brev.find(predicate) as Brev<T> | undefined
     },
     [brevForSak]
   )

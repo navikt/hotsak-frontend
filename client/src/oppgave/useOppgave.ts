@@ -1,10 +1,10 @@
 import { useDebugValue } from 'react'
 import { useParams } from 'react-router'
-import useSwr, { mutate, preload, type SWRResponse } from 'swr'
+import useSWR, { mutate, preload } from 'swr'
 import useSWRImmutable from 'swr/immutable'
 
 import { http } from '../io/HttpClient.ts'
-import { type HttpError } from '../io/HttpError.ts'
+import type { HttpError } from '../io/HttpError.ts'
 import { type Oppgave, type OppgaveId, type OppgaveMappe, type OppgaveMapperResponse } from './oppgaveTypes.ts'
 
 export function useOppgaveId(): OppgaveId | undefined {
@@ -13,17 +13,13 @@ export function useOppgaveId(): OppgaveId | undefined {
   return oppgaveId
 }
 
-export interface UseOppgaveResponse extends Omit<SWRResponse<Oppgave, HttpError>, 'data'> {
-  oppgave: Oppgave
-}
-
-export function useOppgave(): UseOppgaveResponse {
+export function useOppgave() {
   const oppgaveId = useOppgaveId()
-  const { data: oppgave, ...rest } = useSwr<Oppgave>(oppgaveId ? `/api/oppgaver/${oppgaveId}` : null, {
+  const { data: oppgave, ...rest } = useSWR<Oppgave, HttpError>(oppgaveId ? `/api/oppgaver/${oppgaveId}` : null, {
     suspense: true,
   })
   return {
-    oppgave: oppgave!!,
+    oppgave: oppgave as Oppgave,
     ...rest,
   }
 }

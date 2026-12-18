@@ -1,11 +1,12 @@
 import { Button, LocalAlert, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { useState } from 'react'
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
+
 import { Tekst } from '../../felleskomponenter/typografi'
-import { useInnloggetAnsatt } from '../../tilgang/useTilgang.ts'
-import { type Totrinnskontroll, type TotrinnskontrollData, TotrinnskontrollVurdering } from '../../types/types.internal'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
 import { useSakActions } from '../../saksbilde/useSakActions.ts'
+import { useInnloggetAnsatt } from '../../tilgang/useTilgang.ts'
+import { type Totrinnskontroll, type TotrinnskontrollData, TotrinnskontrollVurdering } from '../../types/types.internal'
 
 export interface TotrinnskontrollFormProps {
   totrinnskontroll?: Totrinnskontroll
@@ -40,7 +41,7 @@ export function TotrinnskontrollForm({
   })
 
   const fullførTotrinnskontroll = () => {
-    return sakActions.fullførTotrinnskontroll(getValues())
+    return sakActions.fullførTotrinnskontroll.trigger(getValues())
   }
 
   const totrinnskontrollMulig = klarTilGodkjenning && totrinnskontroll?.saksbehandler.id !== saksbehandler.id
@@ -91,7 +92,12 @@ export function TotrinnskontrollForm({
                 />
               )}
               <div>
-                <Button variant="primary" type="submit" size="small" loading={sakActions.state.loading}>
+                <Button
+                  variant="primary"
+                  type="submit"
+                  size="small"
+                  loading={sakActions.fullførTotrinnskontroll.isMutating}
+                >
                   {resultat === TotrinnskontrollVurdering.GODKJENT ? 'Godkjenn vedtaket' : 'Returner saken'}
                 </Button>
               </div>
@@ -106,7 +112,7 @@ export function TotrinnskontrollForm({
         onBekreft={() => {
           return fullførTotrinnskontroll()
         }}
-        loading={sakActions.state.loading}
+        loading={sakActions.fullførTotrinnskontroll.isMutating}
         onClose={() => {
           setVisGodkjenningModal(false)
         }}

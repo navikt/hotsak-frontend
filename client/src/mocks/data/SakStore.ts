@@ -7,8 +7,8 @@ import {
   Brevmal,
   Brevmottaker,
   Brevstatus,
-  isBreveditorbrevUtenVedtak,
   type EndreMottakerRequest,
+  isBreveditorbrevUtenVedtak,
   type LeggTilMottakerRequest,
   Mottakertype,
   Målform,
@@ -24,7 +24,7 @@ import {
   Gjenstående,
   GjenståendeOverfør,
   Henleggelsesårsak,
-  type LagreBehandlingRequest,
+  type OpprettBehandlingRequest,
   UtfallLåst,
   VedtaksResultat,
 } from '../../sak/behandling/behandlingTyper.ts'
@@ -52,12 +52,12 @@ import {
   type VurderVilkårRequest,
 } from '../../types/types.internal'
 import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
+import { formaterNavn } from '../../utils/formater.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { enheter } from './enheter.ts'
 import { nesteArbeidsdagKlokkenÅtte, nåIso } from './felles.ts'
 import { JOURNALFOERING_BRUKER_FNR } from './journalpostKonstanter.ts'
 import { JournalpostStore } from './JournalpostStore.ts'
-import { formaterNavn } from '../../utils/formater.ts'
 import {
   erInsertBarnebrillesak,
   erLagretBarnebrillesak,
@@ -227,7 +227,7 @@ export class SakStore extends Dexie {
     return sak
   }
 
-  async opprettBehandling(sakId: string, request: LagreBehandlingRequest) {
+  async opprettBehandling(sakId: string, request: OpprettBehandlingRequest) {
     const erBestilling = request.utfall?.type === 'BESTILLING'
     const innvilgetUtenPåkrevdBrev =
       request.utfall?.utfall === VedtaksResultat.INNVILGET && !(await this.harTilskudd(sakId))
@@ -255,7 +255,7 @@ export class SakStore extends Dexie {
     )
   }
 
-  async lagreBehandling(behandlingId: string | number, request: LagreBehandlingRequest) {
+  async lagreBehandling(behandlingId: string | number, request: OpprettBehandlingRequest) {
     behandlingId = Number(behandlingId)
 
     const behandling = await this.behandlinger.get(behandlingId)
@@ -344,7 +344,7 @@ export class SakStore extends Dexie {
     return this.hendelser.where('sakId').equals(sakId).toArray()
   }
 
-  async tildel(sakId: string, saksstatus = Saksstatus.TILDELT_SAKSBEHANDLER): Promise<204 | 404 | 409> {
+  async tildel(sakId: string, saksstatus: Saksstatus = Saksstatus.TILDELT_SAKSBEHANDLER): Promise<204 | 404 | 409> {
     const sak = await this.hent(sakId)
     if (!sak) {
       return 404
@@ -362,7 +362,7 @@ export class SakStore extends Dexie {
     return 204
   }
 
-  async fjernTildeling(sakId: string, saksstatus = Saksstatus.AVVENTER_SAKSBEHANDLER) {
+  async fjernTildeling(sakId: string, saksstatus: Saksstatus = Saksstatus.AVVENTER_SAKSBEHANDLER) {
     const sak = await this.hent(sakId)
     if (!sak) {
       return false

@@ -16,7 +16,7 @@ export interface AvvisBestillingModalProps {
 
 export function AvvisBestillingModal({ open, onClose }: AvvisBestillingModalProps) {
   const { oppgave } = useOppgave()
-  const { opprettOgferdigstillBestillingBehandling } = useBehandlingActions()
+  const { lagreBehandlingForBestilling } = useBehandlingActions()
   const {
     control,
     handleSubmit,
@@ -25,7 +25,7 @@ export function AvvisBestillingModal({ open, onClose }: AvvisBestillingModalProp
   } = useForm({ defaultValues: { valgtÅrsak: '', begrunnelse: '' } })
 
   const handleBekreft = handleSubmit(async (data) => {
-    await opprettOgferdigstillBestillingBehandling.trigger({
+    await lagreBehandlingForBestilling.trigger({
       oppgaveId: oppgave?.oppgaveId,
       utfall: {
         type: 'BESTILLING',
@@ -43,7 +43,7 @@ export function AvvisBestillingModal({ open, onClose }: AvvisBestillingModalProp
     <BekreftelsesDialog
       heading="Vil du avvise bestillingen?"
       open={open}
-      loading={opprettOgferdigstillBestillingBehandling.isMutating}
+      loading={lagreBehandlingForBestilling.isMutating}
       bekreftButtonLabel="Avvis bestillingen"
       onBekreft={handleBekreft}
       onClose={onClose}

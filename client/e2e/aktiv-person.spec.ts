@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Request, test } from '@playwright/test'
 
 import { åpneSak } from './helpers'
 
@@ -34,8 +34,10 @@ async function lesFnrFraPersonlinje(page: Page) {
  */
 async function åpneModia(page: Page): Promise<string | undefined> {
   const kontekstkall: string[] = []
-  const registrer = (request: { url(): string; postDataJSON(): { verdi: string } }) => {
-    if (request.url().includes('/modiacontextholder-api/api/context')) kontekstkall.push(request.postDataJSON().verdi)
+  const registrer = (request: Request) => {
+    if (request.method() === 'POST' && request.url().includes('/modiacontextholder-api/api/context')) {
+      kontekstkall.push(request.postDataJSON().verdi)
+    }
   }
   page.on('request', registrer)
 

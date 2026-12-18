@@ -92,15 +92,15 @@ export function BehandlingRedigering({ oppgave, behandling }: BehandlingRedigeri
   }
 
   const henlegg = async () => {
-    await ferdigstillBehandling({})
+    await ferdigstillBehandling.trigger({})
     if (!harVedtaksbrev) closePanel()
     showSuccessToast('Saken er henlagt')
   }
 
   const lagreHenleggelse = (utfall: Henleggelsesårsak | undefined, begrunnelse?: string) =>
-    lagreBehandling({ type: 'HENLEGGELSE', utfall, begrunnelse })
+    lagreBehandling.trigger({ type: 'HENLEGGELSE', utfall, begrunnelse })
 
-  const lagreOverføring = () => lagreBehandling({ type: 'OVERFØRING', utfall: OverførtTil.GOSYS })
+  const lagreOverføring = () => lagreBehandling.trigger({ type: 'OVERFØRING', utfall: OverførtTil.GOSYS })
 
   return (
     <VStack gap="space-16" paddingInline="space-0 space-8">
@@ -299,11 +299,11 @@ function VedtaksResultatVelger({
               return
             }
             if (value === HENLEGGELSE_VALUE) {
-              await lagreBehandling({ type: HENLEGGELSE_VALUE, utfall: undefined })
+              await lagreBehandling.trigger({ type: HENLEGGELSE_VALUE, utfall: undefined })
             } else if (value !== '') {
-              await lagreBehandling({ utfall: value as VedtaksResultat, type: 'VEDTAK' })
+              await lagreBehandling.trigger({ utfall: value as VedtaksResultat, type: 'VEDTAK' })
             } else {
-              await lagreBehandling(undefined)
+              await lagreBehandling.trigger(undefined)
             }
           }}
         >

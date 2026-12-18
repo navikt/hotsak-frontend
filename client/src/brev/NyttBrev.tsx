@@ -72,6 +72,7 @@ export function NyttBrev({ oppgave, onOpprettet }: NyttBrevProps) {
                 Opprett nytt utkast
               </Heading>
               <RadioCardGroup
+                size="small"
                 legend="Velg en brevmal"
                 onChange={(val: string) => {
                   if (isBreveditorbrevUtenVedtak(val)) setValgtBrevmal(val)
@@ -86,6 +87,7 @@ export function NyttBrev({ oppgave, onOpprettet }: NyttBrevProps) {
               {valgtBrevmal === Brevmal.BREVEDITOR_SVARTIDSBREV && (
                 <Select
                   label="Forventet behandlingstid"
+                  description="Forventet behandlingstid fra dagens dato"
                   value={antallUker}
                   onChange={(event) => setAntallUker(Number(event.target.value))}
                 >

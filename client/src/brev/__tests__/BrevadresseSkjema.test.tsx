@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { SWRConfig } from 'swr'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type Veiadresse } from '../../types/hotlibs.ts'
+import { type Poststed } from '../../types/types.internal.ts'
 import { BrevadresseSkjema } from '../BrevadresseSkjema.tsx'
 
 const adresse: Veiadresse = {
@@ -12,20 +14,49 @@ const adresse: Veiadresse = {
   poststed: 'Oslo',
 }
 
-function renderSkjema(erEksisterendeMottaker: boolean, adresselinje2?: string, formidlerNavn = 'Ola Nordmann') {
+const poststeder: Record<string, Poststed> = {
+  '/api/oppslag/poststeder/0123': {
+    postnummer: '0123',
+    poststed: 'Oslo',
+    kommunenummer: '0301',
+    kommunenavn: 'Oslo',
+  },
+  '/api/oppslag/poststeder/5003': {
+    postnummer: '5003',
+    poststed: 'BERGEN',
+    kommunenummer: '4601',
+    kommunenavn: 'Bergen',
+  },
+}
+
+function renderSkjema(
+  erEksisterendeMottaker: boolean,
+  adresselinje2?: string,
+  formidlerNavn = 'Ola Nordmann',
+  initiellAdresse: Veiadresse | null = { ...adresse, adresselinje2 }
+) {
   const onLagre = vi.fn()
+  const fetcher = vi.fn(async (url: string) => {
+    const treff = poststeder[url]
+    if (!treff) {
+      throw new Error('Not found')
+    }
+    return treff
+  })
   render(
-    <BrevadresseSkjema
-      initiellAdresse={{ ...adresse, adresselinje2 }}
-      formidlerNavn={formidlerNavn}
-      erEksisterendeMottaker={erEksisterendeMottaker}
-      isLoading={false}
-      onLagre={onLagre}
-      onAvbryt={vi.fn()}
-      digitalBehovsmelding={false}
-    />
+    <SWRConfig value={{ provider: () => new Map(), fetcher, dedupingInterval: 0, shouldRetryOnError: false }}>
+      <BrevadresseSkjema
+        initiellAdresse={initiellAdresse ?? undefined}
+        formidlerNavn={formidlerNavn}
+        erEksisterendeMottaker={erEksisterendeMottaker}
+        isLoading={false}
+        onLagre={onLagre}
+        onAvbryt={vi.fn()}
+        digitalBehovsmelding={false}
+      />
+    </SWRConfig>
   )
-  return onLagre
+  return { onLagre, fetcher }
 }
 
 describe('BrevadresseSkjema', () => {
@@ -63,7 +94,7 @@ describe('BrevadresseSkjema', () => {
     'preserves an empty address line 2 (%s) when editing and saving unrelated changes',
     async (adresselinje2) => {
       const user = userEvent.setup()
-      const onLagre = renderSkjema(true, adresselinje2)
+      const { onLagre } = renderSkjema(true, adresselinje2)
       expect(screen.getByRole('textbox', { name: 'Adresselinje 2 (valgfri)' })).toHaveValue('')
       await user.clear(screen.getByRole('textbox', { name: 'Adresselinje 1' }))
       await user.type(screen.getByRole('textbox', { name: 'Adresselinje 1' }), 'Testveien 2')
@@ -87,4 +118,43 @@ describe('BrevadresseSkjema', () => {
       expect(screen.getByRole('textbox', { name: 'Adresselinje 2 (valgfri)' })).toHaveValue('Avdeling 2')
     }
   )
+
+  it('slår opp poststed automatisk først når fire siffer er fylt inn', async () => {
+    const user = userEvent.setup()
+    const { onLagre, fetcher } = renderSkjema(false, '', 'Ola Nordmann', null)
+
+    await user.type(screen.getByRole('textbox', { name: 'Adresselinje 1' }), 'Strandgaten 1')
+    await user.type(screen.getByRole('textbox', { name: 'Postnummer' }), '500')
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox', { name: 'Poststed' })).toHaveValue('')
+
+    await user.type(screen.getByRole('textbox', { name: 'Postnummer' }), '3')
+    expect(await screen.findByDisplayValue('BERGEN')).toBeInTheDocument()
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledWith('/api/oppslag/poststeder/5003')
+
+    await user.click(screen.getByRole('button', { name: 'Lagre mottaker' }))
+    expect(onLagre).toHaveBeenCalledWith(
+      {
+        adresselinje1: 'Strandgaten 1',
+        adresselinje2: 'v/ Ola Nordmann',
+        adresselinje3: undefined,
+        postnummer: '5003',
+        poststed: 'BERGEN',
+      },
+      'Ola Nordmann'
+    )
+  })
+
+  it('viser feilmelding på postnummer når poststed ikke finnes', async () => {
+    const user = userEvent.setup()
+    const { onLagre } = renderSkjema(false, '', 'Ola Nordmann', null)
+
+    await user.type(screen.getByRole('textbox', { name: 'Adresselinje 1' }), 'Ukjent vei 1')
+    await user.type(screen.getByRole('textbox', { name: 'Postnummer' }), '9999')
+
+    expect(await screen.findByText('Fant ikke poststed for dette postnummeret')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Lagre mottaker' }))
+    expect(onLagre).not.toHaveBeenCalled()
+  })
 })

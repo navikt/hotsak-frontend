@@ -5,14 +5,14 @@ import { useBrevForSak } from '../../brev/useBrev.ts'
 import { useToast } from '../../felleskomponenter/toast/useToast.ts'
 import { Tekst } from '../../felleskomponenter/typografi.tsx'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog.tsx'
+import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { Sak } from '../../types/types.internal.ts'
 import { assertNever } from '../../utils/type.ts'
-import { VedtakFormValues } from '../felles/useVedtak.ts'
-import { VedtakForm, VedtakFormHandle } from '../felles/VedtakForm.tsx'
 import { VedtaksResultat } from '../behandling/behandlingTyper.ts'
 import { useBehandlingActions } from '../behandling/useBehandlingActions.ts'
+import { VedtakFormValues } from '../felles/useVedtak.ts'
+import { VedtakForm, VedtakFormHandle } from '../felles/VedtakForm.tsx'
 import { useClosePanel } from '../paneler/usePanelHooks.ts'
-import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { BrevutsendingInfo } from './BrevutsendingInfo.tsx'
 
 export interface FattVedtakModalProps {
@@ -41,14 +41,14 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
     setVedtakLoader(true)
 
     if (erInnvilget) {
-      await ferdigstillBehandling({
+      await ferdigstillBehandling.trigger({
         problemsammendrag: data.problemsammendrag,
         postbegrunnelse: data.postbegrunnelse,
         utleveringMerknad: data.utleveringMerknad,
         kontaktopplysninger: erPapirsøknad ? undefined : data.kontaktopplysninger,
       })
     } else if (erDelvisInnvilget) {
-      await ferdigstillBehandling({
+      await ferdigstillBehandling.trigger({
         problemsammendrag: data.problemsammendrag,
       })
     }
@@ -63,7 +63,7 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
 
   const fattAvslagsvedtak = async () => {
     setVedtakLoader(true)
-    await ferdigstillBehandling({})
+    await ferdigstillBehandling.trigger({})
 
     setVedtakLoader(false)
     showSuccessToast('Vedtak fattet')

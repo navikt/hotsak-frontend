@@ -6,7 +6,9 @@ import { useModiaActions } from './useModiaActions.ts'
 
 export function useModia() {
   const { fodselsnummer } = usePersonContext()
-  const { settAktivBruker } = useModiaActions()
+  const {
+    settAktivBruker: { trigger: settAktivBruker },
+  } = useModiaActions()
   const { logPersonoversiktÅpnetIModia, logLandingpageIModia } = useUmami()
   const modiaUrl = window.appSettings.MODIA_URL
 

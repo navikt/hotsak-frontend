@@ -9,11 +9,14 @@ import { FormatDate } from '../felleskomponenter/format/FormatDate.tsx'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import {
   type Oppgave,
+  OppgavehendelseType,
+  OppgavehendelseTypeLabel,
   Oppgaveprioritet,
   OppgaveprioritetLabel,
   Oppgavetype,
   OppgavetypeLabel,
 } from '../oppgave/oppgaveTypes.ts'
+import { SakshendelseType, SakshendelseTypeLabel } from '../sak/sakTypes.ts'
 import { Saksstatus, SaksstatusLabel } from '../types/types.internal.ts'
 import { formaterFødselsnummer, storForbokstavIOrd } from '../utils/formater.ts'
 import { MineOppgaverMenu } from './MineOppgaverMenu.tsx'
@@ -89,8 +92,16 @@ export const oppgaveColumns = {
     width: 125,
     experiment: true,
     filter: {
-      options: new Set(),
-      sortOptions: true,
+      options: new Map([
+        ...toDataGridFilterOptions(
+          OppgavehendelseTypeLabel,
+          OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER,
+          OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER,
+          OppgavehendelseType.NY_KOMMENTAR
+        ),
+        ...toDataGridFilterOptions(SakshendelseTypeLabel, SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT),
+      ]),
+      sortOptions: false,
     },
     renderCell(row) {
       return <OppgaveNytt oppgave={row} />

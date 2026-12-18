@@ -32,9 +32,12 @@ describe('useSkyraOppgavetype', () => {
   })
 
   it('oppdaterer traiten ved bytte fra journalføring til saksbehandling', () => {
-    const { rerender } = renderHook(({ oppgavetype }) => useSkyraOppgavetype(oppgavetype), {
-      initialProps: { oppgavetype: Oppgavetype.JOURNALFØRING },
-    })
+    const { rerender } = renderHook<void, { oppgavetype: Oppgavetype }>(
+      ({ oppgavetype }) => useSkyraOppgavetype(oppgavetype),
+      {
+        initialProps: { oppgavetype: Oppgavetype.JOURNALFØRING },
+      }
+    )
 
     rerender({ oppgavetype: Oppgavetype.BEHANDLE_SAK })
 

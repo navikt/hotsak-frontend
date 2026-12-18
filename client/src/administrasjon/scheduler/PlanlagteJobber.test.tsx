@@ -5,14 +5,21 @@ import { type ReactNode } from 'react'
 import { SWRConfig } from 'swr'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { type SchedulerJob, type SchedulerJobHistory, type SchedulerJobs } from './schedulerTyper.ts'
+import type { Environment } from '../../environment.ts'
 import PlanlagteJobber from './PlanlagteJobber.tsx'
+import { type SchedulerJob, type SchedulerJobHistory, type SchedulerJobs } from './schedulerTyper.ts'
 
-const tilgang = vi.hoisted(() => ({ erIkkeProd: true }))
+const { environment, localEnvironment } = vi.hoisted(() => {
+  const localEnvironment: Environment = {
+    isLocal: true,
+    isDev: false,
+    isProd: false,
+    isMswAktivert: false,
+  }
+  return { localEnvironment, environment: { ...localEnvironment } }
+})
 
-vi.mock('../../utils/useMiljø.ts', () => ({
-  useMiljø: () => tilgang,
-}))
+vi.mock('../../environment.ts', () => ({ environment }))
 
 const jobb: SchedulerJob = {
   name: 'nightly job',
@@ -68,7 +75,7 @@ function renderSide() {
 
 describe('PlanlagteJobber', () => {
   beforeEach(() => {
-    tilgang.erIkkeProd = true
+    Object.assign(environment, localEnvironment)
     kjøresvar = 204
     forespørsler = []
     vi.stubGlobal(
@@ -108,7 +115,7 @@ describe('PlanlagteJobber', () => {
 
     await user.click(screen.getByRole('button', { name: 'Kjør nightly job nå' }))
     const dialog = screen.getByRole('alertdialog')
-    expect(within(dialog).getByText(window.appSettings.NAIS_CLUSTER_NAME ?? 'Ukjent')).toBeInTheDocument()
+    expect(within(dialog).getByText('local')).toBeInTheDocument()
     expect(forespørsler.filter(({ method }) => method === 'POST')).toHaveLength(0)
 
     await user.click(within(dialog).getByRole('button', { name: 'Avbryt' }))
@@ -179,7 +186,7 @@ describe('PlanlagteJobber', () => {
   })
 
   it('henter ikke schedulerdata når siden er avvist', () => {
-    tilgang.erIkkeProd = false
+    Object.assign(environment, { isLocal: false, isProd: true })
     renderSide()
 
     expect(screen.getByText('Du mangler tilgang til denne ressursen.')).toBeVisible()

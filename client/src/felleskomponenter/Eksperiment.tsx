@@ -1,12 +1,11 @@
 import { type ReactElement, type ReactNode } from 'react'
 
-import { useMiljø } from '../utils/useMiljø.ts'
+import { environment } from '../environment.ts'
 
 export interface EksperimentProps {
   children?: ReactNode
 }
 
 export function Eksperiment({ children }: EksperimentProps): ReactElement | null {
-  const { erProd } = useMiljø()
-  return erProd ? null : <>{children}</>
+  return environment.isProd ? null : <>{children}</>
 }

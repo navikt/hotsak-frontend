@@ -6,8 +6,8 @@ onlyBuiltDependencies:
   - msw
   - protobufjs
 
-updateConfig:
-  ignoreDependencies:
+update:
+  ignoreDeps:
     - '@types/node'
 
 allowBuilds:

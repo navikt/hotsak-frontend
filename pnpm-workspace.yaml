@@ -1,5 +1,5 @@
 overrides:
   minimatch@<11.0.1: ^11.0.1
-updateConfig:
-  ignoreDependencies:
+update:
+  ignoreDeps:
     - '@types/node'

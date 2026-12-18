@@ -10,13 +10,14 @@ import type { IntervalString } from '../utils/dato.ts'
  */
 export type OppgaveId = string
 
-export enum Oppgavetype {
-  JOURNALFØRING = 'JOURNALFØRING',
-  BEHANDLE_SAK = 'BEHANDLE_SAK',
-  GODKJENNE_VEDTAK = 'GODKJENNE_VEDTAK',
-  BEHANDLE_UNDERKJENT_VEDTAK = 'BEHANDLE_UNDERKJENT_VEDTAK',
-  VURDER_KONSEKVENS_YTELSE = 'VURDER_KONSEKVENS_YTELSE',
-}
+export const Oppgavetype = {
+  JOURNALFØRING: 'JOURNALFØRING',
+  BEHANDLE_SAK: 'BEHANDLE_SAK',
+  GODKJENNE_VEDTAK: 'GODKJENNE_VEDTAK',
+  BEHANDLE_UNDERKJENT_VEDTAK: 'BEHANDLE_UNDERKJENT_VEDTAK',
+  VURDER_KONSEKVENS_YTELSE: 'VURDER_KONSEKVENS_YTELSE',
+} as const
+export type Oppgavetype = Enum<typeof Oppgavetype>
 
 export const OppgavetypeLabel: Record<Oppgavetype, string> = {
   JOURNALFØRING: 'Journalføring',
@@ -26,19 +27,20 @@ export const OppgavetypeLabel: Record<Oppgavetype, string> = {
   VURDER_KONSEKVENS_YTELSE: 'Vurder konsekvens for ytelse',
 }
 
-export enum Oppgavestatus {
+export const Oppgavestatus = {
   // kun v1
-  OPPRETTET = 'OPPRETTET',
-  ÅPNET = 'ÅPNET',
-  UNDER_BEHANDLING = 'UNDER_BEHANDLING',
+  OPPRETTET: 'OPPRETTET',
+  ÅPNET: 'ÅPNET',
+  UNDER_BEHANDLING: 'UNDER_BEHANDLING',
 
   // kun v2
-  ÅPEN = 'ÅPEN',
+  ÅPEN: 'ÅPEN',
 
   // v1 og v2
-  FERDIGSTILT = 'FERDIGSTILT',
-  FEILREGISTRERT = 'FEILREGISTRERT',
-}
+  FERDIGSTILT: 'FERDIGSTILT',
+  FEILREGISTRERT: 'FEILREGISTRERT',
+} as const
+export type Oppgavestatus = Enum<typeof Oppgavestatus>
 
 export const OppgavestatusLabel: Record<Oppgavestatus, string> = {
   OPPRETTET: 'Mottatt',
@@ -50,17 +52,19 @@ export const OppgavestatusLabel: Record<Oppgavestatus, string> = {
   FEILREGISTRERT: 'Feilregistrert',
 }
 
-export enum Statuskategori {
-  ÅPEN = 'ÅPEN',
-  AVSLUTTET = 'AVSLUTTET',
+export const Statuskategori = {
+  ÅPEN: 'ÅPEN',
+  AVSLUTTET: 'AVSLUTTET',
 }
+export type Statuskategori = Enum<typeof Statuskategori>
 
-export enum Oppgaveprioritet {
-  KRITISK = 'KRITISK',
-  HØY = 'HØY',
-  NORMAL = 'NORMAL',
-  LAV = 'LAV',
-}
+export const Oppgaveprioritet = {
+  KRITISK: 'KRITISK',
+  HØY: 'HØY',
+  NORMAL: 'NORMAL',
+  LAV: 'LAV',
+} as const
+export type Oppgaveprioritet = Enum<typeof Oppgaveprioritet>
 
 export const OppgaveprioritetLabel: Record<Oppgaveprioritet, string> = {
   KRITISK: 'Kritisk',
@@ -142,12 +146,12 @@ export interface OppgaveMapperResponse {
 }
 
 export interface Journalføringsoppgave extends Oppgave {
-  kategorisering: Oppgavekategorisering<Oppgavetype.JOURNALFØRING>
+  kategorisering: Oppgavekategorisering<typeof Oppgavetype.JOURNALFØRING>
   journalpostId: string
 }
 
 export type SaksbehandlingOppgavetype =
-  Oppgavetype.BEHANDLE_SAK | Oppgavetype.GODKJENNE_VEDTAK | Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK
+  typeof Oppgavetype.BEHANDLE_SAK | typeof Oppgavetype.GODKJENNE_VEDTAK | typeof Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK
 
 export interface SaksbehandlingsoppgaveBase extends OppgaveBase {
   sakId: string
@@ -287,8 +291,8 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.OPPGAVE_FERDIGSTILT]: 'Oppgaven ble ferdigstilt',
   [OppgavehendelseType.OPPGAVE_FEILREGISTRERT]: 'Oppgaven ble feilregistrert',
 
-  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt saksbehandler',
-  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført saksbehandler',
+  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt deg',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført deg',
 
   [OppgavehendelseType.OPPGAVE_TILDELT_ENHET]: 'Tildelt enhet',
   [OppgavehendelseType.OPPGAVE_OVERFØRT_ENHET]: 'Overført enhet',
@@ -352,6 +356,18 @@ export function isOppgavehendelseOppgaveFeilregistrert(
   hendelse?: HendelseBase
 ): hendelse is OppgavehendelseOppgaveFeilregistrert {
   return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_FEILREGISTRERT
+}
+
+export function isOppgavehendelseOppgaveTildeltSaksbehandler(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveTildeltSaksbehandler {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER
+}
+
+export function isOppgavehendelseOppgaveOverførtSaksbehandler(
+  hendelse?: HendelseBase
+): hendelse is OppgavehendelseOppgaveOverførtSaksbehandler {
+  return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER
 }
 
 export function isOppgavehendelseNyKommentar(hendelse?: HendelseBase): hendelse is OppgavehendelseNyKommentar {

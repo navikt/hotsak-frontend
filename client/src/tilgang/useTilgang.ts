@@ -1,55 +1,38 @@
-import { useContext } from 'react'
-import { AnsattGruppe, InnloggetAnsatt } from './Ansatt.ts'
-import { Enhet, EnhetsnummerType } from './Enhet.ts'
+import { useContext, useMemo } from 'react'
 
+import {
+  AnsattGruppe,
+  isAnsattGjeldendeEnhetEnAv,
+  isAnsattMedlemAvEnAvGrupper,
+  isAnsattTilknyttetEnAvEnheter,
+} from './Ansatt.ts'
+import { Enhet, type EnhetsnummerType } from './Enhet.ts'
 import { TilgangContext, TilgangContextType } from './TilgangContext.ts'
 
 export function useTilgangContext(): TilgangContextType {
   return useContext(TilgangContext)
 }
 
-export interface ExtendedInnloggetAnsatt extends InnloggetAnsatt {
-  /**
-   * Undersøk om innlogget ansatt er medlem av en av de spesifiserte gruppene.
-   */
-  erMedlemAvEnAvGrupper(...grupper: AnsattGruppe[]): boolean
-
-  /**
-   * Undersøk om innlogget ansatt tilhører en av de spesifiserte enhetene.
-   */
-  tilhørerEnAvEnheter(...enhetsnumre: EnhetsnummerType[]): boolean
-
-  /**
-   * Undersøk om gjeldende enhet er en av de spesifiserte enhetene.
-   *
-   * @param enhetsnumre
-   */
-  erGjeldendeEnhetEnAv(...enhetsnumre: EnhetsnummerType[]): boolean
-}
-
-export function useInnloggetAnsatt(): ExtendedInnloggetAnsatt {
+export function useInnloggetAnsatt() {
   const innloggetAnsatt = useTilgangContext().innloggetAnsatt
-
-  const medlemAvGruppe = (gruppe: AnsattGruppe): boolean => innloggetAnsatt.grupper.includes(gruppe)
-  const tilhørerEnhet = (enhetsnummer: EnhetsnummerType): boolean => innloggetAnsatt.enhetsnumre.includes(enhetsnummer)
-
-  return {
-    ...innloggetAnsatt,
-    erMedlemAvEnAvGrupper(...grupper) {
-      return grupper.some(medlemAvGruppe)
-    },
-    tilhørerEnAvEnheter(...enhetsnumre) {
-      return enhetsnumre.some(tilhørerEnhet)
-    },
-    erGjeldendeEnhetEnAv(...enhetsnumre): boolean {
-      return enhetsnumre.some((enhetsnummer) => innloggetAnsatt.gjeldendeEnhet.nummer === enhetsnummer)
-    },
-  }
+  return useMemo(() => {
+    return {
+      ...innloggetAnsatt,
+      isAnsattMedlemAvEnAvGrupper: isAnsattMedlemAvEnAvGrupper(innloggetAnsatt),
+      isAnsattTilknyttetEnAvEnheter: isAnsattTilknyttetEnAvEnheter(innloggetAnsatt),
+      isAnsattGjeldendeEnhetEnAv: isAnsattGjeldendeEnhetEnAv(innloggetAnsatt),
+    }
+  }, [innloggetAnsatt])
 }
 
 export function useIsSaksbehandlerBarnebriller(): boolean {
-  const { erMedlemAvEnAvGrupper } = useInnloggetAnsatt()
-  return erMedlemAvEnAvGrupper(AnsattGruppe.BRILLEADMIN_BRUKERE)
+  const { isAnsattMedlemAvEnAvGrupper } = useInnloggetAnsatt()
+  return isAnsattMedlemAvEnAvGrupper(AnsattGruppe.BRILLEADMIN_BRUKERE)
+}
+
+export function useIsInnloggetAnsattITeamDigiHoT(): boolean {
+  const { isAnsattMedlemAvEnAvGrupper } = useInnloggetAnsatt()
+  return isAnsattMedlemAvEnAvGrupper(AnsattGruppe.TEAMDIGIHOT)
 }
 
 const piloter = {
@@ -61,12 +44,11 @@ const piloter = {
     Enhet.NAV_HJELPEMIDDELSENTRAL_VESTFOLD_OG_TELEMARK,
     Enhet.NAV_HJELPEMIDDELSENTRAL_MØRE_OG_ROMSDAL,
   ],
-} satisfies Record<string, string[]>
+} as const satisfies Record<string, EnhetsnummerType[]>
 
 export type PilotName = keyof typeof piloter
 
 export function useErPilot(name: PilotName): boolean {
-  const { erGjeldendeEnhetEnAv } = useInnloggetAnsatt()
-
-  return erGjeldendeEnhetEnAv(...piloter[name])
+  const { isAnsattGjeldendeEnhetEnAv } = useInnloggetAnsatt()
+  return isAnsattGjeldendeEnhetEnAv(...piloter[name])
 }

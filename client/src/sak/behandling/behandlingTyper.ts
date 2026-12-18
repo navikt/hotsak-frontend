@@ -1,4 +1,3 @@
-import type { OppgaveId } from '../../oppgave/oppgaveTypes.ts'
 import type { UtførtAvId } from '../../tilgang/UtførtAv.ts'
 
 export interface Behandling {
@@ -9,7 +8,7 @@ export interface Behandling {
   utfall?: Behandlingsutfall
   utførtAv?: UtførtAvId
   sakId: string
-  oppgaveId: OppgaveId
+  oppgaveId: string
   opprettet: string
   midlertidigFerdigstiltTidspunkt?: string
   ferdigstiltTidspunkt?: string
@@ -29,9 +28,18 @@ export function isBehandlingFerdigstilt(behandling?: Behandling): behandling is 
   )
 }
 
-export interface LagreBehandlingRequest {
-  oppgaveId: OppgaveId
+export interface OpprettBehandlingRequest {
+  oppgaveId: string
   utfall?: Behandlingsutfall
+}
+
+export type EndreBehandlingRequest = Omit<OpprettBehandlingRequest, 'oppgaveId'>
+
+export interface FerdigstillBehandlingRequest {
+  problemsammendrag?: string
+  postbegrunnelse?: string
+  utleveringMerknad?: string
+  kontaktopplysninger?: string
 }
 
 export type BehandlingsutfallType = VedtaksResultat | Bestillingsresultat | Henleggelsesårsak | OverførtTil

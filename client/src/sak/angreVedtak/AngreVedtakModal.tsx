@@ -1,11 +1,12 @@
 import { InfoCard, Textarea } from '@navikt/ds-react'
-import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
-import { TextContainer } from '../../felleskomponenter/typografi'
-import { useBehandling } from '../behandling/useBehandling'
-import { VedtaksResultat } from '../behandling/behandlingTyper'
-import { useAngreVedtak } from './useAngreVedtak'
 import { useState } from 'react'
+
+import { TextContainer } from '../../felleskomponenter/typografi'
+import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
+import { VedtaksResultat } from '../behandling/behandlingTyper'
+import { useBehandling } from '../behandling/useBehandling'
 import classes from './AngreVedtakModal.module.css'
+import { useAngreVedtak } from './useAngreVedtak'
 
 export function AngreVedtakModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { gjeldendeBehandling } = useBehandling()
@@ -19,7 +20,7 @@ export function AngreVedtakModal({ open, onClose }: { open: boolean; onClose: ()
       setÅrsakError('Du må oppgi en årsak for å angre vedtaket')
       return
     }
-    await angreVedtak({ årsak: årsak.trim() })
+    await angreVedtak.trigger({ årsak: årsak.trim() })
     onClose()
   }
 

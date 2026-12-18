@@ -22,6 +22,16 @@ export function erFagsak(valg: Sakvalg): boolean {
   return valg.sakstype === JournalføringSakstype.FAGSAK && valg.fagsaksystem !== HOTSAK_SYSTEM
 }
 
+export function finnForeslåttSak(saker: SakvalgVisning[], løpenummerSakId?: string): SakvalgVisning | undefined {
+  if (!løpenummerSakId) return undefined
+  return saker.find(
+    (sak) =>
+      sak.valg.sakstype === JournalføringSakstype.FAGSAK &&
+      sak.valg.fagsaksystem === HOTSAK_SYSTEM &&
+      sak.sakId === løpenummerSakId
+  )
+}
+
 export interface SakvalgVisning {
   valg: Sakvalg
   sakId: string

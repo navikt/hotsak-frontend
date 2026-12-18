@@ -1,4 +1,4 @@
-import useSwr from 'swr'
+import useSwr, { mutate } from 'swr'
 
 import { HttpError } from '../../io/HttpError.ts'
 import { useSakId } from '../useSak.ts'
@@ -29,4 +29,9 @@ export function useServiceforespørsel(): UseServiceforespørselResponse {
     ...rest,
     harSvar: data !== undefined,
   }
+}
+
+export function mutateServiceforespørsel(sakId?: string) {
+  if (!sakId) return
+  return mutate(`/api/sak/${sakId}/serviceforesporsel`)
 }

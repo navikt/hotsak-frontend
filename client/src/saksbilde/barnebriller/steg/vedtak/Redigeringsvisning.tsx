@@ -2,6 +2,7 @@ import { Button, Detail, HStack, LocalAlert, VStack } from '@navikt/ds-react'
 import { useEffect } from 'react'
 import { useController, useForm } from 'react-hook-form'
 import useSWRMutation from 'swr/mutation'
+
 import { Brevmal, type Brev } from '../../../../brev/brevTyper.ts'
 import { useMutateBrevPdf } from '../../../../brev/useBrev.ts'
 import { useBrevActions } from '../../../../brev/useBrevActions.ts'
@@ -119,7 +120,7 @@ export function Redigeringsvisning(props: RedigeringsvisningProps) {
       await handleUpdateBrevutkast(values)
     }
     if (!harNotatUtkast) {
-      await sakActions.opprettTotrinnskontroll()
+      await sakActions.opprettTotrinnskontroll.trigger()
     }
   })
 

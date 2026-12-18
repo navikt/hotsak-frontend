@@ -1,15 +1,15 @@
 import { http, HttpResponse, sse } from 'msw'
 
-import { isNotatUtkast } from '../../sak/notat/notatSelectors.ts'
-import { type ArtikkellinjeSak } from '../../sak/sakTypes.ts'
 import {
   Behandling,
   BehandlingerForSak,
   Gjenstående,
   isBehandlingsutfallBestilling,
-  LagreBehandlingRequest,
+  OpprettBehandlingRequest,
   VedtaksResultat,
 } from '../../sak/behandling/behandlingTyper.ts'
+import { isNotatUtkast } from '../../sak/notat/notatSelectors.ts'
+import { type ArtikkellinjeSak } from '../../sak/sakTypes.ts'
 import { type EndreHjelpemiddelRequest } from '../../saksbilde/hjelpemidler/endreHjelpemiddel/endreHjelpemiddelTypes.ts'
 import { Saksstatus, TilgangResultat, TilgangType } from '../../types/types.internal'
 import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
@@ -300,7 +300,7 @@ export const saksbehandlingHandlers: StoreHandlersFactory = ({
       await endreHjelpemiddelStore.endreHjelpemiddel(params.sakId, await request.json())
       return respondNoContent()
     }),
-    http.post<SakParams, LagreBehandlingRequest, Behandling>(
+    http.post<SakParams, OpprettBehandlingRequest, Behandling>(
       '/api/sak/:sakId/behandling',
       async ({ params, request }) => {
         const body = await request.json()
@@ -317,7 +317,7 @@ export const saksbehandlingHandlers: StoreHandlersFactory = ({
         return HttpResponse.json(behandling, { status: 201 })
       }
     ),
-    http.put<BehandlingParams, LagreBehandlingRequest>(
+    http.put<BehandlingParams, OpprettBehandlingRequest>(
       '/api/sak/:sakId/behandling/:behandlingId',
       async ({ params, request }) => {
         await sakStore.lagreBehandling(params.behandlingId, await request.json())

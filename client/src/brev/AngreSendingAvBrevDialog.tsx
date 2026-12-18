@@ -43,14 +43,14 @@ export function AngreSendingAvBrevDialog({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && handleClose()} size="small">
-      <Dialog.Popup closeOnOutsideClick={false} width="500px" aria-label="Angre sending av brev">
+      <Dialog.Popup closeOnOutsideClick={false} width="500px" aria-label="Vil du angre sending av brevet?">
         <Dialog.Header>
-          <Dialog.Title>Angre sending av brev</Dialog.Title>
+          <Dialog.Title>Vil du angre sending av brevet?</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>
           <InlineMessage status="info">
-            Er du sikker på at du vil angre sendingen av dette brevet? Det ligger til distribusjon og vil bli sendt{' '}
-            {distribueresEtter ? `den ${formaterTidsstempel(distribueresEtter)}` : 'neste virkedag kl 08:00'}.
+            Hvis du angrer vil vi stoppe utsending av brevet. Du kan angre sending frem til{' '}
+            {distribueresEtter ? `${formaterTidsstempel(distribueresEtter)}` : 'neste virkedag kl 08:00'}.
           </InlineMessage>
         </Dialog.Body>
         <Dialog.Footer>

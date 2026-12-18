@@ -1,7 +1,6 @@
 import { OppgavehendelseType, OppgavehendelseTypeLabel } from '../oppgave/oppgaveTypes'
 import { SakshendelseType, SakshendelseTypeLabel } from '../sak/sakTypes'
 import type { NavIdent } from '../types/hotlibs'
-import { and, type Predicate } from '../utils/predicate'
 import { isKeyOfObject } from '../utils/type'
 import type { HendelseBase } from './hendelseTypes'
 
@@ -24,7 +23,7 @@ export function selectIsHendelseLest(hendelse: HendelseBase): boolean {
 }
 
 export function selectIsHendelseUlest(hendelse: HendelseBase): boolean {
-  return !selectIsHendelseLest(hendelse)
+  return !hendelse.lest
 }
 
 /**
@@ -42,12 +41,20 @@ export function selectIsHendelseTypeOppgaveNytt(hendelse: HendelseBase): boolean
   return hendelseTypeOppgaveNytt.includes(hendelse.type)
 }
 
+export function isHendelseUtførtAvMedarbeiderSelector(saksbehandlerId: NavIdent) {
+  return (hendelse: HendelseBase) => hendelse.utførtAvId !== saksbehandlerId
+}
+
 /**
  * Opprett predicate for å finne hendelser som saksbehandler skal varsles om.
  */
-export function isHendelseOppgaveNyttForSaksbehandlerSelector(saksbehandlerId: NavIdent): Predicate<HendelseBase> {
-  const predicate = and(selectHasHendelseBeskrivelse, selectIsHendelseUlest, selectIsHendelseTypeOppgaveNytt)
-  return (hendelse) => {
-    return predicate(hendelse) && hendelse.utførtAvId !== saksbehandlerId
-  }
+export function isHendelseOppgaveNyttForSaksbehandlerSelector(saksbehandlerId: NavIdent) {
+  const selectIsHendelseUtførtAvMedarbeider = isHendelseUtførtAvMedarbeiderSelector(saksbehandlerId)
+  const predicates = [
+    selectHasHendelseBeskrivelse,
+    selectIsHendelseUlest,
+    selectIsHendelseTypeOppgaveNytt,
+    selectIsHendelseUtførtAvMedarbeider,
+  ]
+  return (hendelse: HendelseBase) => predicates.every((predicate) => predicate(hendelse))
 }

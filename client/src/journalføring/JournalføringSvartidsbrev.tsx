@@ -36,6 +36,7 @@ import { byggFullHtml, GJELDENDE_STILARK_VERSJON } from '../brev/breveditor/html
 import { transformerPlaceholders } from '../brev/breveditor/transformerPlaceholders'
 import { useBrevmal } from '../brev/brevmaler/useBrevmal'
 import { Målform } from '../brev/brevTyper'
+import { environment } from '../environment'
 import { type Journalføringsoppgave } from '../oppgave/oppgaveTypes'
 import { usePersonContext } from '../personoversikt/PersonContext'
 import { usePerson } from '../personoversikt/usePerson'
@@ -47,6 +48,11 @@ import { type SvartidsbrevValg } from './journalføringTypes'
 import { byggSvartidsbrev, svartidsbrevKreverÅrsak } from './journalføringValg'
 
 const ÅRSAK_MAKSLENGDE = 500
+const ÅRSAK_FORSLAG = [
+  { label: 'Manglende opplysninger', verdi: 'Dette er på grunn av manglende opplysninger.' },
+  { label: 'Stor sakspågang', verdi: 'Dette er på grunn av stor pågang av saker.' },
+  { label: 'Ressursmangel', verdi: 'Dette er på grunn av ressursmangel.' },
+] as const
 
 function formaterMottattDato(dato?: string): string {
   if (!dato) return ''
@@ -75,6 +81,7 @@ export function JournalføringSvartidsbrev({
   const { fodselsnummer } = usePersonContext()
   const { personInfo } = usePerson(fodselsnummer)
   const kreverÅrsak = svartidsbrevKreverÅrsak(antallUker)
+  const valgtForslag = ÅRSAK_FORSLAG.some((forslag) => forslag.verdi === årsak) ? årsak : ''
 
   useEffect(() => {
     onChange?.(sendSvartidsbrev ? { antallUker, målform, årsak } : null)
@@ -113,36 +120,57 @@ export function JournalføringSvartidsbrev({
               <option value={18}>18 uker</option>
             </Select>
             {kreverÅrsak && (
-              <Textarea
-                size="small"
-                label={
-                  <HStack wrap={false} gap="space-8" align="center">
-                    <span>Forklar til bruker hvorfor saken ikke kan behandles i løpet av 1 måned</span>
-                    <HelpText title="Forklaring for hvorfor årsak kreves">
-                      “I svaret til bruker må du forklare hvorfor det vil ta lengre tid enn 1 månedå behandle
-                      henvendelsen. Dette følger av{' '}
-                      <Link
-                        inlineText
-                        href="https://lovdata.no/dokument/NL/lov/1967-02-10/KAPITTEL_3#%C2%A711a"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        forvaltningsloven § 11 a
-                      </Link>
-                      .”
-                    </HelpText>
-                  </HStack>
-                }
-                description="Begrunnelsen blir en del av brevet."
-                maxLength={ÅRSAK_MAKSLENGDE}
-                value={årsak}
-                onChange={(event) => setÅrsak(event.target.value)}
-                error={
-                  visÅrsakFeil && !årsak.trim()
-                    ? 'Du må forklare hvorfor saken ikke kan behandles i løpet av 1 måned'
-                    : undefined
-                }
-              />
+              <>
+                {!environment.isProd && (
+                  <Select
+                    size="small"
+                    label="Årsak til forlenget saksbehandlingstid"
+                    value={valgtForslag}
+                    onChange={(event) => {
+                      if (event.target.value) {
+                        setÅrsak(event.target.value)
+                      }
+                    }}
+                  >
+                    <option value="">Velg forslag til begrunnelse</option>
+                    {ÅRSAK_FORSLAG.map((forslag) => (
+                      <option key={forslag.label} value={forslag.verdi}>
+                        {forslag.label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+                <Textarea
+                  size="small"
+                  label={
+                    <HStack wrap={false} gap="space-8" align="center">
+                      <span>Forklar til bruker hvorfor saken ikke kan behandles i løpet av 1 måned</span>
+                      <HelpText title="Forklaring for hvorfor årsak kreves">
+                        “I svaret til bruker må du forklare hvorfor det vil ta lengre tid enn 1 månedå behandle
+                        henvendelsen. Dette følger av{' '}
+                        <Link
+                          inlineText
+                          href="https://lovdata.no/dokument/NL/lov/1967-02-10/KAPITTEL_3#%C2%A711a"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          forvaltningsloven § 11 a
+                        </Link>
+                        .”
+                      </HelpText>
+                    </HStack>
+                  }
+                  description="Begrunnelsen blir en del av brevet."
+                  maxLength={ÅRSAK_MAKSLENGDE}
+                  value={årsak}
+                  onChange={(event) => setÅrsak(event.target.value)}
+                  error={
+                    visÅrsakFeil && !årsak.trim()
+                      ? 'Du må forklare hvorfor saken ikke kan behandles i løpet av 1 måned'
+                      : undefined
+                  }
+                />
+              </>
             )}
             <div>
               <Button type="button" size="xsmall" variant="tertiary" onClick={() => setVisForhåndsvisning(true)}>

@@ -1,18 +1,23 @@
 import { useMemo } from 'react'
-import { IBesvarelse } from './Besvarelse'
-import { ISpørreundersøkelse, SpørreundersøkelseId, spørreundersøkelser } from './spørreundersøkelser'
+import { useInnloggetAnsatt } from '../tilgang/useTilgang'
+import type { IBesvarelse } from './Besvarelse'
+import { type ISpørreundersøkelse, type SpørreundersøkelseId, spørreundersøkelser } from './spørreundersøkelser'
 
 export function useSpørreundersøkelse(spørreundersøkelseId: SpørreundersøkelseId): {
   spørreundersøkelse: ISpørreundersøkelse
   defaultValues: IBesvarelse
 } {
+  const { gjeldendeEnhet } = useInnloggetAnsatt()
+  const enhetsnummer = gjeldendeEnhet.nummer
+
   return useMemo(() => {
-    const spørreundersøkelse: ISpørreundersøkelse = spørreundersøkelser[spørreundersøkelseId]
+    const skjema = spørreundersøkelser[spørreundersøkelseId]
+    const spørreundersøkelse = typeof skjema === 'function' ? skjema(enhetsnummer) : skjema
     return {
       spørreundersøkelse,
       defaultValues: spørreundersøkelse.spørsmål.reduce<IBesvarelse>((defaultValues) => {
         return defaultValues
       }, {}),
     }
-  }, [spørreundersøkelseId])
+  }, [enhetsnummer, spørreundersøkelseId])
 }

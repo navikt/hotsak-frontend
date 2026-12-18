@@ -4,9 +4,7 @@ import { fyllPlaceholder, opprettVedtaksbrev, settBehandlingsresultat, åpneSakS
 
 const SAK_UTEN_UTBETALINGER = 'Tilskudd uten tidligere utbetalinger'
 
-async function sendTilGodkjenning(page: Page) {
-  await åpneSakSomMatcher(page, SAK_UTEN_UTBETALINGER)
-  await settBehandlingsresultat(page, 'Innvilget')
+async function ferdigstillVedtaksbrev(page: Page) {
   await opprettVedtaksbrev(page)
   await page.getByRole('button', { name: /Ferdigstill utkast/i }).waitFor({ state: 'visible', timeout: 10_000 })
   await page.getByRole('button', { name: /Ferdigstill utkast/i }).click()
@@ -16,6 +14,12 @@ async function sendTilGodkjenning(page: Page) {
     'Vilkårene er oppfylt.'
   )
   await page.getByRole('button', { name: /^Rediger$/i }).waitFor({ state: 'visible', timeout: 10_000 })
+}
+
+async function sendTilGodkjenning(page: Page) {
+  await åpneSakSomMatcher(page, SAK_UTEN_UTBETALINGER)
+  await settBehandlingsresultat(page, 'Innvilget')
+  await ferdigstillVedtaksbrev(page)
 
   await page.getByRole('button', { name: 'Send til godkjenning' }).click()
   const modal = page.getByRole('dialog', { name: 'Vil du innvilge og sende til godkjenning?' })
@@ -27,7 +31,7 @@ async function sendTilGodkjenning(page: Page) {
 }
 
 async function åpneGodkjenningSomAnnenSaksbehandler(page: Page) {
-  await page.getByTestId('select-bytt-bruker').selectOption({ label: 'Vurderer Vilkårsen' })
+  await page.getByLabel('Innlogget saksbehandler').selectOption({ label: 'Vurderer Vilkårsen' })
   await page.getByRole('link', { name: /Enhetens oppgaver/i }).click()
   const rad = page.getByRole('row').filter({ hasText: 'Godkjenne vedtak' }).filter({ hasText: SAK_UTEN_UTBETALINGER })
   await rad.getByRole('button', { name: /Ta oppgaven/i }).click()
@@ -54,6 +58,7 @@ test.describe('Tilskudd', () => {
     await expect(page.getByText(/Vi fant ikke kontonummer til Vilde Verge/)).toBeVisible()
 
     await settBehandlingsresultat(page, 'Innvilget')
+    await ferdigstillVedtaksbrev(page)
     await page.getByRole('button', { name: 'Send til godkjenning' }).click()
 
     await expect(page.getByRole('dialog', { name: 'Mangler kontonummer' })).toBeVisible()

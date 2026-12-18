@@ -37,7 +37,7 @@ export function useSakHotkeys({
         onVisModal('UGYLDIG_SNARVEI')
         return
       }
-      await lagreBehandling({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
+      await lagreBehandling.trigger({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
       const oppdatert = await mutateBehandling()
       onVisModal(velgModal({ behandling: oppdatert?.behandlinger[0], manglerIOebs, manglerKontonummer, harTilskudd }))
     },

@@ -1,6 +1,6 @@
+import { isFuture, subHours } from 'date-fns'
 import Dexie, { Table } from 'dexie'
 
-import { isFuture, subHours } from 'date-fns'
 import { calculateOffset, calculateTotalPages } from '../../felleskomponenter/Page.ts'
 import type { Oppgavekommentar } from '../../oppgave/kommentar/useOppgavekommentarer.ts'
 import {
@@ -17,7 +17,6 @@ import { type EndreOppgaveRequest, type PatchOppgaveRequest } from '../../oppgav
 import type { KodeTerm } from '../../types/core.ts'
 import { type Saksbehandler, Sakstype, SøknadslinjeType } from '../../types/types.internal.ts'
 import { compareBy } from '../../utils/array.ts'
-import { select } from '../../utils/select.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { JournalpostStore } from './JournalpostStore.ts'
 import { KodeverkStore } from './KodeverkStore.ts'
@@ -165,7 +164,7 @@ export class OppgaveStore extends Dexie {
 
   async opprettTotrinnsoppgave(
     forrige: Oppgave,
-    oppgavetype: Oppgavetype.GODKJENNE_VEDTAK | Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK,
+    oppgavetype: typeof Oppgavetype.GODKJENNE_VEDTAK | typeof Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK,
     saksbehandlerId: string,
     tildeltSaksbehandler?: Saksbehandler
   ): Promise<OppgaveId> {
@@ -335,7 +334,7 @@ export class OppgaveStore extends Dexie {
             break
         }
         const direction = request.sorteringsrekkefølge ?? 'none'
-        const comparator = compareBy<Oppgave>(direction, select(key))
+        const comparator = compareBy<Oppgave>(direction, (oppgave) => oppgave[key])
         return comparator(a, b)
       })
 

@@ -17,6 +17,7 @@ import {
 } from '../../brev/brevTyper.ts'
 import { Journalposttype } from '../../dokument/dokumentTypes.ts'
 import { type JournalføringRequest } from '../../journalføring/journalføringTypes.ts'
+import { type OppgaveId } from '../../oppgave/oppgaveTypes.ts'
 import { type Saksoversikt } from '../../personoversikt/saksoversiktTypes.ts'
 import {
   type Behandling,
@@ -41,6 +42,7 @@ import {
   Sakstype,
   StegType,
   SøknadslinjeType,
+  type Tilskuddsak,
   type Totrinnskontroll,
   type TotrinnskontrollData,
   TotrinnskontrollVurdering,
@@ -49,6 +51,7 @@ import {
   VilkårsResultat,
   type VurderVilkårRequest,
 } from '../../types/types.internal'
+import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { enheter } from './enheter.ts'
 import { nesteArbeidsdagKlokkenÅtte, nåIso } from './felles.ts'
@@ -292,9 +295,30 @@ export class SakStore extends Dexie {
         ...gjeldendeBehandling,
         utfallLåst: [UtfallLåst.FERDIGSTILT],
         ferdigstiltTidspunkt: nåIso(),
-        utførtAv: saksbehandler.id,
+        utførtAv: gjeldendeBehandling.utførtAv ?? saksbehandler.id,
       })
     }
+  }
+
+  async midlertidigFerdigstillBehandlingForSak(sakId: string) {
+    const [gjeldendeBehandling] = await this.hentBehandlinger(sakId)
+    if (!gjeldendeBehandling) return
+    await this.behandlinger.update(gjeldendeBehandling.behandlingId, {
+      utfallLåst: [...gjeldendeBehandling.utfallLåst, UtfallLåst.MIDLERTIDIG_FERDIGSTILT],
+      midlertidigFerdigstiltTidspunkt: nåIso(),
+      utførtAv: Saksbehandlere.innlogget().id,
+    })
+  }
+
+  async låsOppBehandlingForSak(sakId: string, oppgaveId: OppgaveId) {
+    const [gjeldendeBehandling] = await this.hentBehandlinger(sakId)
+    if (!gjeldendeBehandling) return
+    await this.behandlinger.update(gjeldendeBehandling.behandlingId, {
+      utfallLåst: gjeldendeBehandling.utfallLåst.filter((lås) => lås !== UtfallLåst.MIDLERTIDIG_FERDIGSTILT),
+      midlertidigFerdigstiltTidspunkt: undefined,
+      utførtAv: undefined,
+      oppgaveId,
+    })
   }
 
   async lagreHendelse(sakId: string, hendelse: string, detaljer?: string) {
@@ -320,7 +344,7 @@ export class SakStore extends Dexie {
     return this.hendelser.where('sakId').equals(sakId).toArray()
   }
 
-  async tildel(sakId: string): Promise<204 | 404 | 409> {
+  async tildel(sakId: string, saksstatus = Saksstatus.TILDELT_SAKSBEHANDLER): Promise<204 | 404 | 409> {
     const sak = await this.hent(sakId)
     if (!sak) {
       return 404
@@ -330,7 +354,7 @@ export class SakStore extends Dexie {
 
     this.transaction('rw', this.saker, this.hendelser, () => {
       this.oppdaterSak(sak.sakId, {
-        saksstatus: Saksstatus.TILDELT_SAKSBEHANDLER,
+        saksstatus,
       })
       this.lagreHendelse(sak.sakId, 'Saksbehandler har tatt saken', undefined)
     })
@@ -338,7 +362,7 @@ export class SakStore extends Dexie {
     return 204
   }
 
-  async fjernTildeling(sakId: string) {
+  async fjernTildeling(sakId: string, saksstatus = Saksstatus.AVVENTER_SAKSBEHANDLER) {
     const sak = await this.hent(sakId)
     if (!sak) {
       return false
@@ -346,7 +370,7 @@ export class SakStore extends Dexie {
 
     this.transaction('rw', this.saker, this.hendelser, () => {
       this.oppdaterSak(sak.sakId, {
-        saksstatus: Saksstatus.AVVENTER_SAKSBEHANDLER,
+        saksstatus,
       })
       this.lagreHendelse(sak.sakId, 'Saksbehandler er meldt av saken')
     })
@@ -443,44 +467,70 @@ export class SakStore extends Dexie {
   }
 
   async sendTilGodkjenning(sakId: string) {
-    const saksbehandler = Saksbehandlere.innlogget()
+    const sak = await this.saker.get(sakId)
     const totrinnskontroll: Totrinnskontroll = {
-      saksbehandler,
-      opprettet: new Date().toISOString(),
+      saksbehandler: Saksbehandlere.innlogget(),
+      opprettet: nåIso(),
     }
 
     return this.transaction('rw', this.saker, this.hendelser, () => {
-      this.oppdaterSak<LagretBarnebrillesak>(sakId, {
-        steg: StegType.GODKJENNE,
-        saksstatus: Saksstatus.AVVENTER_GODKJENNER,
-        totrinnskontroll,
-      })
+      if (erLagretBarnebrillesak(sak)) {
+        this.oppdaterSak<LagretBarnebrillesak>(sakId, {
+          steg: StegType.GODKJENNE,
+          saksstatus: Saksstatus.AVVENTER_GODKJENNER,
+          totrinnskontroll,
+        })
+      } else {
+        this.oppdaterSak<InsertHjelpemiddelsak>(sakId, {
+          saksstatus: Saksstatus.AVVENTER_GODKJENNER,
+          totrinnskontroll,
+        })
+      }
       this.lagreHendelse(sakId, 'Sak sendt til godkjenning')
     })
   }
 
   async ferdigstillTotrinnskontroll(sakId: string, { resultat, begrunnelse }: TotrinnskontrollData) {
     const sak = await this.hent(sakId)
-    if (!erLagretBarnebrillesak(sak)) {
-      return Promise.reject('Bare støtte for totrinnskontroll av barnebrillesaker pt.')
-    }
-
-    const lagretTotrinnskontroll = sak.totrinnskontroll
-    if (!lagretTotrinnskontroll) {
+    const lagretTotrinnskontroll = (sak as Barnebrillesak | Tilskuddsak | undefined)?.totrinnskontroll
+    if (!sak || !lagretTotrinnskontroll) {
       return
     }
 
     const godkjenner = Saksbehandlere.innlogget()
+    const totrinnskontroll: Totrinnskontroll = {
+      ...lagretTotrinnskontroll,
+      godkjenner,
+      resultat: resultat || undefined,
+      begrunnelse,
+    }
+
+    if (erTilskuddsak(sak)) {
+      if (resultat === TotrinnskontrollVurdering.GODKJENT) {
+        await this.oppdaterSak<InsertHjelpemiddelsak>(sakId, {
+          totrinnskontroll: { ...totrinnskontroll, godkjent: nåIso() },
+        })
+        const [behandling] = await this.hentBehandlinger(sakId)
+        await this.fattVedtak(sakId, Saksstatus.FERDIGBEHANDLET, behandling?.utfall?.utfall as VedtaksResultat)
+        await this.ferdigstillBehandlingForSak(sakId)
+        await this.lagreHendelse(sakId, 'Vedtak godkjent')
+      } else {
+        await this.oppdaterSak<InsertHjelpemiddelsak>(sakId, {
+          saksstatus: Saksstatus.TILDELT_SAKSBEHANDLER,
+          totrinnskontroll,
+        })
+        await this.lagreHendelse(sakId, 'Sak returnert til saksbehandler')
+      }
+      return
+    }
+
+    if (!erLagretBarnebrillesak(sak)) {
+      return Promise.reject('Totrinnskontroll støttes bare for barnebriller og tilskudd')
+    }
+
     return this.transaction('rw', this.saker, this.hendelser, () => {
       const nå = nåIso()
       if (resultat === TotrinnskontrollVurdering.GODKJENT) {
-        const totrinnskontroll: Totrinnskontroll = {
-          ...lagretTotrinnskontroll,
-          godkjenner,
-          resultat,
-          begrunnelse,
-          godkjent: nå,
-        }
         this.oppdaterSak<LagretBarnebrillesak>(sak.sakId, {
           steg: StegType.FERDIG_BEHANDLET,
           saksstatus: Saksstatus.FERDIGBEHANDLET,
@@ -494,18 +544,12 @@ export class SakStore extends Dexie {
             saksbehandlerNavn: godkjenner.navn, // fixme -> i virkeligheten er dette første saksbehandler, ikke godkjenner
             søknadId: '',
           },
-          totrinnskontroll,
+          totrinnskontroll: { ...totrinnskontroll, godkjent: nå },
         })
         this.lagreHendelse(sakId, 'Vedtak fattet')
       }
 
       if (resultat === TotrinnskontrollVurdering.RETURNERT) {
-        const totrinnskontroll: Totrinnskontroll = {
-          ...lagretTotrinnskontroll,
-          godkjenner,
-          resultat,
-          begrunnelse,
-        }
         this.oppdaterSak<LagretBarnebrillesak>(sak.sakId, {
           steg: StegType.REVURDERE,
           saksstatus: Saksstatus.TILDELT_SAKSBEHANDLER,

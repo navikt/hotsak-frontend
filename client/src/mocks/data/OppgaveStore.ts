@@ -15,7 +15,7 @@ import {
 } from '../../oppgave/oppgaveTypes.ts'
 import { type EndreOppgaveRequest, type PatchOppgaveRequest } from '../../oppgave/useOppgaveActions.ts'
 import type { KodeTerm } from '../../types/core.ts'
-import { Sakstype, SøknadslinjeType } from '../../types/types.internal.ts'
+import { type Saksbehandler, Sakstype, SøknadslinjeType } from '../../types/types.internal.ts'
 import { compareBy } from '../../utils/array.ts'
 import { select } from '../../utils/select.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
@@ -160,6 +160,30 @@ export class OppgaveStore extends Dexie {
       statuskategori: Statuskategori.AVSLUTTET,
       oppgavestatus: Oppgavestatus.FERDIGSTILT,
       ferdigstiltTidspunkt: new Date().toISOString(),
+    })
+  }
+
+  async opprettTotrinnsoppgave(
+    forrige: Oppgave,
+    oppgavetype: Oppgavetype.GODKJENNE_VEDTAK | Oppgavetype.BEHANDLE_UNDERKJENT_VEDTAK,
+    saksbehandlerId: string,
+    tildeltSaksbehandler?: Saksbehandler
+  ): Promise<OppgaveId> {
+    const nå = new Date().toISOString()
+    return this.lagreOppgave({
+      ...forrige,
+      oppgaveId: String(Date.now()),
+      versjon: 1,
+      oppgavestatus: tildeltSaksbehandler ? Oppgavestatus.UNDER_BEHANDLING : Oppgavestatus.OPPRETTET,
+      statuskategori: Statuskategori.ÅPEN,
+      kategorisering: { ...forrige.kategorisering, oppgavetype },
+      tildeltSaksbehandler,
+      totrinnskontroll: { saksbehandlerId },
+      aktivDato: nå,
+      opprettetTidspunkt: nå,
+      endretTidspunkt: nå,
+      ferdigstiltTidspunkt: undefined,
+      isPåVent: false,
     })
   }
 

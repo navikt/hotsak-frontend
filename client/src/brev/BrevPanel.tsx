@@ -5,6 +5,7 @@ import { useToast } from '../felleskomponenter/toast/useToast.ts'
 import { Tekst, TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Saksbehandlingsoppgave } from '../oppgave/oppgaveTypes.ts'
 import { useOppgaveregler } from '../oppgave/useOppgaveregler.ts'
+import { useSaksregler } from '../saksregler/useSaksregler.ts'
 import { usePerson } from '../personoversikt/usePerson.ts'
 import { useBehandling } from '../sak/behandling/useBehandling.ts'
 import { useSak } from '../saksbilde/useSak.ts'
@@ -38,7 +39,8 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const { sak } = useSak()
   const { erIkkeProd } = useMiljø()
   const { gjeldendeBehandling } = useBehandling()
-  const { oppgaveErAvsluttet, oppgaveErUnderBehandlingAvInnloggetAnsatt } = useOppgaveregler(oppgave)
+  const { oppgaveErAvsluttet } = useOppgaveregler(oppgave)
+  const { kanBehandleSak } = useSaksregler()
   const [valgtBrevId, setValgtBrevId] = useState<string | null | undefined>(initialBrevId)
   const [sendBrevDialogOpen, setSendBrevDialogOpen] = useState(false)
   const [slettBrevModalOpen, setSlettBrevModalOpen] = useState(false)
@@ -70,7 +72,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
   const harGyldigDistribusjonstidspunkt = Number.isFinite(distribusjonstidspunkt)
   const gyldigDistribueresEtter = harGyldigDistribusjonstidspunkt ? underveisbrevDistribueresEtter : undefined
 
-  const kanAngreBrev = valgtBrev?.kanAngreBrev && !oppgaveErAvsluttet && oppgaveErUnderBehandlingAvInnloggetAnsatt
+  const kanAngreBrev = valgtBrev?.kanAngreBrev && !oppgaveErAvsluttet && kanBehandleSak
   const { data: brevmottakere } = useBrevmottakere(valgtBrev?.brevId)
   const formidlerMottaker = brevmottakere && brevmottakere.brevmottakere?.find((m) => m.mottakertype === 'FORMIDLER')
   const innhentingsbrevManglerFormidler = erInnhentingsbrev && !formidlerMottaker
@@ -90,7 +92,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
     !harAktivDistribusjon &&
     !oppgaveErAvsluttet &&
     [Brevstatus.UTKAST, Brevstatus.FERDIGSTILT].some((status) => status === valgtBrev.brevstatus) &&
-    oppgaveErUnderBehandlingAvInnloggetAnsatt
+    kanBehandleSak
 
   const sendesMedBehandling = valgtBrev?.brevmal === Brevmal.BREVEDITOR_VEDTAKSBREV
   const brevUtenVedtak = valgtBrev?.brevmal !== undefined && isBreveditorbrevUtenVedtak(valgtBrev.brevmal)
@@ -244,7 +246,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
             valgtBrevId={aktivtBrevId}
             onVelgBrev={handleVelgBrev}
             handlinger={handlinger}
-            oppgaveErUnderBehandlingAvInnloggetAnsatt={oppgaveErUnderBehandlingAvInnloggetAnsatt}
+            oppgaveErUnderBehandlingAvInnloggetAnsatt={kanBehandleSak}
             innstillingerÅpen={innstillingerÅpen}
             onToggleInnstillinger={() => setInnstillingerÅpen(!innstillingerÅpen)}
             flereMottakere={(brevmottakere?.brevmottakere?.length ?? 0) > 1}

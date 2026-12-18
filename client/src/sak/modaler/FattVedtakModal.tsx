@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import { useBrevForSak } from '../../brev/useBrev.ts'
 import { useToast } from '../../felleskomponenter/toast/useToast.ts'
 import { Tekst } from '../../felleskomponenter/typografi.tsx'
-import { usePerson } from '../../personoversikt/usePerson.ts'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog.tsx'
 import { Sak } from '../../types/types.internal.ts'
 import { assertNever } from '../../utils/type.ts'
@@ -13,8 +12,8 @@ import { VedtakForm, VedtakFormHandle } from '../felles/VedtakForm.tsx'
 import { VedtaksResultat } from '../behandling/behandlingTyper.ts'
 import { useBehandlingActions } from '../behandling/useBehandlingActions.ts'
 import { useClosePanel } from '../paneler/usePanelHooks.ts'
-import classes from './FattVedtakModal.module.css'
 import { useSaksregler } from '../../saksregler/useSaksregler.ts'
+import { BrevutsendingInfo } from './BrevutsendingInfo.tsx'
 
 export interface FattVedtakModalProps {
   open: boolean
@@ -30,8 +29,6 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
   const vedtakFormRef = useRef<VedtakFormHandle>(null)
   const problemsammendragRef = useRef<HTMLTextAreaElement>(null)
   const closePanel = useClosePanel('brevpanel')
-  const { personInfo } = usePerson(sak.bruker.fnr)
-  const vergemål = personInfo?.vergemål || []
 
   const erAvslag = vedtaksresultat === VedtaksResultat.AVSLÅTT
   const erDelvisInnvilget = vedtaksresultat === VedtaksResultat.DELVIS_INNVILGET
@@ -122,18 +119,7 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
               </InfoCard.Content>
             </InfoCard>
           )}
-          {harVedtaksbrev && (
-            <InfoCard data-color="info" size="small">
-              <InfoCard.Header>
-                <InfoCard.Title>
-                  Du er i ferd med å sende ut et brev til bruker{vergemål.length > 0 ? ' og verge' : ''}
-                </InfoCard.Title>
-              </InfoCard.Header>
-              <InfoCard.Content>
-                <Tekst>Brevet vil bli sendt ut neste virkedag. Innbygger vil da få varsel om vedtaksresultatet.</Tekst>
-              </InfoCard.Content>
-            </InfoCard>
-          )}
+          <BrevutsendingInfo sak={sak} />
           <Tekst spacing>
             {`Når du går videre blir det opprettet en serviceforespørsel (SF) i OeBS.
             ${!harVedtaksbrev ? ' Innbygger får varsel om vedtaksresultatet neste virkedag.' : ''}`}
@@ -151,16 +137,7 @@ export function FattVedtakModal({ open, onClose, sak, vedtaksresultat }: FattVed
           )}
         </VStack>
       )}
-      {erAvslag && (
-        <VStack gap="space-16">
-          <InfoCard size="small" className={classes.alertSpacing}>
-            <InfoCard.Content>
-              Du er i ferd med å sende ut et brev til bruker{vergemål.length > 0 ? ' og verge' : ''}. Brevet vil bli
-              sendt ut neste virkedag. Innbygger vil da få varsel om vedtaksresultatet.
-            </InfoCard.Content>
-          </InfoCard>
-        </VStack>
-      )}
+      {erAvslag && <BrevutsendingInfo sak={sak} />}
     </BekreftelsesDialog>
   )
 }

@@ -15,6 +15,7 @@ import Hjelpemidler from './behovsmelding/Hjelpemidler.tsx'
 import { Pengestøtte } from './behovsmelding/pengestøtte/Pengestøtte.tsx'
 import { Signatur } from './behovsmelding/signatur/Signatur.tsx'
 import { Vilkår } from './behovsmelding/Vilkår.tsx'
+import { SøktForTidligVarsel } from './utbetalinger/SøktForTidligVarsel.tsx'
 import classes from './BehovsmeldingsPanel.module.css'
 import { useClosePanel } from './paneler/usePanelHooks.ts'
 
@@ -42,6 +43,7 @@ export function BehovsmeldingsPanel({ sak, behovsmelding }: { sak: Sak; behovsme
         </HStack>
 
         <VStack gap="space-16" paddingInline="space-4">
+          <SøktForTidligVarsel />
           {behovsmelding?.levering?.hast && <Hast hast={behovsmelding.levering.hast} />}
           {behovsmelding.saksbehandlingvarsel.length > 0 && <Varsler varsler={behovsmelding.saksbehandlingvarsel} />}
           <section className={classes.panel}>

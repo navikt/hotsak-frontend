@@ -6,12 +6,14 @@ import {
   type FinnOppgaverResponse,
   type OppgaveId,
   type OppgaveMapperResponse,
+  Oppgavetype,
 } from '../../oppgave/oppgaveTypes.ts'
 import { type EndreOppgaveRequest, type PatchOppgaveRequest } from '../../oppgave/useOppgaveActions.ts'
 import { type Oppgavebehandlere } from '../../oppgave/useOppgavebehandlere.ts'
 import { type StoreHandlersFactory } from '../data'
+import { Saksstatus } from '../../types/types.internal.ts'
 import { Saksbehandlere } from '../data/Saksbehandlere.ts'
-import { delay, respondNoContent, respondNotFound } from './response.ts'
+import { delay, respondForbidden, respondNoContent, respondNotFound } from './response.ts'
 
 export interface OppgaveParams {
   oppgaveId: OppgaveId
@@ -138,17 +140,38 @@ export const oppgaveHandlers: StoreHandlersFactory = ({ oppgaveStore, sakStore }
   }),
 
   http.post<OppgaveParams>(`/api/oppgaver/:oppgaveId/tildeling`, async ({ params }) => {
-    const { oppgaveId } = params
-    await oppgaveStore.tildel(oppgaveId)
-    await sakStore.tildel(oppgaveId)
+    const oppgave = await oppgaveStore.hent(params.oppgaveId)
+    if (!oppgave) {
+      return respondNotFound()
+    }
+    const erGodkjenning = oppgave.kategorisering.oppgavetype === Oppgavetype.GODKJENNE_VEDTAK
+    if (erGodkjenning && oppgave.totrinnskontroll?.saksbehandlerId === Saksbehandlere.innlogget().id) {
+      return respondForbidden()
+    }
+    await oppgaveStore.tildel(oppgave.oppgaveId)
+    if (oppgave.sakId) {
+      await sakStore.tildel(
+        oppgave.sakId,
+        erGodkjenning ? Saksstatus.TILDELT_GODKJENNER : Saksstatus.TILDELT_SAKSBEHANDLER
+      )
+    }
     await delay(200)
     return respondNoContent()
   }),
 
   http.delete<OppgaveParams>(`/api/oppgaver/:oppgaveId/tildeling`, async ({ params }) => {
-    const { oppgaveId } = params
-    await oppgaveStore.fjernTildeling(oppgaveId)
-    await sakStore.fjernTildeling(oppgaveId)
+    const oppgave = await oppgaveStore.hent(params.oppgaveId)
+    if (!oppgave) {
+      return respondNotFound()
+    }
+    await oppgaveStore.fjernTildeling(oppgave.oppgaveId)
+    if (oppgave.sakId) {
+      const erGodkjenning = oppgave.kategorisering.oppgavetype === Oppgavetype.GODKJENNE_VEDTAK
+      await sakStore.fjernTildeling(
+        oppgave.sakId,
+        erGodkjenning ? Saksstatus.AVVENTER_GODKJENNER : Saksstatus.AVVENTER_SAKSBEHANDLER
+      )
+    }
     await delay(200)
     return respondNoContent()
   }),

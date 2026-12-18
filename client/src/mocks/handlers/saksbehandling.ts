@@ -12,12 +12,14 @@ import {
 } from '../../sak/behandling/behandlingTyper.ts'
 import { type EndreHjelpemiddelRequest } from '../../saksbilde/hjelpemidler/endreHjelpemiddel/endreHjelpemiddelTypes.ts'
 import { Saksstatus, TilgangResultat, TilgangType } from '../../types/types.internal'
+import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
 import { associateBy } from '../../utils/array.ts'
 import { type StoreHandlersFactory } from '../data'
 import { hentJournalførteNotater } from '../data/journalførteNotater'
 import { erLagretBarnebrillesak, erLagretHjelpemiddelsak } from '../data/lagSak.ts'
 import { Saksbehandlere } from '../data/Saksbehandlere.ts'
 import { BehandlingParams, type SakParams } from './params'
+import { sendTilGodkjenning } from './totrinnskontroll.ts'
 import {
   delay,
   respondForbidden,
@@ -72,7 +74,9 @@ export const saksbehandlingHandlers: StoreHandlersFactory = ({
 
       if (erLagretHjelpemiddelsak(sak)) {
         return HttpResponse.json({
-          kanTildeles: sak.saksstatus === Saksstatus.AVVENTER_SAKSBEHANDLER,
+          kanTildeles:
+            sak.saksstatus === Saksstatus.AVVENTER_SAKSBEHANDLER ||
+            (erTilskuddsak(sak) && sak.saksstatus === Saksstatus.AVVENTER_GODKJENNER),
           data: sak,
           tilganger,
         })
@@ -326,6 +330,12 @@ export const saksbehandlingHandlers: StoreHandlersFactory = ({
 
       const behandlingerForSak = await sakStore.hentBehandlinger(sakId)
       const gjeldendeBehandling = behandlingerForSak[0]!
+
+      if (gjeldendeBehandling.utfall?.type === 'VEDTAK' && erTilskuddsak(await sakStore.hent(sakId))) {
+        await sakStore.midlertidigFerdigstillBehandlingForSak(sakId)
+        await sendTilGodkjenning({ sakStore, oppgaveStore }, sakId, gjeldendeBehandling.oppgaveId)
+        return respondNoContent()
+      }
 
       const vedtaksResultat = gjeldendeBehandling.utfall?.utfall as VedtaksResultat
       await oppgaveStore.ferdigstillOppgave(gjeldendeBehandling!.oppgaveId)

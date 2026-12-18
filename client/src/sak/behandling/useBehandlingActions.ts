@@ -101,6 +101,7 @@ export function useBehandlingActions() {
           { versjon }
         )
         await Promise.all([mutateBehandling(), mutateOppgaveOgSak(), mutateBrevForSak(sakId!), mutateNotater(sakId!)])
+        return true
       })
     },
     state,

@@ -10,6 +10,7 @@ export function useOppgaverPerSak(brukerId?: string) {
           brukerId,
           statuskategori: Statuskategori.ÅPEN,
           oppgavetype: [Oppgavetype.BEHANDLE_SAK],
+          alleFagsystemer: true,
           pageNumber: 1,
           pageSize: 1000,
         }

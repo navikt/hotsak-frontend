@@ -190,7 +190,7 @@ describe('KobleTilSakKort', () => {
     expect(onChange).toHaveBeenCalledWith({ sakstype: Sakstype.GENERELL_SAK })
   })
 
-  it('søker alle åpne behandle-sak-oppgaver for fødselsnummeret uten sak-ID-filter', async () => {
+  it('søker alle åpne behandle-sak-oppgaver for fødselsnummeret i alle fagsystemer uten sak-ID-filter', async () => {
     const requests: FinnOppgaverRequest[] = []
     const oppgaver = [
       lagBehandleSakOppgave('oppgave-9901', '9901', 'Oppgave for sak 9901'),
@@ -218,6 +218,7 @@ describe('KobleTilSakKort', () => {
           brukerId: '01010199999',
           statuskategori: Statuskategori.ÅPEN,
           oppgavetype: [Oppgavetype.BEHANDLE_SAK],
+          alleFagsystemer: true,
           pageNumber: 1,
           pageSize: 1000,
         },

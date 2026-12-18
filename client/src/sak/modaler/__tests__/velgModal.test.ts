@@ -50,10 +50,25 @@ describe('velgModal', () => {
     )
   })
 
-  test('sperrer innvilgelse når bruker mangler i OeBS eller mottaker mangler kontonummer', () => {
+  test('sperrer innvilgelse når bruker mangler i OeBS', () => {
     const behandling = lagBehandling(innvilget, [Gjenstående.BREV_MANGLER])
     expect(velg({ behandling, manglerIOebs: true, manglerKontonummer: true })).toBe('BRUKER_MANGLER_I_OEBS')
-    expect(velg({ behandling, manglerKontonummer: true })).toBe('KONTONUMMER_MANGLER')
+  })
+
+  test('sperrer innvilgelse av tilskudd når mottaker mangler kontonummer', () => {
+    expect(velg({ behandling: lagBehandling(innvilget), harTilskudd: true, manglerKontonummer: true })).toBe(
+      'KONTONUMMER_MANGLER'
+    )
+    expect(velg({ behandling: lagBehandling(avslått), harTilskudd: true, manglerKontonummer: true })).toBe(
+      'SEND_TIL_GODKJENNING'
+    )
+    expect(
+      velg({
+        behandling: lagBehandling(innvilget, [Gjenstående.BREV_MANGLER]),
+        harTilskudd: true,
+        manglerKontonummer: true,
+      })
+    ).toBe('BREV_MANGLER')
   })
 
   test('sperrer ikke avslag eller henleggelse når bruker mangler i OeBS', () => {

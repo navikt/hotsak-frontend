@@ -4,6 +4,7 @@ import {
   DatePicker,
   type DateValidationT,
   Dialog,
+  InlineMessage,
   Radio,
   RadioGroup,
   Textarea,
@@ -100,6 +101,11 @@ export function SendBrevDialog({
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="space-8">
+            {!erSvartidsbrev && (
+              <InlineMessage status="info" size="small">
+                Førsteside for brevet for innhenting av opplysninger genereres automatisk når brevet sendes.
+              </InlineMessage>
+            )}
             <Tekst>
               {`${!erSvartidsbrev ? 'Når brevet sendes kan du velge å fortsette behandling av saken, eller å sette den på vent. ' : ''}
               Brevet sendes neste virkdag, kl. 08:00.`}

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { Journalstatus } from '../dokument/dokumentTypes.ts'
-import { environment } from '../environment.ts'
 import { SelectController } from '../felleskomponenter/skjema/SelectController.tsx'
 import { TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Journalføringsoppgave } from '../oppgave/oppgaveTypes.ts'
@@ -57,7 +56,7 @@ export function JournalføringSkjema({
   erBarnebrilleSøknad,
   standardverdier,
 }: JournalføringSkjemaProps) {
-  const { sakId: løpenummerSakId } = useLøpenummer(environment.isProd ? undefined : journalpost.referansenummer)
+  const { sakId: løpenummerSakId } = useLøpenummer(journalpost.referansenummer)
   const [valgtSakType, setValgtSakType] = useState<'ny' | 'eksisterende' | null>(null)
   const sakType = valgtSakType ?? (løpenummerSakId ? 'eksisterende' : 'ny')
   const [manueltValgtSak, setManueltValgtSak] = useState<Sakvalg | null>(null)

@@ -1,7 +1,6 @@
 import { Box, Button, InfoCard, VStack } from '@navikt/ds-react'
 import { type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 
-import { environment } from '../environment.ts'
 import { useToast } from '../felleskomponenter/toast/useToast.ts'
 import { Tekst, TextContainer } from '../felleskomponenter/typografi.tsx'
 import { type Saksbehandlingsoppgave } from '../oppgave/oppgaveTypes.ts'
@@ -185,7 +184,7 @@ export function BrevPanel({ oppgave, brev, initialBrevId }: BrevPanelProps) {
 
   const handlinger = valgtBrev && (
     <>
-      {kanAngreBrev && brevUtenVedtak && !environment.isProd && (
+      {kanAngreBrev && brevUtenVedtak && (
         <Button variant="secondary" size="small" onClick={() => setAngreSendingAvBrevDialogOpen(true)}>
           Angre sending
         </Button>

@@ -1,0 +1,4 @@
+.aktiv {
+  outline: 2px solid var(--ax-border-accent);
+  background: var(--ax-bg-accent-soft);
+}

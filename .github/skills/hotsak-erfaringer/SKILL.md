@@ -20,14 +20,17 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 ## Kodekonvensjoner
 
 - Bruk Aksel-komponenter og tokens. Sjekk Aksel-skill eller -dokumentasjon før du lager egen styling.
+- Ikke bruk inline `style`. Legg egen styling i en CSS-modul ved komponenten (Aksel ligger i `@layer`, så modulklasser vinner).
 - Hold komponenter små. Flytt logikk til hooks når det gjør koden klarere eller lettere å teste, ikke ellers.
 - Bruk norske domenenavn som beskriver tilstanden (`erPapirsøknad`, ikke `erSkanIm`).
+- Bruk variabel- og funksjonsnavn som forklarer koden. Kommenter bare det som ikke kommer fram av koden.
 - Boolske flagg fra asynkrone data skal bare være `true` når data bekrefter tilstanden, for eksempel `manglerIOebs` (som er `false` under lasting og ved feil). Da unngår du blinkende varsler og sperrer.
 - Bruk SWR sin `isLoading` og cache i stedet for egen state. Samme SWR-nøkkel deler kallet.
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
 - Tilskudd (pengestøtte) er `SØKNAD` med søknadslinje `TILSKUDD_RIMELIGE_HJELPEMIDLER`, sjekket med `harTilskudd` i `useSaksregler`. Søknadslinjer finnes bare på `Sak` fra `useSak`, ikke på `oppgave.sak`.
 - Breveditor-malvalg: ordnet regelliste i `brev/brevmaler/velgBrevmal.ts` (første treff vinner, dekket av tester). Malfiler i `maler/` lastes automatisk; `-nn` er nynorsk. Påkrevd brev styres av backend (`BREV_MANGLER`).
 - Modaler i saksbildet: state og `modalVelger` i `sak/Sak.tsx`, og `InfoModal` for rene beskjeder (se `ResultatManglerModal`). Hurtigtaster i `sak/hotkeys/useSakHotkeys.ts` må følge de samme reglene som knappene.
+- Saksbildets notatoppretting, utkastredigering og journalføring må bruke `kanBehandleSak` fra `useSaksregler` slik at godkjenningsoppgaver forblir skrivebeskyttet.
 - `PersonProvider` kan nøstes. Toppmeny/Modia leser rot-konteksten, og bare `setFodselsnummer` går oppover (ikke `initialFnr`). `Personlinje` synker personen opp og tømmer ved unmount.
 - Personoversikten leser fnr bare fra router-state (`history.state`), ikke URL, context eller localStorage. Naviger dit med `useNavigerTilPersonoversikt` eller `personoversiktState` (`personoversikt/personoversiktNavigering.ts`). Ikke sett aktiv person ved navigering. Det gjør `Personlinje` når personen vises. `setSearchParams` og `navigate` fjerner state, så send med `{ state: location.state }` (se `usePageRequest`).
 - Skjema: validering hører til den aktive flyten. Vis feil på feltet. Ikke send skjemaet ved Enter. Journalføring sendes med knappen og venter på svaret.
@@ -40,6 +43,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Playwright: bruk spesifikke tilgjengelige selektorer. Tekster som «Endre» og «Lagret» finnes mange steder og gir feil i strict mode.
 - Oppgavelisten viser ikke brukernavn. Finn rader med «gjelder»-teksten (`åpneSakSomMatcher` i `e2e/helpers.ts`).
 - Ikke vent på `networkidle` i Playwright: appen har SSE-tilkoblinger som aldri blir stille. Vent på elementer.
+- Høyre sidebarpanel skjules ved smal viewport. E2E-tester som bruker panelene trenger `test.use({ viewport: { width: 1920, height: 1080 } })`.
 - Produktsiden (`product-site/`, skjermbilder, FAQ): bruk skillen `hotsak-produktside`.
 
 ## Mock-data (MSW + Dexie)
@@ -55,7 +59,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 
 - Tester: `pnpm run test:copilot` og `pnpm run e2e:copilot`. Disse leser ikke `.env`. Enkeltfiler: `VITE_ENV_DIR=.testenv npx vitest --run <sti>`. `pnpm run e2e:copilot -- <spec>` kjører hele suiten. Kjør `./node_modules/.bin/playwright test <spec>` med de samme miljøvariablene.
 - Python er sperret i cplt. Bruk edit-verktøyet til filendringer.
-- `client/.env` er sperret (content exclusion). Ikke prøv å lese den. `pnpm run build` og `vite build` feiler derfor. Verifiser med `tsc -b` og `pnpm run lint`.
+- `client/.env` er sperret (content exclusion). Ikke prøv å lese den. `pnpm run build` og `vite build` feiler derfor. Verifiser med `./node_modules/.bin/tsc -b` og `./node_modules/.bin/oxlint --quiet .` (pnpm-skriptene kjører en install som feiler i cplt).
 - `/usr/local/bin/pnpm` (corepack) gir EPERM i cplt. Kjør `export PATH=~/Library/pnpm/bin:$PATH` først. Playwright sin webServer starter `pnpm run dev`. Gir også `~/Library/pnpm/bin/node` EPERM, kan ingen tester kjøres. Si fra og be utvikleren kjøre dem.
 - I cplt er `~/.npmrc` ulesbar, så pnpm henter `@navikt/*` fra npmjs og skriver om `client/pnpm-lock.yaml`. Sjekk `git status` etter pnpm-kjøringer og tilbakestill lock-filen med `git checkout -- client/pnpm-lock.yaml`.
 

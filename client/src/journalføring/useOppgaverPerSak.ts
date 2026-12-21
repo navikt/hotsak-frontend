@@ -10,6 +10,7 @@ export function useOppgaverPerSak(brukerId?: string) {
           brukerId,
           statuskategori: Statuskategori.ÅPEN,
           oppgavetype: [Oppgavetype.BEHANDLE_SAK],
+          alleFagsystemer: true,
           pageNumber: 1,
           pageSize: 1000,
         }
@@ -20,8 +21,9 @@ export function useOppgaverPerSak(brukerId?: string) {
   const oppgaverPerSak = useMemo(() => {
     const resultat = new Map<string, Oppgave>()
     for (const oppgave of data?.oppgaver ?? []) {
-      if (oppgave.sakId && !resultat.has(oppgave.sakId)) {
-        resultat.set(oppgave.sakId, oppgave)
+      const sakId = oppgave.sakId || oppgave.eksternSakId
+      if (sakId && !resultat.has(sakId)) {
+        resultat.set(sakId, oppgave)
       }
     }
     return resultat

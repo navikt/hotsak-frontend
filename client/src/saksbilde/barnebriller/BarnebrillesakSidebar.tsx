@@ -7,16 +7,16 @@ import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
 import { Notater } from '../../sak/notat/Notater'
 import { NotaterIconLegacy } from '../../sak/notat/NotaterIcon.tsx'
 import { SidebarPanel } from '../../sak/sidebars/SidebarPanel.tsx'
+import { TotrinnskontrollPanel } from '../../sak/totrinnskontroll/TotrinnskontrollPanel'
 import { HøyrekolonneTabs, StegType } from '../../types/types.internal'
 import { SendBrevPanel } from '../høyrekolonne/brevutsending/SendBrevPanel'
 import { useBarnebrillesak } from '../useBarnebrillesak'
 import { BarnebrillesakHistorikk } from './BarnebrillesakHistorikk'
 import classes from './BarnebrillesakSidebar.module.css'
 import { useManuellSaksbehandlingContext } from './ManuellSaksbehandlingTabContext'
-import { TotrinnskontrollPanel } from './steg/totrinnskontroll/TotrinnskontrollPanel'
 
 export function BarnebrillesakSidebar({ oppgave }: { oppgave?: Saksbehandlingsoppgave }) {
-  const { sak } = useBarnebrillesak()
+  const { sak, error } = useBarnebrillesak()
   const { valgtSidebarTab, setValgtSidebarTab } = useManuellSaksbehandlingContext()
 
   useEffect(() => {
@@ -60,7 +60,13 @@ export function BarnebrillesakSidebar({ oppgave }: { oppgave?: Saksbehandlingsop
           <BarnebrillesakHistorikk />
         </Tabs.Panel>
         <Tabs.Panel value={HøyrekolonneTabs.TOTRINNSKONTROLL}>
-          <TotrinnskontrollPanel oppgave={oppgave} />
+          <TotrinnskontrollPanel
+            oppgave={oppgave}
+            sak={sak.data}
+            error={error}
+            klarTilGodkjenning={sak.data.steg === StegType.GODKJENNE}
+            bekreftelsestekst="Vedtaket blir fattet og brevet sendes til adressen til barnet."
+          />
         </Tabs.Panel>
         <Tabs.Panel value={HøyrekolonneTabs.SEND_BREV}>
           <SendBrevPanel oppgave={oppgave} />

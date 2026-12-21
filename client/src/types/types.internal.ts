@@ -51,6 +51,10 @@ export interface Sak extends SakBase {
   hast?: Hast
 }
 
+export interface Tilskuddsak extends Sak {
+  totrinnskontroll?: Totrinnskontroll
+}
+
 export interface Søknadslinje {
   id: string
   type: SøknadslinjeType

@@ -2,30 +2,27 @@ import { SAK_HOTKEYS } from '../../hotkeys/hotkeys.ts'
 import { useHotkey } from '../../hotkeys/useHotkey.ts'
 import { useOppgave } from '../../oppgave/useOppgave.ts'
 import { useOppgaveUrl } from '../../oppgave/useOppgaveUrl.ts'
-import { useOppgaveregler } from '../../oppgave/useOppgaveregler.ts'
 import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { useUmami } from '../../sporing/useUmami.ts'
-import { Gjenstående, isBehandlingsutfallVedtak, VedtaksResultat } from '../behandling/behandlingTyper.ts'
+import { isBehandlingsutfallVedtak, VedtaksResultat } from '../behandling/behandlingTyper.ts'
 import { useBehandling } from '../behandling/useBehandling.ts'
 import { useBehandlingActions } from '../behandling/useBehandlingActions.ts'
+import { type SakModal, velgModal } from '../modaler/velgModal.ts'
 
 export function useSakHotkeys({
-  onAnnetResultat,
-  onBrevMangler,
-  onNotatIkkeFerdigstilt,
-  onFattVedtak,
-  onGodkjenneBestilling,
+  manglerIOebs,
+  kontonummerOppslagsfeil,
+  manglerKontonummer,
+  onVisModal,
 }: {
-  onAnnetResultat: () => void
-  onBrevMangler: () => void
-  onNotatIkkeFerdigstilt: () => void
-  onFattVedtak: () => void
-  onGodkjenneBestilling: () => void
+  manglerIOebs: boolean
+  kontonummerOppslagsfeil: boolean
+  manglerKontonummer: boolean
+  onVisModal: (modal: SakModal) => void
 }) {
   const { oppgave } = useOppgave()
-  const { erSøknad, erBestilling, harTilskudd } = useSaksregler()
+  const { erSøknad, erBestilling, harTilskudd, kanBehandleSak } = useSaksregler()
   const oppgaveUrl = useOppgaveUrl(oppgave?.oppgaveId)
-  const { oppgaveErUnderBehandlingAvInnloggetAnsatt } = useOppgaveregler(oppgave)
   const { logOppgaveÅpnetIGosys } = useUmami()
   const { lagreBehandling } = useBehandlingActions()
   const { gjeldendeBehandling, mutate: mutateBehandling } = useBehandling()
@@ -39,37 +36,33 @@ export function useSakHotkeys({
     SAK_HOTKEYS.innvilgeUtenBrev,
     async () => {
       if (harResultat && !erInnvilget) {
-        onAnnetResultat()
+        onVisModal('UGYLDIG_SNARVEI')
         return
       }
       await lagreBehandling.trigger({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
       const oppdatert = await mutateBehandling()
-      const gjenstående = oppdatert?.behandlinger[0]?.gjenstående || []
-
-      if (
-        gjenstående.includes(Gjenstående.BREV_IKKE_FERDIGSTILT) ||
-        gjenstående.includes(Gjenstående.BREV_MANGLER) ||
-        gjenstående.includes(Gjenstående.UNDERVEISBREV_IKKE_SENDT)
-      ) {
-        onBrevMangler()
-      } else if (gjenstående.includes(Gjenstående.NOTAT_IKKE_FERDIGSTILT)) {
-        onNotatIkkeFerdigstilt()
-      } else {
-        onFattVedtak()
-      }
+      onVisModal(
+        velgModal({
+          behandling: oppdatert?.behandlinger[0],
+          manglerIOebs,
+          kontonummerOppslagsfeil,
+          manglerKontonummer,
+          harTilskudd,
+        })
+      )
     },
     // Tilskudd krever alltid vedtaksbrev ved innvilgelse.
     // Hotkey er midlertidig deaktivert frem til vi vet om det skal være mulig å lge og ferdigstille brev
     // automatisk. I så fall kan hotkey sette resultat, lage brev, ferdigstille og fatte midlertidig vedtak
-    { enabled: oppgaveErUnderBehandlingAvInnloggetAnsatt && erSøknad && !harTilskudd }
+    { enabled: kanBehandleSak && erSøknad && !harTilskudd }
   )
 
   useHotkey(
     SAK_HOTKEYS.innvilgeUtenBrev,
     () => {
-      onGodkjenneBestilling()
+      onVisModal('GODKJENN_BESTILLING')
     },
-    { enabled: oppgaveErUnderBehandlingAvInnloggetAnsatt && erBestilling }
+    { enabled: kanBehandleSak && erBestilling }
   )
 
   useHotkey(

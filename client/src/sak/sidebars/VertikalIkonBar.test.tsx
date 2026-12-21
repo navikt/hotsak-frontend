@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { Oppgavetype, type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes'
 import { SidebarValg } from '../SakPanelTabTypes'
 import { VertikalIkonBar } from './VertikalIkonBar'
 
@@ -30,6 +31,10 @@ vi.mock('../../oppgave/kommentar/useOppgavekommentarer', () => ({
 
 vi.mock('../notat/NotaterIcon', () => ({
   NotaterIcon: () => null,
+}))
+
+vi.mock('../utbetalinger/PengestøtteIcon', () => ({
+  PengestøtteIcon: () => <span>Pengestøtte</span>,
 }))
 
 vi.mock('../notat/UtlånsoversiktIcon', () => ({
@@ -122,6 +127,16 @@ describe('VertikalIkonBar', () => {
 
     expect(setAktivSidebar).toHaveBeenCalledExactlyOnceWith(SidebarValg.PENGESTØTTE)
     expect(screen.getByRole('button', { name: 'Pengestøtte' })).toBeInTheDocument()
+  })
+
+  it('åpner totrinnskontrollpanelet som standard når tilskuddssaken åpnes fra en godkjenn vedtak-oppgave', () => {
+    harTilskudd = true
+    useNotater.mockReturnValue({ antallNotater: 0, harHentetNotater: true })
+    const oppgave = { kategorisering: { oppgavetype: Oppgavetype.GODKJENNE_VEDTAK } } as Saksbehandlingsoppgave
+
+    render(<VertikalIkonBar oppgave={oppgave} />)
+
+    expect(setAktivSidebar).toHaveBeenCalledExactlyOnceWith(SidebarValg.TOTRINNSKONTROLL)
   })
 
   it('viser ikke pengestøtteknappen når saken ikke har tilskudd', () => {

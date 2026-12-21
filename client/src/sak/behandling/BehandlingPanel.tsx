@@ -4,7 +4,7 @@ import { memo } from 'react'
 import { PanelTittel } from '../../felleskomponenter/panel/PanelTittel.tsx'
 import { ScrollablePanel } from '../../felleskomponenter/ScrollablePanel.tsx'
 import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
-import { useOppgaveregler } from '../../oppgave/useOppgaveregler.ts'
+import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { type Innsenderbehovsmelding } from '../../types/BehovsmeldingTypes.ts'
 import { type Sak } from '../../types/types.internal.ts'
 import { useClosePanel } from '../paneler/usePanelHooks.ts'
@@ -24,7 +24,7 @@ export interface BehandlingPanelProps {
 
 function BehandlingPanel({ oppgave, sak }: BehandlingPanelProps) {
   const lukkBehandlingsPanel = useClosePanel('behandlingspanel')
-  const { oppgaveErUnderBehandlingAvInnloggetAnsatt } = useOppgaveregler(oppgave)
+  const { kanBehandleSak } = useSaksregler()
   const { gjeldendeBehandling } = useBehandling()
 
   return (
@@ -41,7 +41,7 @@ function BehandlingPanel({ oppgave, sak }: BehandlingPanelProps) {
         <BehandlingPanelContentVelger
           oppgave={oppgave}
           behandling={gjeldendeBehandling}
-          erUnderBehandling={oppgaveErUnderBehandlingAvInnloggetAnsatt}
+          erUnderBehandling={kanBehandleSak}
         />
       </ScrollablePanel>
     </Box>

@@ -6,6 +6,7 @@ import { useBrevForSak } from '../../brev/useBrev.ts'
 import { useUtsendingsInfo } from '../../brev/useUtsendingsInfo.ts'
 import { Tekst, TextContainer } from '../../felleskomponenter/typografi.tsx'
 import { Saksvarsler } from '../../saksbilde/bestillingsordning/Saksvarsler.tsx'
+import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { useSøknadsVarsler } from '../../saksbilde/varsler/useVarsler.tsx'
 import { formaterTidsstempelLang } from '../../utils/dato.ts'
 import { BehandlingsutfallTag } from '../BehandlingsutfallTag.tsx'
@@ -14,6 +15,7 @@ import {
   type FerdigstiltBehandling,
   isBehandlingsutfallHenleggelse,
   isBehandlingsutfallVedtak,
+  UtfallLåst,
   VedtaksResultat,
 } from './behandlingTyper.ts'
 import { HenleggLesevisning } from './HenleggLesevisning.tsx'
@@ -28,6 +30,8 @@ export function BehandlingFerdigstilt({ behandling }: BehandlingFerdigstiltProps
   const vedtaksBrev = finnBrev(isVedtaksbrev)
   const { varsler, harVarsler } = useSøknadsVarsler()
   const { datoEkspedert } = useUtsendingsInfo()
+  const { harTilskudd } = useSaksregler()
+  const venterPåGodkjenning = harTilskudd && !behandling.utfallLåst.includes(UtfallLåst.FERDIGSTILT)
 
   const vedtaksresultat = isBehandlingsutfallVedtak(behandling.utfall) ? behandling.utfall.utfall : undefined
   const henleggelseUtfall = isBehandlingsutfallHenleggelse(behandling.utfall) ? behandling.utfall : undefined
@@ -49,7 +53,13 @@ export function BehandlingFerdigstilt({ behandling }: BehandlingFerdigstiltProps
                 </Heading>
               )}
 
-              <BrevSendtStatus brev={vedtaksBrev} datoEkspedert={datoEkspedert} erHenleggelse={erHenleggelse} />
+              {venterPåGodkjenning ? (
+                <InlineMessage status="info" size="small">
+                  Brevet sendes til bruker når vedtaket er godkjent
+                </InlineMessage>
+              ) : (
+                <BrevSendtStatus brev={vedtaksBrev} datoEkspedert={datoEkspedert} erHenleggelse={erHenleggelse} />
+              )}
 
               {!harVedtaksbrev && vedtaksresultat === VedtaksResultat.INNVILGET && (
                 <InlineMessage status="info" size="small">

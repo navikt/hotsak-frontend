@@ -2,18 +2,26 @@ import { Button, LocalAlert, Radio, RadioGroup, Textarea, VStack } from '@navikt
 import { useState } from 'react'
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 
-import { Tekst } from '../../../../felleskomponenter/typografi'
-import { useInnloggetAnsatt } from '../../../../tilgang/useTilgang.ts'
-import { StegType, type TotrinnskontrollData, TotrinnskontrollVurdering } from '../../../../types/types.internal'
-import { BekreftelsesDialog } from '../../../komponenter/BekreftelsesDialog'
-import { useBarnebrillesak } from '../../../useBarnebrillesak'
-import { useSakActions } from '../../../useSakActions.ts'
+import { Tekst } from '../../felleskomponenter/typografi'
+import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
+import { useSakActions } from '../../saksbilde/useSakActions.ts'
+import { useInnloggetAnsatt } from '../../tilgang/useTilgang.ts'
+import { type Totrinnskontroll, type TotrinnskontrollData, TotrinnskontrollVurdering } from '../../types/types.internal'
 
-export function TotrinnskontrollForm() {
+export interface TotrinnskontrollFormProps {
+  totrinnskontroll?: Totrinnskontroll
+  klarTilGodkjenning: boolean
+  bekreftelsestekst: string
+}
+
+export function TotrinnskontrollForm({
+  totrinnskontroll,
+  klarTilGodkjenning,
+  bekreftelsestekst,
+}: TotrinnskontrollFormProps) {
   const sakActions = useSakActions()
   const [visGodkjenningModal, setVisGodkjenningModal] = useState(false)
   const saksbehandler = useInnloggetAnsatt()
-  const { sak } = useBarnebrillesak()
   const methods = useForm<TotrinnskontrollData>({
     defaultValues: {
       resultat: '',
@@ -36,8 +44,7 @@ export function TotrinnskontrollForm() {
     return sakActions.fullførTotrinnskontroll.trigger(getValues())
   }
 
-  const totrinnskontrollMulig =
-    sak?.data.steg === StegType.GODKJENNE && sak?.data.totrinnskontroll?.saksbehandler.id !== saksbehandler.id
+  const totrinnskontrollMulig = klarTilGodkjenning && totrinnskontroll?.saksbehandler.id !== saksbehandler.id
   return (
     <>
       {!totrinnskontrollMulig ? (
@@ -110,7 +117,7 @@ export function TotrinnskontrollForm() {
           setVisGodkjenningModal(false)
         }}
       >
-        <Tekst>Vedtaket blir fattet og brevet sendes til adressen til barnet.</Tekst>
+        <Tekst>{bekreftelsestekst}</Tekst>
       </BekreftelsesDialog>
     </>
   )

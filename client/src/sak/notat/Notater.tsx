@@ -4,6 +4,7 @@ import { BodyShort, Label, VStack } from '@navikt/ds-react'
 import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
 import { useOppgaveregler } from '../../oppgave/useOppgaveregler.ts'
 import { useSakId } from '../../saksbilde/useSak.ts'
+import { useSaksregler } from '../../saksregler/useSaksregler.ts'
 import { FerdigstilteNotater } from './FerdigstilteNotater.tsx'
 import { Notatinformasjon } from './Notatinformasjon.tsx'
 import { OpprettNotat } from './OpprettNotat.tsx'
@@ -16,7 +17,8 @@ export interface NotaterProps {
 export function Notater(props: NotaterProps) {
   const { oppgave } = props
   const sakId = useSakId(oppgave)
-  const { oppgaveErUnderBehandlingAvInnloggetAnsatt, oppgaveErAvsluttet } = useOppgaveregler(oppgave)
+  const { oppgaveErAvsluttet } = useOppgaveregler(oppgave)
+  const { kanBehandleSak } = useSaksregler()
   const { notater, isLoading: notaterIsLoading, gjeldendeUtkast, opprettNotat } = useNotater(sakId)
 
   if (!oppgave || oppgaveErAvsluttet) {
@@ -31,7 +33,7 @@ export function Notater(props: NotaterProps) {
   return (
     <VStack gap="space-16" paddingBlock="space-12">
       <Notatinformasjon />
-      {oppgaveErUnderBehandlingAvInnloggetAnsatt ? (
+      {kanBehandleSak ? (
         <OpprettNotat oppgave={oppgave} opprettNotat={opprettNotat} gjeldendeUtkast={gjeldendeUtkast} />
       ) : (
         <div>

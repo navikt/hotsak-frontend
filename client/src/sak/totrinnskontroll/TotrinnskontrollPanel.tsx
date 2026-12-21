@@ -1,22 +1,31 @@
 import { VStack } from '@navikt/ds-react'
 
-import { Tekst } from '../../../../felleskomponenter/typografi'
-import { type Saksbehandlingsoppgave } from '../../../../oppgave/oppgaveTypes.ts'
-import { useOppgaveregler } from '../../../../oppgave/useOppgaveregler.ts'
-import { SidebarPanel } from '../../../../sak/sidebars/SidebarPanel.tsx'
-import { Saksstatus, StegType, TotrinnskontrollVurdering } from '../../../../types/types.internal'
-import { useBarnebrillesak } from '../../../useBarnebrillesak'
+import { Tekst } from '../../felleskomponenter/typografi'
+import { type Saksbehandlingsoppgave } from '../../oppgave/oppgaveTypes.ts'
+import { useOppgaveregler } from '../../oppgave/useOppgaveregler.ts'
+import { Saksstatus, TotrinnskontrollVurdering } from '../../types/types.internal'
+import { SidebarPanel } from '../sidebars/SidebarPanel.tsx'
 import { TotrinnskontrollForm } from './TotrinnskontrollForm'
 import { TotrinnskontrollLesevisning } from './TotrinnskontrollLesevisning'
+import { type SakMedTotrinnskontroll } from './totrinnskontrollTyper.ts'
 
 export interface TotrinnskontrollPanelProps {
   oppgave?: Saksbehandlingsoppgave
+  sak?: SakMedTotrinnskontroll
+  error?: unknown
+  klarTilGodkjenning: boolean
+  bekreftelsestekst: string
 }
 
-export function TotrinnskontrollPanel({ oppgave }: TotrinnskontrollPanelProps) {
+export function TotrinnskontrollPanel({
+  oppgave,
+  sak,
+  error,
+  klarTilGodkjenning,
+  bekreftelsestekst,
+}: TotrinnskontrollPanelProps) {
   const { oppgaveErKlarTilBehandling, oppgaveErUnderBehandlingAvAnnenAnsatt } = useOppgaveregler(oppgave)
 
-  const { sak, error } = useBarnebrillesak()
   if (error) {
     return (
       <SidebarPanel tittel="Totrinnskontroll">
@@ -36,7 +45,7 @@ export function TotrinnskontrollPanel({ oppgave }: TotrinnskontrollPanelProps) {
     )
   }
 
-  const { saksstatus, steg, totrinnskontroll } = sak.data
+  const { saksstatus, totrinnskontroll } = sak
 
   const totrinnskontrollFullført =
     totrinnskontroll?.resultat === TotrinnskontrollVurdering.RETURNERT ||
@@ -50,7 +59,7 @@ export function TotrinnskontrollPanel({ oppgave }: TotrinnskontrollPanelProps) {
     )
   }
 
-  if (!totrinnskontrollFullført && steg !== StegType.GODKJENNE) {
+  if (!totrinnskontrollFullført && !klarTilGodkjenning) {
     return (
       <SidebarPanel tittel="Totrinnskontroll">
         <Tekst>Saken er ikke klar til godkjenning.</Tekst>
@@ -62,7 +71,15 @@ export function TotrinnskontrollPanel({ oppgave }: TotrinnskontrollPanelProps) {
     <SidebarPanel tittel="Totrinnskontroll">
       <VStack gap="space-20">
         <Tekst>Kontrollér opplysninger og faglige vurderinger som er gjort.</Tekst>
-        {!totrinnskontrollFullført ? <TotrinnskontrollForm /> : <TotrinnskontrollLesevisning />}
+        {!totrinnskontrollFullført ? (
+          <TotrinnskontrollForm
+            totrinnskontroll={totrinnskontroll}
+            klarTilGodkjenning={klarTilGodkjenning}
+            bekreftelsestekst={bekreftelsestekst}
+          />
+        ) : (
+          <TotrinnskontrollLesevisning sak={sak} />
+        )}
       </VStack>
     </SidebarPanel>
   )

@@ -2,13 +2,11 @@ import { useState } from 'react'
 
 import { InfoCard, List, VStack } from '@navikt/ds-react'
 
-import { useBrevForSak } from '../../brev/useBrev'
-import { Tekst } from '../../felleskomponenter/typografi'
-import { usePerson } from '../../personoversikt/usePerson'
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
 import { type Sak } from '../../types/types.internal'
 import { useSakContext } from '../SakContextType'
 import { Henleggelsesårsak } from '../behandling/behandlingTyper'
+import { BrevutsendingInfo } from './BrevutsendingInfo'
 
 export interface HenleggModalProps {
   open: boolean
@@ -20,9 +18,6 @@ export interface HenleggModalProps {
 export function HenleggModal({ open, onClose, sak, årsak }: HenleggModalProps) {
   const [loading, setLoading] = useState(false)
   const { henleggFormRef } = useSakContext()
-  const { harVedtaksbrev } = useBrevForSak(sak.sakId)
-  const { personInfo } = usePerson(sak.bruker.fnr)
-  const vergemål = personInfo?.vergemål || []
 
   const årsakerMedBegrunnelse = [
     Henleggelsesårsak.TRUKKET_AV_BEGRUNNER,
@@ -50,18 +45,7 @@ export function HenleggModal({ open, onClose, sak, årsak }: HenleggModalProps) 
       onClose={onClose}
     >
       <VStack gap="space-12">
-        {harVedtaksbrev && (
-          <InfoCard data-color="info" size="small">
-            <InfoCard.Header>
-              <InfoCard.Title>
-                Du er i ferd med å sende ut et brev til bruker{vergemål.length > 0 ? ' og verge' : ''}
-              </InfoCard.Title>
-            </InfoCard.Header>
-            <InfoCard.Content>
-              <Tekst>Brevet vil bli sendt ut neste virkedag.</Tekst>
-            </InfoCard.Content>
-          </InfoCard>
-        )}
+        <BrevutsendingInfo sak={sak} varslerVedtaksresultat={false} />
         {harBegrunnelse && (
           <InfoCard data-color="info" size="small">
             <InfoCard.Header>

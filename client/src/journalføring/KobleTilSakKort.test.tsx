@@ -190,7 +190,7 @@ describe('KobleTilSakKort', () => {
     expect(onChange).toHaveBeenCalledWith({ sakstype: Sakstype.GENERELL_SAK })
   })
 
-  it('søker alle åpne behandle-sak-oppgaver for fødselsnummeret uten sak-ID-filter', async () => {
+  it('søker alle åpne behandle-sak-oppgaver for fødselsnummeret i alle fagsystemer uten sak-ID-filter', async () => {
     const requests: FinnOppgaverRequest[] = []
     const oppgaver = [
       lagBehandleSakOppgave('oppgave-9901', '9901', 'Oppgave for sak 9901'),
@@ -218,6 +218,7 @@ describe('KobleTilSakKort', () => {
           brukerId: '01010199999',
           statuskategori: Statuskategori.ÅPEN,
           oppgavetype: [Oppgavetype.BEHANDLE_SAK],
+          alleFagsystemer: true,
           pageNumber: 1,
           pageSize: 1000,
         },
@@ -235,6 +236,36 @@ describe('KobleTilSakKort', () => {
       const kort9902 = screen.getByRole('radio', { name: /Velg sak 9902/ }).closest('section') as HTMLElement
       forventOppgavefelt(kort9902, 'Gjelder:', 'Hjelpemidler | Søknad')
       expect(within(kort9902).queryByText('Oppgave for sak 9902')).not.toBeInTheDocument()
+    } finally {
+      post.mockRestore()
+    }
+  })
+
+  it('bruker eksternSakId for å vise oppgavedetaljer og Gosys-lenke når sakId mangler', async () => {
+    const oppgave: Oppgave = {
+      ...lagBehandleSakOppgave('ekstern-oppgave-9902', '9902'),
+      eksternSakId: '9902',
+    }
+    delete oppgave.sakId
+    const post = mockHttpPost([], () => lagOppgaveRespons([oppgave]))
+
+    try {
+      renderInternal(
+        <KobleTilSakKort
+          brukerFnr={brukerFnr}
+          saker={[lagSak('9902', 'IT01')]}
+          isLoading={false}
+          valgtSak={null}
+          onChange={() => {}}
+        />
+      )
+
+      const kort = screen.getByRole('radio', { name: /Velg sak 9902: Infotrygd/ }).closest('section') as HTMLElement
+      await waitFor(() => forventOppgavefelt(kort, 'Gjelder:', 'Hjelpemidler | Søknad'))
+      expect(within(kort).getByRole('link', { name: 'Åpne i Gosys, sak 9902, i ny fane' })).toHaveAttribute(
+        'href',
+        'http://localhost/gosys/oppgavebehandling/oppgave/ekstern-oppgave-9902'
+      )
     } finally {
       post.mockRestore()
     }

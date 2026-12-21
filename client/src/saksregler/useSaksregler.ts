@@ -1,8 +1,10 @@
+import { Oppgavetype } from '../oppgave/oppgaveTypes.ts'
 import { useOppgave } from '../oppgave/useOppgave.ts'
 import { useOppgaveregler } from '../oppgave/useOppgaveregler.ts'
 import { useBehovsmelding } from '../saksbilde/useBehovsmelding.ts'
 import { useSak } from '../saksbilde/useSak.ts'
-import { Sakstype, SøknadslinjeType } from '../types/types.internal.ts'
+import { Sakstype } from '../types/types.internal.ts'
+import { erTilskuddsak } from './erTilskuddsak.ts'
 
 export function useSaksregler() {
   const { oppgave } = useOppgave()
@@ -10,17 +12,18 @@ export function useSaksregler() {
   const { behovsmelding } = useBehovsmelding()
   const { sak } = useSak()
   const sakstype = oppgave?.sak?.sakstype
+  // Saken er i lesemodus for den som godkjenner vedtaket i totrinnskontrollen.
+  const kanBehandleSak =
+    oppgaveErUnderBehandlingAvInnloggetAnsatt && oppgave?.kategorisering.oppgavetype !== Oppgavetype.GODKJENNE_VEDTAK
 
   return {
     sakId: oppgave?.sakId,
-    kanBehandleSak: oppgaveErUnderBehandlingAvInnloggetAnsatt,
-    kanEndreHjelpemiddel: oppgaveErUnderBehandlingAvInnloggetAnsatt,
+    kanBehandleSak,
+    kanEndreHjelpemiddel: kanBehandleSak,
     erBestilling: sakstype === Sakstype.BESTILLING,
     erSøknad: sakstype === Sakstype.SØKNAD,
     erBarnebrillesak: sakstype === Sakstype.BARNEBRILLER,
     erPapirsøknad: behovsmelding?.skjemaversjon === -1,
-    harTilskudd: !!sak?.data.søknadslinjer?.some(
-      (søknadslinje) => søknadslinje.type === SøknadslinjeType.TILSKUDD_RIMELIGE_HJELPEMIDLER
-    ),
+    harTilskudd: erTilskuddsak(sak?.data),
   }
 }

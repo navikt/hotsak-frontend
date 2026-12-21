@@ -1,8 +1,9 @@
 import { Box } from '@navikt/ds-react'
+import { useCallback } from 'react'
 
 import { Sidetittel } from '../felleskomponenter/Sidetittel.tsx'
 import { selectIsOppgavehendelseOppgaveOpprettetUlest } from '../oppgave/oppgaveSelectors.ts'
-import { OppgaveTildelt, Statuskategori } from '../oppgave/oppgaveTypes.ts'
+import { OppgaveTildelt, Statuskategori, type Oppgave } from '../oppgave/oppgaveTypes.ts'
 import { intervalString } from '../utils/dato.ts'
 import { type DefaultOppgaveColumns } from './oppgaveColumns.tsx'
 import { OppgaveToolbarTab, useOppgavelisteContext } from './OppgavelisteContext.tsx'
@@ -23,7 +24,7 @@ export default function MineOppgaverWrapper() {
 }
 
 function MineOppgaver() {
-  const { currentTab } = useOppgavelisteContext()
+  const { currentTab, selectedOppgaveId } = useOppgavelisteContext()
   const ferdigstilte = currentTab === OppgaveToolbarTab.FERDIGSTILTE
   const åpneOppgaver = useClientSideOppgaver({
     statuskategori: Statuskategori.ÅPEN,
@@ -47,6 +48,10 @@ function MineOppgaver() {
     ferdigstilte: true,
     loading: åpneOppgaver.isLoading || ferdigstilteOppgaver.isLoading,
   }
+  const isContentVisible = useCallback(
+    (oppgave: Oppgave) => oppgave.oppgaveId === selectedOppgaveId,
+    [selectedOppgaveId]
+  )
   return (
     <Box marginInline="space-20">
       <OppgaveToolbar {...toolbarProps} />
@@ -56,6 +61,7 @@ function MineOppgaver() {
         filterCounts={filterCounts}
         loading={isLoading}
         isHighlighted={selectIsOppgavehendelseOppgaveOpprettetUlest}
+        isContentVisible={isContentVisible}
       />
     </Box>
   )

@@ -36,7 +36,6 @@ export function OppgaveDetails(props: DataGridContentProps<Oppgave>) {
   const { row: oppgave } = props
   const { kategorisering, bruker, sak, sakId } = oppgave
 
-  const { merkSakshendelseSomLest } = useHendelseActions(oppgave)
   const { id: saksbehandlerId } = useInnloggetAnsatt()
   const location = useLocation()
   const visBruker =
@@ -53,13 +52,7 @@ export function OppgaveDetails(props: DataGridContentProps<Oppgave>) {
   return (
     <Wrapper oppgave={oppgave}>
       {visBruker && <OppgaveDetailsBruker bruker={bruker} />}
-      {sakId && (
-        <OppgaveDetailsDokumenter
-          sakId={sakId}
-          hendelser={oppgave.hendelser}
-          merkSakshendelseSomLest={merkSakshendelseSomLest}
-        />
-      )}
+      {sakId && <OppgaveDetailsDokumenter sakId={sakId} />}
       {sak?.sakstype !== Sakstype.BARNEBRILLER && <OppgaveDetailsHjelpemidler sakId={sakId} />}
     </Wrapper>
   )

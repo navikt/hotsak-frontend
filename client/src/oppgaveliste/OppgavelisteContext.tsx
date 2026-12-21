@@ -22,6 +22,7 @@ export interface OppgavelisteState {
   sort: OppgavelisteSortState
   filterModus: 'matchet' | 'alle'
   visAntallIFiltre: boolean
+  selectedOppgaveId?: string
 }
 
 export const initialState: OppgavelisteState = {
@@ -96,7 +97,7 @@ export function useOppgavelisteVisAntallIFiltreToggleHandler(): () => void {
 }
 
 interface OppgavelisteBaseAction {
-  type: 'changeTab' | 'changePage' | 'sort' | 'toggleFilterModus' | 'toggleVisAntallIFiltre'
+  type: 'changeTab' | 'changePage' | 'sort' | 'toggleFilterModus' | 'toggleVisAntallIFiltre' | 'oppgaveSelected'
 }
 
 export interface OppgavelisteChangeTabAction extends OppgavelisteBaseAction {
@@ -121,9 +122,15 @@ export interface OppgavelisteToggleVisAntallIFiltreAction extends OppgavelisteBa
   type: 'toggleVisAntallIFiltre'
 }
 
+export interface OppgavelisteOppgaveSelectedAction extends OppgavelisteBaseAction {
+  type: 'oppgaveSelected'
+  selectedOppgaveId: string
+}
+
 export type OppgavePaginationAction =
   | OppgavelisteChangeTabAction
   | OppgavelisteChangePageAction
   | OppgavelisteSortAction
   | OppgavelisteToggleFilterModusAction
   | OppgavelisteToggleVisAntallIFiltreAction
+  | OppgavelisteOppgaveSelectedAction

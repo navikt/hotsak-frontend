@@ -110,6 +110,13 @@ test.describe('Tilskudd', () => {
     await expect(page.getByText('Kunne ikke hente kontonummer')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Pengestøtte' }).getByText('Viktor Verge', { exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: /resultat/i })).toBeEnabled()
+
+    await settBehandlingsresultat(page, 'Innvilget')
+    await ferdigstillVedtaksbrev(page)
+    await page.getByRole('button', { name: 'Send til godkjenning' }).click()
+
+    await expect(page.getByRole('dialog', { name: 'Kunne ikke hente kontonummer' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Mangler kontonummer' })).not.toBeVisible()
   })
 
   test('viser utbetalinger og varsel når det ikke har gått fire år siden forrige tilskudd', async ({ page }) => {
@@ -150,6 +157,7 @@ test.describe('Tilskudd', () => {
       .click()
 
     await expect(page.getByText(/^Vedtaket er fattet/)).toBeVisible()
+    await expect(page.getByText('Brevet sendes til bruker når vedtaket er godkjent')).not.toBeVisible()
   })
 
   test('annen saksbehandler kan returnere vedtaket', async ({ page }) => {

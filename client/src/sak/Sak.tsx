@@ -26,6 +26,7 @@ import { BrukerManglerIOebsModal } from './modaler/BrukerManglerIOebsModal.tsx'
 import { FattVedtakModal } from './modaler/FattVedtakModal.tsx'
 import { HenleggModal } from './modaler/HenleggModal.tsx'
 import { KontonummerManglerModal } from './modaler/KontonummerManglerModal.tsx'
+import { KontonummerOppslagsfeilModal } from './modaler/KontonummerOppslagsfeilModal.tsx'
 import { NotatIUtkastModal } from './modaler/NotatIUtkastModal.tsx'
 import { OverførTilGosysModal } from './modaler/OverførTilGosysModal.tsx'
 import { OverførtilGosysValideringFeil } from './modaler/OverførtilGosysValideringFeil.tsx'
@@ -62,7 +63,7 @@ function SakContent({
   const { erPapirsøknad, erBestilling, harTilskudd } = useSaksregler()
   const { gjeldendeBehandling } = useBehandling()
   const mottakerFnr = harTilskudd ? utledPengestøtte(behovsmelding)?.mottaker.fnr : undefined
-  const { manglerKontonummer } = useKontonummer(sak.sakId, mottakerFnr)
+  const { error: kontonummerOppslagsfeil, manglerKontonummer } = useKontonummer(sak.sakId, mottakerFnr)
   useVelgFørsteDokumentForPapirsøknad()
 
   const {
@@ -84,7 +85,12 @@ function SakContent({
   const gjenstående = gjeldendeBehandling?.gjenstående || []
   const gjenståendeForOverføringTilGosys = gjeldendeBehandling?.operasjoner.overfør.gjenstående || []
 
-  useSakHotkeys({ manglerIOebs, manglerKontonummer, onVisModal: setAktivModal })
+  useSakHotkeys({
+    manglerIOebs,
+    kontonummerOppslagsfeil: kontonummerOppslagsfeil !== undefined,
+    manglerKontonummer,
+    onVisModal: setAktivModal,
+  })
 
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ groupId: 'sakv2', storage: localStorage })
 
@@ -202,6 +208,7 @@ function SakContent({
       {erBestilling && <GodkjennBestillingModal open={aktivModal === 'GODKJENN_BESTILLING'} onClose={lukkModal} />}
       <ResultatManglerModal open={aktivModal === 'RESULTAT_MANGLER'} onClose={lukkModal} />
       <BrukerManglerIOebsModal open={aktivModal === 'BRUKER_MANGLER_I_OEBS'} onClose={lukkModal} />
+      <KontonummerOppslagsfeilModal open={aktivModal === 'KONTONUMMER_OPPSLAGSFEIL'} onClose={lukkModal} />
       <KontonummerManglerModal open={aktivModal === 'KONTONUMMER_MANGLER'} onClose={lukkModal} />
       {isBehandlingsutfallVedtak(behandlingsutfall) && (
         <BrevManglerModal
@@ -253,7 +260,13 @@ function SakContent({
   )
 
   async function modalVelger() {
-    const modal = velgModal({ behandling: gjeldendeBehandling, manglerIOebs, manglerKontonummer, harTilskudd })
+    const modal = velgModal({
+      behandling: gjeldendeBehandling,
+      manglerIOebs,
+      kontonummerOppslagsfeil: kontonummerOppslagsfeil !== undefined,
+      manglerKontonummer,
+      harTilskudd,
+    })
     if (modal === 'HENLEGG' && !(await henleggFormRef.current?.validate())) {
       return
     }

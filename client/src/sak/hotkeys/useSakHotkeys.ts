@@ -11,10 +11,12 @@ import { type SakModal, velgModal } from '../modaler/velgModal.ts'
 
 export function useSakHotkeys({
   manglerIOebs,
+  kontonummerOppslagsfeil,
   manglerKontonummer,
   onVisModal,
 }: {
   manglerIOebs: boolean
+  kontonummerOppslagsfeil: boolean
   manglerKontonummer: boolean
   onVisModal: (modal: SakModal) => void
 }) {
@@ -39,7 +41,15 @@ export function useSakHotkeys({
       }
       await lagreBehandling.trigger({ utfall: VedtaksResultat.INNVILGET, type: 'VEDTAK' })
       const oppdatert = await mutateBehandling()
-      onVisModal(velgModal({ behandling: oppdatert?.behandlinger[0], manglerIOebs, manglerKontonummer, harTilskudd }))
+      onVisModal(
+        velgModal({
+          behandling: oppdatert?.behandlinger[0],
+          manglerIOebs,
+          kontonummerOppslagsfeil,
+          manglerKontonummer,
+          harTilskudd,
+        })
+      )
     },
     // Tilskudd krever alltid vedtaksbrev ved innvilgelse.
     // Hotkey er midlertidig deaktivert frem til vi vet om det skal være mulig å lge og ferdigstille brev

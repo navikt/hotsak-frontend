@@ -34,7 +34,13 @@ function lagBehandling(
 }
 
 function velg(grunnlag: Partial<VelgModalGrunnlag>) {
-  return velgModal({ manglerIOebs: false, manglerKontonummer: false, harTilskudd: false, ...grunnlag })
+  return velgModal({
+    manglerIOebs: false,
+    kontonummerOppslagsfeil: false,
+    manglerKontonummer: false,
+    harTilskudd: false,
+    ...grunnlag,
+  })
 }
 
 describe('velgModal', () => {
@@ -69,6 +75,12 @@ describe('velgModal', () => {
         manglerKontonummer: true,
       })
     ).toBe('BREV_MANGLER')
+  })
+
+  test('viser egen melding ved feil i kontonummeroppslag for tilskudd', () => {
+    expect(
+      velg({ behandling: lagBehandling(innvilget), harTilskudd: true, kontonummerOppslagsfeil: true })
+    ).toBe('KONTONUMMER_OPPSLAGSFEIL')
   })
 
   test('sperrer ikke avslag eller henleggelse når bruker mangler i OeBS', () => {

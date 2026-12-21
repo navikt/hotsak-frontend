@@ -4,6 +4,7 @@ import type { ISvar } from '../innsikt/Besvarelse.ts'
 import { http } from '../io/HttpClient.ts'
 import type { HttpError } from '../io/HttpError.ts'
 import { useOppgave } from '../oppgave/useOppgave.ts'
+import { useMutateBehandling } from '../sak/behandling/useBehandling.ts'
 import { type Totrinnskontroll, type TotrinnskontrollData } from '../types/types.internal.ts'
 
 export interface OpprettTotrinnskontrollRequest {
@@ -16,6 +17,7 @@ export interface FullførTotrinnskontrollRequest extends TotrinnskontrollData {
 
 export function useSakActions() {
   const { oppgave, mutate: mutateOppgave } = useOppgave()
+  const mutateBehandling = useMutateBehandling()
   const { oppgaveId, versjon, sakId } = oppgave ?? {}
 
   const sakKey = sakId ? `/api/sak/${sakId}` : null
@@ -42,7 +44,7 @@ export function useSakActions() {
     sakKey,
     async (key, { arg: data }) => {
       await http.put<FullførTotrinnskontrollRequest>(`${key}/kontroll`, { oppgaveId, ...data }, { versjon }) // totrinnskontroll
-      await mutateOppgave()
+      await Promise.all([mutateOppgave(), ...(sakId ? [mutateBehandling(sakId)] : [])])
     }
   )
 

@@ -12,6 +12,7 @@ export type SakModal =
   | 'OVERFØRING_VALIDERINGSFEIL'
   | 'OVERFØR_GOSYS'
   | 'BRUKER_MANGLER_I_OEBS'
+  | 'KONTONUMMER_OPPSLAGSFEIL'
   | 'KONTONUMMER_MANGLER'
   | 'BREV_MANGLER'
   | 'NOTAT_IKKE_FERDIGSTILT'
@@ -25,11 +26,18 @@ export type SakModal =
 export interface VelgModalGrunnlag {
   behandling?: Behandling
   manglerIOebs: boolean
+  kontonummerOppslagsfeil: boolean
   manglerKontonummer: boolean
   harTilskudd: boolean
 }
 
-export function velgModal({ behandling, manglerIOebs, manglerKontonummer, harTilskudd }: VelgModalGrunnlag): SakModal {
+export function velgModal({
+  behandling,
+  manglerIOebs,
+  kontonummerOppslagsfeil,
+  manglerKontonummer,
+  harTilskudd,
+}: VelgModalGrunnlag): SakModal {
   const utfall = behandling?.utfall
   if (!behandling || !utfall) {
     return 'RESULTAT_MANGLER'
@@ -58,6 +66,10 @@ export function velgModal({ behandling, manglerIOebs, manglerKontonummer, harTil
   }
 
   // TODO Kontonummer mangler, også en del av gjenstående?
+  if (harTilskudd && kontonummerOppslagsfeil && erVedtakSomIkkeErAvslag) {
+    return 'KONTONUMMER_OPPSLAGSFEIL'
+  }
+
   if (harTilskudd && manglerKontonummer && erVedtakSomIkkeErAvslag) {
     return 'KONTONUMMER_MANGLER'
   }

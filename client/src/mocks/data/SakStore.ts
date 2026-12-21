@@ -28,15 +28,21 @@ import {
   UtfallLåst,
   VedtaksResultat,
 } from '../../sak/behandling/behandlingTyper.ts'
+import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
 import { type Innsenderbehovsmelding } from '../../types/BehovsmeldingTypes.ts'
 import { Kilde } from '../../types/hotlibs.ts'
 import {
   type Barnebrillesak,
+  Brevkanal,
   Brevkode,
   Kjønn,
+  Mottaker,
   type OppdaterVilkårRequest,
   type Sak,
   type Saksdokument,
+  type SakshistorikkLenke,
+  SakshistorikkLenkeType,
+  type SakshistorikkMottaker,
   Saksstatus,
   SaksstatusKategori,
   Sakstype,
@@ -51,7 +57,6 @@ import {
   VilkårsResultat,
   type VurderVilkårRequest,
 } from '../../types/types.internal'
-import { erTilskuddsak } from '../../saksregler/erTilskuddsak.ts'
 import { formaterNavn } from '../../utils/formater.ts'
 import { BehovsmeldingStore } from './BehovsmeldingStore.ts'
 import { enheter } from './enheter.ts'
@@ -321,7 +326,13 @@ export class SakStore extends Dexie {
     })
   }
 
-  async lagreHendelse(sakId: string, hendelse: string, detaljer?: string) {
+  async lagreHendelse(
+    sakId: string,
+    hendelse: string,
+    detaljer?: string,
+    lenke?: SakshistorikkLenke,
+    mottakere?: SakshistorikkMottaker[]
+  ) {
     const { navn: bruker } = Saksbehandlere.innlogget()
     return this.hendelser.put({
       opprettet: nåIso(),
@@ -329,6 +340,8 @@ export class SakStore extends Dexie {
       hendelse,
       detaljer,
       bruker,
+      lenke,
+      mottakere,
     })
   }
 
@@ -868,6 +881,36 @@ export class SakStore extends Dexie {
     }
 
     const ferdigstiltIdag = brev.ferdigstilt && isToday(brev.ferdigstilt)
+    await this.lagreHendelse(
+      brev.sakId,
+      'Brev sendt',
+      'Mottakere:; ' + (brev.distribusjon?.map((d) => d.mottakertype).join(';') ?? ''),
+      { tittel: 'En lenke', lenke: '/api/heioghopp', type: SakshistorikkLenkeType.BREV },
+      [
+        {
+          mottakertype: Mottaker.BRUKER,
+          navn: 'OLA NORDMANN',
+          kanal: Brevkanal.NAV_NO,
+          kanalnavn: 'Nav.no',
+          dokumentÅpnet: true,
+          dokumentÅpnetTidspunkt: nåIso(),
+        },
+        {
+          mottakertype: Mottaker.VERGE,
+          navn: 'KARI VERGE',
+          kanal: Brevkanal.SENTRAL_UTSKRIFT,
+          kanalnavn: 'Sentral utskrift',
+          adresse: 'Honningveien 12, 0123 OSLO',
+        },
+        {
+          mottakertype: Mottaker.FORMIDLER,
+          navn: 'PER FORMIDLER',
+          kanal: Brevkanal.NAV_NO,
+          kanalnavn: 'Nav.no',
+          dokumentÅpnet: false,
+        },
+      ]
+    )
     await this.brev.update(brevId, {
       endret: nåIso(),
       endretAv: Saksbehandlere.innlogget().id,

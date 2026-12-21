@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
 import { type Poststed } from '../../types/types.internal.ts'
-import { respondNotFound } from './response.ts'
 
 const poststeder: Record<string, Poststed> = {
   '0123': { postnummer: '0123', poststed: 'OSLO', kommunenummer: '0301', kommunenavn: 'Oslo' },
@@ -15,9 +14,11 @@ const poststeder: Record<string, Poststed> = {
 export function oppslagHandlers() {
   return [
     http.get<{ postnummer: string }>('/api/oppslag/poststeder/:postnummer', ({ params }) => {
-      const treff = poststeder[params.postnummer]
-      if (!treff) {
-        return respondNotFound()
+      const treff = poststeder[params.postnummer] ?? {
+        postnummer: params.postnummer,
+        poststed: 'OSLO',
+        kommunenummer: '0301',
+        kommunenavn: 'Oslo',
       }
       return HttpResponse.json(treff)
     }),

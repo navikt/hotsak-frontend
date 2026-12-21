@@ -108,7 +108,7 @@ test.describe('Tilskudd', () => {
     await åpneSakSomMatcher(page, 'Tilskudd med feil ved henting av kontonummer')
 
     await expect(page.getByText('Kunne ikke hente kontonummer')).toBeVisible()
-    await expect(page.getByTestId('behovsmeldingspanel').getByText('Viktor Verge', { exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Pengestøtte' }).getByText('Viktor Verge', { exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: /resultat/i })).toBeEnabled()
   })
 

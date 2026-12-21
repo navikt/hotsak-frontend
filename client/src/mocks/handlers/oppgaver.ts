@@ -41,7 +41,7 @@ export const oppgaveHandlers: StoreHandlersFactory = ({ oppgaveStore, sakStore }
     })
   }),
 
-  sse<any, OppgaveParams>('/api/oppgaver/hendelser', async (/*{ client }*/) => {}),
+  sse<any, OppgaveParams>('/api/oppgaver/hendelser/stream', async (/*{ client }*/) => {}),
 
   http.get<never, never, OppgaveMapperResponse>('/api/oppgaver/mapper', async () => {
     return HttpResponse.json({
@@ -198,7 +198,7 @@ export const oppgaveHandlers: StoreHandlersFactory = ({ oppgaveStore, sakStore }
     return HttpResponse.json({})
   }),
 
-  sse<any, OppgaveParams>('/api/oppgaver/:oppgaveId/hendelser', async (/* { params, client } */) => {
+  sse<any, OppgaveParams>('/api/oppgaver/:oppgaveId/hendelser/stream', async (/* { params, client } */) => {
     // const oppgaveId = params.oppgaveId
   }),
 ]

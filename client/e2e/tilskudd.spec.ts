@@ -108,7 +108,9 @@ test.describe('Tilskudd', () => {
     await åpneSakSomMatcher(page, 'Tilskudd med feil ved henting av kontonummer')
 
     await expect(page.getByText('Kunne ikke hente kontonummer')).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Pengestøtte' }).getByText('Viktor Verge', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Pengestøtte' }).getByText('Viktor Verge', { exact: true })
+    ).toBeVisible()
     await expect(page.getByRole('combobox', { name: /resultat/i })).toBeEnabled()
 
     await settBehandlingsresultat(page, 'Innvilget')
@@ -149,6 +151,7 @@ test.describe('Tilskudd', () => {
     await expect(page.getByText('Saken er i lesevisning. Du må ta saken for å kunne opprette notater.')).toBeVisible()
     await expect(page.getByRole('radio', { name: /Forvaltningsnotat/i })).not.toBeVisible()
 
+    await page.getByRole('button', { name: 'Totrinnskontroll' }).click()
     await page.getByRole('radio', { name: 'Godkjenn' }).check()
     await page.getByRole('button', { name: 'Godkjenn vedtaket' }).click()
     await page

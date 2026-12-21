@@ -18,6 +18,8 @@ export const isBrevstatusDistribuert = isBrevstatus(Brevstatus.DISTRIBUERT)
 
 export const isVedtaksbrev = isBrevmal(Brevmal.BREVEDITOR_VEDTAKSBREV)
 export const isBreveditorbrev = isBrevmalOneOf(Brevmal.BREVEDITOR_VEDTAKSBREV, ...BreveditorbrevUtenVedtak)
+export const isUsendtBreveditorbrev = (brev: Brev) =>
+  isBreveditorbrev(brev) && brev.brevstatus !== Brevstatus.DISTRIBUERT
 
 export const isBrevmalBarnebrillerVedtak = isBrevmalOneOf(
   Brevmal.BARNEBRILLER_VEDTAK_INNVILGELSE,

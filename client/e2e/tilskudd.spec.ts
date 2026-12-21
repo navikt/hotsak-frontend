@@ -138,6 +138,10 @@ test.describe('Tilskudd', () => {
     await sendTilGodkjenning(page)
     await åpneGodkjenningSomAnnenSaksbehandler(page)
 
+    await page.getByRole('button', { name: /notater/i }).click()
+    await expect(page.getByText('Saken er i lesevisning. Du må ta saken for å kunne opprette notater.')).toBeVisible()
+    await expect(page.getByRole('radio', { name: /Forvaltningsnotat/i })).not.toBeVisible()
+
     await page.getByRole('radio', { name: 'Godkjenn' }).check()
     await page.getByRole('button', { name: 'Godkjenn vedtaket' }).click()
     await page

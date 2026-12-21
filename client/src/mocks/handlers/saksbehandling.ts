@@ -360,7 +360,7 @@ export const saksbehandlingHandlers: StoreHandlersFactory = ({
       return HttpResponse.json({})
     }),
 
-    sse<any, SakParams>('/api/sak/:sakId/hendelser', async ({ params, client }) => {
+    sse<any, SakParams>('/api/sak/:sakId/hendelser/stream', async ({ params, client }) => {
       const sakId = params.sakId
       const oppgaver = await oppgaveStore.finnOppgaverForSak(sakId)
       client.send({

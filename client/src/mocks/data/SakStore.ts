@@ -275,7 +275,7 @@ export class SakStore extends Dexie {
         ? []
         : [Gjenstående.BREV_MANGLER]
 
-    this.behandlinger.update(behandlingId, {
+    await this.behandlinger.update(behandlingId, {
       ...behandling,
       utfall: request.utfall,
       gjenstående: request.utfall ? gjenstående : [Gjenstående.UTFALL_MANGLER],

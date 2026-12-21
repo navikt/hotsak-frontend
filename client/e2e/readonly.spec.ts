@@ -51,7 +51,12 @@ test.describe('Readonly etter ferdigstilling', () => {
     await page.getByRole('combobox', { name: /resultat/i }).selectOption('HENLEGGELSE')
     await page.getByRole('radio', { name: /Annet/i }).check()
     await page.getByRole('textbox', { name: /Begrunn hvorfor saken lukkes/i }).fill('En begrunnelse for henleggelsen')
+    const begrunnelseLagret = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'PUT' && (r.request().postData()?.includes('En begrunnelse for henleggelsen') ?? false)
+    )
     await page.getByRole('textbox', { name: /Begrunn hvorfor saken lukkes/i }).blur()
+    await begrunnelseLagret
 
     await page.getByRole('button', { name: /Lukk saken/i }).click()
     const modal = page.getByRole('dialog', { name: /Vil du lukke.*saken/i })

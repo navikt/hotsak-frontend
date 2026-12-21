@@ -21,8 +21,9 @@ export function useOppgaverPerSak(brukerId?: string) {
   const oppgaverPerSak = useMemo(() => {
     const resultat = new Map<string, Oppgave>()
     for (const oppgave of data?.oppgaver ?? []) {
-      if (oppgave.sakId && !resultat.has(oppgave.sakId)) {
-        resultat.set(oppgave.sakId, oppgave)
+      const sakId = oppgave.sakId || oppgave.eksternSakId
+      if (sakId && !resultat.has(sakId)) {
+        resultat.set(sakId, oppgave)
       }
     }
     return resultat

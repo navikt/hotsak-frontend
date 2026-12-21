@@ -241,6 +241,36 @@ describe('KobleTilSakKort', () => {
     }
   })
 
+  it('bruker eksternSakId for å vise oppgavedetaljer og Gosys-lenke når sakId mangler', async () => {
+    const oppgave: Oppgave = {
+      ...lagBehandleSakOppgave('ekstern-oppgave-9902', '9902'),
+      eksternSakId: '9902',
+    }
+    delete oppgave.sakId
+    const post = mockHttpPost([], () => lagOppgaveRespons([oppgave]))
+
+    try {
+      renderInternal(
+        <KobleTilSakKort
+          brukerFnr={brukerFnr}
+          saker={[lagSak('9902', 'IT01')]}
+          isLoading={false}
+          valgtSak={null}
+          onChange={() => {}}
+        />
+      )
+
+      const kort = screen.getByRole('radio', { name: /Velg sak 9902: Infotrygd/ }).closest('section') as HTMLElement
+      await waitFor(() => forventOppgavefelt(kort, 'Gjelder:', 'Hjelpemidler | Søknad'))
+      expect(within(kort).getByRole('link', { name: 'Åpne i Gosys, sak 9902, i ny fane' })).toHaveAttribute(
+        'href',
+        'http://localhost/gosys/oppgavebehandling/oppgave/ekstern-oppgave-9902'
+      )
+    } finally {
+      post.mockRestore()
+    }
+  })
+
   it('laster kommentarer først ved åpning', async () => {
     const oppgave = lagBehandleSakOppgave('oppgave-9901', '9901', 'Beskrivelse i kortet')
     const post = mockHttpPost([lagJournalpost('jp-1', '9901', 'HJELPEMIDLER', ['Journalpost før oppgave'])], () =>

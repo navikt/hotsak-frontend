@@ -350,6 +350,7 @@ export interface Hendelse {
   bruker?: string
   detaljer?: string
   lenke?: SakshistorikkLenke
+  mottakere?: SakshistorikkMottaker[]
 }
 
 export interface SakshistorikkLenke {
@@ -357,6 +358,44 @@ export interface SakshistorikkLenke {
   lenke: string
   type: SakshistorikkLenkeType
 }
+
+export interface SakshistorikkMottaker {
+  mottakertype: Mottaker
+  navn?: string
+  kanal?: Brevkanal
+  kanalnavn?: string
+  adresse?: string
+  dokumentÅpnet?: boolean
+  dokumentÅpnetTidspunkt?: Instant
+}
+
+export const Brevkanal = {
+  ALTINN: 'ALTINN',
+  EESSI: 'EESSI',
+  EIA: 'EIA',
+  EKST_OPPS: 'EKST_OPPS',
+  LOKAL_UTSKRIFT: 'LOKAL_UTSKRIFT',
+  NAV_NO: 'NAV_NO',
+  SENTRAL_UTSKRIFT: 'SENTRAL_UTSKRIFT',
+  SDP: 'SDP',
+  SKAN_NETS: 'SKAN_NETS',
+  SKAN_PEN: 'SKAN_PEN',
+  SKAN_IM: 'SKAN_IM',
+  TRYGDERETTEN: 'TRYGDERETTEN',
+  HELSENETTET: 'HELSENETTET',
+  INGEN_DISTRIBUSJON: 'INGEN_DISTRIBUSJON',
+  NAV_NO_UINNLOGGET: 'NAV_NO_UINNLOGGET',
+  INNSENDT_NAV_ANSATT: 'INNSENDT_NAV_ANSATT',
+  NAV_NO_CHAT: 'NAV_NO_CHAT',
+  NAV_NO_UTEN_VARSLING: 'NAV_NO_UTEN_VARSLING',
+  DPVT: 'DPVT',
+  DPO: 'DPO',
+  E_POST: 'E_POST',
+  ALTINN_INNBOKS: 'ALTINN_INNBOKS',
+  HR_SYSTEM_API: 'HR_SYSTEM_API',
+  UKJENT: 'UKJENT',
+} as const
+export type Brevkanal = Enum<typeof Brevkanal>
 
 export enum SakshistorikkLenkeType {
   BREV = 'BREV',

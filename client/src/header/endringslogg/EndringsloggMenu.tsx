@@ -2,9 +2,8 @@ import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { ActionMenu, InternalHeader } from '@navikt/ds-react'
 import { useRef } from 'react'
 
-import classes from './EndringsloggMenu.module.css'
-
 import { Endringslogg } from './Endringslogg'
+import classes from './EndringsloggMenu.module.css'
 import { useEndringslogg } from './useEndringslogg'
 
 export function EndringsloggMenu() {
@@ -17,7 +16,7 @@ export function EndringsloggMenu() {
           {!endringslogg.isLoading && (
             <div className={`${classes.uleste} ${endringslogg.fading ? classes.fading : ''}`} />
           )}
-          <InformationSquareIcon title="Endringslogg" width={20} height={20} />
+          <InformationSquareIcon className={classes.menuIcon} title="Endringslogg" />
         </InternalHeader.Button>
       </ActionMenu.Trigger>
       <ActionMenu.Content ref={contentRef} tabIndex={0}>

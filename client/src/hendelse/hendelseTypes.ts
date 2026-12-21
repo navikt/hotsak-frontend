@@ -11,3 +11,7 @@ export interface HendelseBase<Type extends string = string, Data extends object 
   oppgaveId?: string
   sakId?: string
 }
+
+export interface FinnHendelserResponse {
+  hendelser: HendelseBase[]
+}

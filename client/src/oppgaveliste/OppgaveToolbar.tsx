@@ -5,6 +5,8 @@ import {
   useDataGridFilterResetAllHandler,
   useIsDataGridFiltered,
 } from '../felleskomponenter/data/DataGridFilterContext.ts'
+import { Eksperiment } from '../felleskomponenter/Eksperiment.tsx'
+import { HendelserMenu } from './HendelserMenu.tsx'
 import { OppgaveColumnMenu } from './OppgaveColumnMenu.tsx'
 import { OppgaveToolbarTab, useOppgavelisteContext, useOppgavelisteTabChangeHandler } from './OppgavelisteContext.tsx'
 import classes from './OppgaveToolbar.module.css'
@@ -71,6 +73,9 @@ export function OppgaveToolbar(props: OppgaveToolbarProps) {
               Fjern alle filtre
             </Button>
             <OppgaveColumnMenu />
+            <Eksperiment>
+              <HendelserMenu />
+            </Eksperiment>
           </HStack>
         </HStack>
       </HGrid>

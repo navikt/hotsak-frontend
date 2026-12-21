@@ -2,6 +2,10 @@
   position: relative;
 }
 
+.menuIcon {
+  font-size: 1.5rem;
+}
+
 .uleste {
   position: absolute;
   top: 7px;

@@ -1,6 +1,6 @@
 import { Box, Detail, Link, Tag, VStack } from '@navikt/ds-react'
 import { Etikett, Tekst, Undertittel } from '../../../felleskomponenter/typografi'
-import { type Hendelse, type SakshistorikkMottaker } from '../../../types/types.internal'
+import { Brevkanal, type Hendelse, type SakshistorikkMottaker } from '../../../types/types.internal'
 import { formaterTidsstempel } from '../../../utils/dato'
 import { storForbokstavIAlleOrd, storForbokstavIOrd } from '../../../utils/formater.ts'
 import { HøyrekolonneInnslag } from '../HøyrekolonneInnslag.tsx'
@@ -46,9 +46,12 @@ export function MottakerVisning({ mottakere }: { mottakere: SakshistorikkMottake
             <Tekst>
               <strong>{storForbokstavIOrd(mottaker.mottakertype)}</strong>
             </Tekst>
-            {mottaker.dokumentÅpnet && (
-              <Detail>{`Dokument åpnet digitalt ${formaterTidsstempel(mottaker.dokumentÅpnetTidspunkt)}`}</Detail>
-            )}
+            {mottaker.kanal == Brevkanal.NAV_NO &&
+              (mottaker.dokumentÅpnet ? (
+                <Detail>{`Dokument åpnet digitalt ${formaterTidsstempel(mottaker.dokumentÅpnetTidspunkt)}`}</Detail>
+              ) : (
+                <Detail>{`Dokument ikke åpnet digitalt`}</Detail>
+              ))}
             {mottaker.kanalnavn && (
               <div>
                 <Tag size="small">{mottaker.kanalnavn}</Tag>

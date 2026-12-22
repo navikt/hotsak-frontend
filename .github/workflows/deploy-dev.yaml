@@ -119,6 +119,8 @@ jobs:
           go test ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o hotsak-frontend-server .
         working-directory: server
+        env:
+          GOWORK: 'off' # go.work peker på lokal ../hotbff
 
       - name: Autentiser med GitHub NPM registry
         run: |

@@ -66,12 +66,17 @@ jobs:
           CLUSTER: prod-gcp
           RESOURCE: .nais/unleash-api-token-prod.yaml
 
+      - name: Installer Nais CLI
+        uses: nais/setup@v1
+        with:
+          team: teamdigihot
+
       - name: Deploy til prod-gcp
-        uses: nais/deploy/actions/deploy@v2
-        env:
-          CLUSTER: prod-gcp
-          RESOURCE: .nais/prod.yaml
-          VAR: commit=${{github.sha}}
+        run: |
+          nais apply .nais/prod.yaml \
+            --environment prod-gcp \
+            --set spec.image="$IMAGE" \
+            --wait
 
       - name: Etter deploy
         uses: navikt/digihot-deploy/actions/post-production@v2

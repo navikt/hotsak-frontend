@@ -7,7 +7,6 @@ metadata:
   name: hotsak-frontend-labs
   namespace: teamdigihot
 spec:
-  image: {{image}}
   port: 3000
   ingresses:
     - https://hotsak.ekstern.dev.nav.no
@@ -58,8 +57,6 @@ spec:
       value: 'true'
     - name: USE_MSW_ALTERNATIVPRODUKTER
       value: 'true'
-    - name: GIT_COMMIT
-      value: {{commit}}
     - name: FARO_URL
       value: https://telemetry.ekstern.dev.nav.no/collect
     - name: IMAGE_PROXY_URL

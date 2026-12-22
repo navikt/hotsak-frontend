@@ -12,10 +12,11 @@ on:
       - main
       - feature/flere-brev
       - saksstatus
+      - chore/chainguard-nais-actions
 
 jobs:
-  test:
-    name: Kjør tester
+  e2e:
+    name: Kjør E2E-tester
     runs-on: ubuntu-latest
     continue-on-error: true
 
@@ -31,17 +32,17 @@ jobs:
         with:
           node-version: '26'
       - name: Installer pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
+          package_json_file: client/package.json
+          cache: true
+          cache_dependency_path: client/pnpm-lock.yaml
       - name: Installer avhengigheter
         run: pnpm install --frozen-lockfile
         working-directory: client
         env:
           NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      - name: Kjør enhetstester
-        run: pnpm run test:ci
-        working-directory: client
       - name: Installer Playwright
         run: pnpm exec playwright install --with-deps chromium
         working-directory: client
@@ -107,20 +108,62 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Sett opp Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Test og bygg server
+        run: |
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o hotsak-frontend-server .
+        working-directory: server
+        env:
+          GOWORK: 'off' # go.work peker på lokal ../hotbff
+
       - name: Autentiser med GitHub NPM registry
         run: |
-          echo '//npm.pkg.github.com/:_authToken='${{ secrets.READER_TOKEN }} >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.READER_TOKEN }}" >> ~/.npmrc
+          echo "@navikt:registry=https://npm.pkg.github.com" >> ~/.npmrc
+
+      - name: Installer pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+          package_json_file: client/package.json
+          cache: true
+          cache_dependency_path: client/pnpm-lock.yaml
+
+      - name: Sett opp Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Installer avhengigheter
+        run: pnpm install --frozen-lockfile
+        working-directory: client
+        env:
+          HUSKY: '0'
+          NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
+
+      - name: Kjør enhetstester
+        run: pnpm run test:ci
+        working-directory: client
+
+      - name: Bygg klient
+        run: pnpm run build
+        working-directory: client
 
       - name: Bygg og push Docker image
-        uses: nais/docker-build-push@v0
+        uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v1.0.2
         id: docker-build-push
         with:
           team: teamdigihot
           identity_provider: ${{ secrets.NAIS_WORKLOAD_IDENTITY_PROVIDER }}
           project_id: ${{ vars.NAIS_MANAGEMENT_PROJECT_ID }}
           tag: ${{ env.VERSION_TAG }}
-          no_cache: true
-          build_secrets: NODE_AUTH_TOKEN=${{ secrets.READER_TOKEN }}
+          build_args: GIT_COMMIT=${{ github.sha }}
 
       - name: Definer release tag
         id: version-tag
@@ -140,12 +183,17 @@ jobs:
       - name: Sjekk ut koden
         uses: actions/checkout@v7
 
+      - name: Installer Nais CLI
+        uses: nais/setup@v1
+        with:
+          team: teamdigihot
+
       - name: Deploy
-        uses: nais/deploy/actions/deploy@v2
-        env:
-          CLUSTER: dev-gcp
-          RESOURCE: .nais/labs.yaml
-          IMAGE: ${{ needs.build.outputs.docker_image }}
+        run: |
+          nais apply .nais/labs.yaml \
+            --environment dev-gcp \
+            --set spec.image="${{ needs.build.outputs.docker_image }}" \
+            --wait
 
   deploy-dev:
     name: Deploy til dev-gcp
@@ -165,12 +213,17 @@ jobs:
         with:
           fetch-tags: true
 
+      - name: Installer Nais CLI
+        uses: nais/setup@v1
+        with:
+          team: teamdigihot
+
       - name: Deploy
-        uses: nais/deploy/actions/deploy@v2
-        env:
-          CLUSTER: dev-gcp
-          RESOURCE: .nais/dev.yaml
-          IMAGE: ${{ needs.build.outputs.docker_image }}
+        run: |
+          nais apply .nais/dev.yaml \
+            --environment dev-gcp \
+            --set spec.image="${{ needs.build.outputs.docker_image }}" \
+            --wait
 
       - name: Etter deploy
         if: github.ref == 'refs/heads/main'

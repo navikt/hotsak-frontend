@@ -1,11 +1,21 @@
-import { OppgavehendelseType, OppgavehendelseTypeLabel } from '../oppgave/oppgaveTypes'
-import { SakshendelseType, SakshendelseTypeLabel } from '../sak/sakTypes'
+import {
+  OppgavehendelseType,
+  OppgavehendelseTypeLabel,
+  type OppgavehendelseNyKommentar,
+  type OppgavehendelseOppgaveOverførtSaksbehandler,
+  type OppgavehendelseOppgaveTildeltSaksbehandler,
+} from '../oppgave/oppgaveTypes'
+import { SakshendelseType, SakshendelseTypeLabel, type SakshendelseNyttDokumentJournalført } from '../sak/sakTypes'
 import type { NavIdent } from '../types/hotlibs'
 import { isKeyOfObject } from '../utils/type'
 import type { HendelseBase } from './hendelseTypes'
 
-export function selectHendelseId(hendelse: HendelseBase): string {
+export function selectHendelseId(hendelse: HendelseBase) {
   return hendelse.id
+}
+
+export function selectHendelseTidspunkt(hendelse: HendelseBase) {
+  return Temporal.Instant.from(hendelse.tidspunkt)
 }
 
 export function selectHendelseBeskrivelse(hendelse: HendelseBase): string | null {
@@ -14,47 +24,58 @@ export function selectHendelseBeskrivelse(hendelse: HendelseBase): string | null
   return null
 }
 
-export function selectHasHendelseBeskrivelse(hendelse: HendelseBase): boolean {
-  return selectHendelseBeskrivelse(hendelse) != null
+export function isHendelseBeskrevet(hendelse: HendelseBase): boolean {
+  return Boolean(selectHendelseBeskrivelse(hendelse))
 }
 
-export function selectIsHendelseLest(hendelse: HendelseBase): boolean {
+export function isHendelseLest<T extends HendelseBase>(hendelse: T): hendelse is T & { lest: Instant } {
   return Boolean(hendelse.lest)
 }
 
-export function selectIsHendelseUlest(hendelse: HendelseBase): boolean {
+export function isHendelseUlest<T extends HendelseBase>(hendelse: T): hendelse is T & { lest?: undefined } {
   return !hendelse.lest
 }
 
+type HendelseNyOppgave = OppgavehendelseOppgaveTildeltSaksbehandler | OppgavehendelseOppgaveOverførtSaksbehandler
+
 /**
- * Typer hendelser som vi viser som "Nytt" for saksbehandler.
+ * Hendelsestyper som gjør at oppgaven merkes som ny for saksbehandler (hvis ulest).
  */
-const hendelseTypeOppgaveNytt: string[] = [
+const hendelsestyperNyOppgave: string[] = [
   OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER,
   OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER,
-  OppgavehendelseType.NY_KOMMENTAR,
-
-  SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT,
 ]
-
-export function selectIsHendelseTypeOppgaveNytt(hendelse: HendelseBase): boolean {
-  return hendelseTypeOppgaveNytt.includes(hendelse.type)
+export function isHendelseNyOppgave(hendelse: HendelseBase): hendelse is HendelseNyOppgave {
+  return hendelsestyperNyOppgave.includes(hendelse.type)
 }
 
-export function isHendelseUtførtAvMedarbeiderSelector(saksbehandlerId: NavIdent) {
-  return (hendelse: HendelseBase) => hendelse.utførtAvId !== saksbehandlerId
+/**
+ * Opprett predicate for å finne hendelser som gjør at oppgaven merkes som ny for saksbehandler.
+ */
+export function isHendelseNyOppgaveForSaksbehandler() {
+  return (hendelse: HendelseBase): hendelse is HendelseNyOppgave =>
+    isHendelseUlest(hendelse) && isHendelseNyOppgave(hendelse)
+}
+
+type HendelseVarsel = OppgavehendelseNyKommentar | SakshendelseNyttDokumentJournalført
+
+/**
+ * Hendelsestyper som vi varsler saksbehandler om (hvis ulest og utført av noen andre enn saksbehandler selv).
+ */
+const hendelsestyperVarsel: string[] = [OppgavehendelseType.NY_KOMMENTAR, SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT]
+export function isHendelseVarsel(hendelse: HendelseBase): hendelse is HendelseVarsel {
+  return hendelsestyperVarsel.includes(hendelse.type)
 }
 
 /**
  * Opprett predicate for å finne hendelser som saksbehandler skal varsles om.
  */
-export function isHendelseOppgaveNyttForSaksbehandlerSelector(saksbehandlerId: NavIdent) {
-  const selectIsHendelseUtførtAvMedarbeider = isHendelseUtførtAvMedarbeiderSelector(saksbehandlerId)
+export function isHendelseVarselForSaksbehandler(saksbehandlerId: NavIdent) {
   const predicates = [
-    selectHasHendelseBeskrivelse,
-    selectIsHendelseUlest,
-    selectIsHendelseTypeOppgaveNytt,
-    selectIsHendelseUtførtAvMedarbeider,
+    isHendelseBeskrevet,
+    isHendelseUlest,
+    isHendelseVarsel,
+    (hendelse: HendelseBase) => hendelse.utførtAvId !== saksbehandlerId,
   ]
-  return (hendelse: HendelseBase) => predicates.every((predicate) => predicate(hendelse))
+  return (hendelse: HendelseBase): hendelse is HendelseVarsel => predicates.every((predicate) => predicate(hendelse))
 }

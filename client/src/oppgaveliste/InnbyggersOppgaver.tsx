@@ -67,7 +67,7 @@ function InnbyggersOppgaver({ brukerId }: { brukerId: string }) {
 
 const defaultColumns: DefaultOppgaveColumns = [
   'åpneOppgave',
-  'nytt',
+  'varsel',
   ['oppgaveId', false],
   ['sakId', false],
   'oppgavetype',

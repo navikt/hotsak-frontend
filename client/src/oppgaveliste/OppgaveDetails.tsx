@@ -13,6 +13,7 @@ import {
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
+import { CheckmarkIcon } from '@navikt/aksel-icons'
 import { environment } from '../environment.ts'
 import { type DataGridContentProps } from '../felleskomponenter/data/DataGrid.tsx'
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
@@ -91,6 +92,7 @@ function OppgaveDetailsSakOverførtGosys({ oppgave }: { oppgave: Oppgave }) {
 
 function Wrapper({ oppgave, children }: { oppgave: Oppgave; children: ReactNode }) {
   const oppgaveUrl = useOppgaveUrl(oppgave.oppgaveId)
+  const { merkAlleOppgavehendelserForOppgaveSomLest } = useHendelseActions(oppgave)
   return (
     <VStack gap="space-20">
       <VStack gap="space-12">
@@ -99,9 +101,21 @@ function Wrapper({ oppgave, children }: { oppgave: Oppgave; children: ReactNode 
         <OppgaveDetailsHendelser hendelser={oppgave.hendelser} />
         <div>
           <Strek />
-          <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
-            Åpne i Gosys
-          </BodyShort>
+          <HStack align="center" justify="space-between">
+            <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
+              Åpne i Gosys
+            </BodyShort>
+            <Button
+              size="xsmall"
+              variant="secondary"
+              icon={<CheckmarkIcon />}
+              onClick={() => {
+                merkAlleOppgavehendelserForOppgaveSomLest.trigger()
+              }}
+            >
+              Merk alle varsler som lest
+            </Button>
+          </HStack>
         </div>
       </VStack>
     </VStack>

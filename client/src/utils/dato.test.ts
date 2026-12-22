@@ -14,7 +14,7 @@ import {
   sorterKronologiskSynkende,
   tilDato,
   tilLocalDateString,
-} from '../dato'
+} from './dato'
 
 describe('dato', () => {
   describe('formaterDato', () => {

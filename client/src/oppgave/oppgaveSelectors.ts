@@ -1,15 +1,14 @@
 import { parseISO } from 'date-fns'
 
+import {
+  isHendelseNyOppgave,
+  isHendelseNyOppgaveForSaksbehandler,
+  selectHendelseTidspunkt,
+} from '../hendelse/hendelseSelectors.ts'
 import { OPPGAVE_FILTER_OPTION_TOMME } from '../oppgaveliste/useOppgaveFilterOptions.ts'
 import { type Saksstatus } from '../types/types.internal.ts'
-import {
-  isOppgavehendelseOppgaveOpprettet,
-  type Oppgave,
-  type OppgavehendelseOppgaveOpprettet,
-  type OppgaveId,
-  Oppgaveprioritet,
-  type Oppgavetype,
-} from './oppgaveTypes.ts'
+import { maxBy } from '../utils/array.ts'
+import { type Oppgave, type OppgaveId, Oppgaveprioritet, type Oppgavetype } from './oppgaveTypes.ts'
 
 export function selectOppgaveId(it: Oppgave): OppgaveId {
   return it.oppgaveId
@@ -78,28 +77,27 @@ export function selectFerdigstiltTidspunkt(it: Oppgave): string | undefined {
   return it.ferdigstiltTidspunkt
 }
 
-export function selectIsHastesak(it: Oppgave): boolean {
+export function isOppgaveHastesak(it: Oppgave): boolean {
   return it.prioritet === Oppgaveprioritet.KRITISK || it.prioritet === Oppgaveprioritet.HØY
 }
 
-export function selectIsAktiv(it: Oppgave): boolean {
+export function isOppgaveAktiv(it: Oppgave): boolean {
   return !it.isPåVent
 }
 
-export function selectIsPåVent(it: Oppgave): boolean {
+export function isOppgavePåVent(it: Oppgave): boolean {
   return it.isPåVent === true
 }
 
-export function selectOppgavehendelseOppgaveOpprettet(it: Oppgave): OppgavehendelseOppgaveOpprettet | undefined {
-  return it.hendelser.find(isOppgavehendelseOppgaveOpprettet)
+export function selectHendelserOppgaveNyForSaksbehandler(it: Oppgave) {
+  return it.hendelser.filter(isHendelseNyOppgaveForSaksbehandler())
 }
 
-export function selectIsOppgavehendelseOppgaveOpprettetLest(it: Oppgave): boolean {
-  const hendelse = selectOppgavehendelseOppgaveOpprettet(it)
-  if (!hendelse) return true
-  return Boolean(hendelse.lest)
+export function isOppgaveNyForSaksbehandler(it: Oppgave): boolean {
+  return selectHendelserOppgaveNyForSaksbehandler(it).length > 0
 }
 
-export function selectIsOppgavehendelseOppgaveOpprettetUlest(it: Oppgave): boolean {
-  return !selectIsOppgavehendelseOppgaveOpprettetLest(it)
+export function selectSisteNyOppgaveHendelse(it: Oppgave) {
+  const hendelser = it.hendelser.filter(isHendelseNyOppgave)
+  return maxBy(hendelser, selectHendelseTidspunkt, Temporal.Instant.compare)
 }

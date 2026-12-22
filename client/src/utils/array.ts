@@ -3,39 +3,38 @@ import { type SortState } from '@navikt/ds-react'
 export type Comparator<T> = (a: T, b: T) => number
 export type Direction = SortState['direction'] | 'ASC' | 'DESC'
 
-export function unique<T>(items: T[]): T[] {
+const collator = new Intl.Collator('nb', { numeric: true })
+const none = () => 0
+
+export function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)]
 }
 
-export function uniqueBy<T, R>(items: T[], selector: (item: T) => R): R[] {
-  return unique(items.map(selector))
-}
-
-export function groupBy<K extends PropertyKey, T>(
-  items: Iterable<T>,
-  keySelector: (item: T, index: number) => K
-): Partial<Record<K, T[]>> {
-  return Object.groupBy(items, keySelector)
-}
-
+/** Like Kotlin's associateBy: the last item wins for duplicate keys. */
 export function associateBy<K extends PropertyKey, T>(
   items: Iterable<T>,
   keySelector: (item: T, index: number) => K
 ): Partial<Record<K, T>> {
-  const entries = Array.from(Map.groupBy(items, keySelector).entries()).map(([key, values]) => [key, values[0]])
-  return Object.fromEntries(entries)
-}
-
-export function entriesOf<T extends Record<string, unknown>>(obj: T): Array<[keyof T & string, T[keyof T & string]]> {
-  return Object.entries(obj) as Array<[keyof T & string, T[keyof T & string]]>
-}
-
-export function notEmpty<T>(value: T | null | undefined): value is T {
-  return value != null
+  const result: Partial<Record<K, T>> = {}
+  let index = 0
+  for (const item of items) {
+    result[keySelector(item, index++)] = item
+  }
+  return result
 }
 
 export function reverseComparator<T>(comparator: Comparator<T>): Comparator<T> {
   return (a, b) => comparator(b, a)
+}
+
+/** Like Kotlin's nullsFirst: null and undefined sort before all other values. */
+export function nullsFirst<T>(compare: Comparator<T>): Comparator<T | null | undefined> {
+  return (a, b) => {
+    if (a == null && b == null) return 0
+    if (a == null) return -1
+    if (b == null) return 1
+    return compare(a, b)
+  }
 }
 
 export function directionalComparator<T>(direction: Direction, comparator: Comparator<T>): Comparator<T> {
@@ -45,46 +44,49 @@ export function directionalComparator<T>(direction: Direction, comparator: Compa
     case 'descending':
     case 'DESC':
       return reverseComparator(comparator)
-    default:
+    case 'ascending':
+    case 'ASC':
       return comparator
   }
 }
 
+/** Like Kotlin's compareBy: missing values come first ascending and last descending. */
 export function comparator<T, U>(
   direction: Direction,
   selector: (item: T) => U | null | undefined,
-  comparator: Comparator<U>
+  compare: Comparator<U>
 ): Comparator<T> {
-  return directionalComparator(direction, (a, b) => {
-    const x = selector(a)
-    const y = selector(b)
-    if (x == null && y == null) return 0
-    if (x == null) return 1
-    if (y == null) return -1
-    return comparator(x, y)
-  })
+  const compareValues = nullsFirst(compare)
+  return directionalComparator(direction, (a, b) => compareValues(selector(a), selector(b)))
 }
 
-export function compareBy<T>(direction: Direction, selector: (item: T) => string | number | undefined): Comparator<T> {
-  return comparator(direction, selector, (a, b) => {
-    return a.toString().localeCompare(b.toString(), 'nb', { numeric: true })
-  })
+export const natural: Comparator<string | number | null | undefined> = nullsFirst<string | number>((a, b) => {
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return collator.compare(String(a), String(b))
+})
+
+export function compareBy<T>(
+  direction: Direction,
+  selector: (item: T) => string | number | null | undefined
+): Comparator<T> {
+  return comparator(direction, selector, natural)
 }
 
-export function natural(a?: string | number, b?: string | number): number {
-  if (a == null) {
-    a = ''
+export function naturalBy<T>(selector: (item: T) => string | number | null | undefined): Comparator<T> {
+  return compareBy('ascending', selector)
+}
+
+export function minBy<T, K>(items: readonly T[], selector: (item: T) => K, compare: Comparator<K>): T | undefined {
+  let best: { item: T; key: K } | undefined
+  for (const item of items) {
+    const key = selector(item)
+    if (best === undefined || compare(key, best.key) < 0) {
+      best = { item, key }
+    }
   }
-  if (b == null) {
-    b = ''
-  }
-  return a.toString().localeCompare(b.toString(), 'nb', { numeric: true })
+  return best?.item
 }
 
-export function naturalBy<T>(selector: (item: T) => string | number | undefined): Comparator<T> {
-  return (a, b) => natural(selector(a), selector(b))
-}
-
-function none() {
-  return 0
+export function maxBy<T, K>(items: readonly T[], selector: (item: T) => K, compare: Comparator<K>): T | undefined {
+  return minBy(items, selector, reverseComparator(compare))
 }

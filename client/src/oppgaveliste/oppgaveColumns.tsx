@@ -21,8 +21,8 @@ import { Saksstatus, SaksstatusLabel } from '../types/types.internal.ts'
 import { formaterFødselsnummer, storForbokstavIOrd } from '../utils/formater.ts'
 import { MineOppgaverMenu } from './MineOppgaverMenu.tsx'
 import classes from './oppgaveColumns.module.css'
-import { OppgaveNytt } from './OppgaveNytt.tsx'
 import { OppgavetypeÅpneOppgaveCell } from './OppgavetypeÅpneOppgaveCell.tsx'
+import { OppgaveVarsel } from './OppgaveVarsel.tsx'
 import { TaEllerÅpneOppgave } from './TaEllerÅpneOppgave.tsx'
 import { ÅpneOppgave } from './ÅpneOppgave.tsx'
 
@@ -86,8 +86,8 @@ export const oppgaveColumns = {
       return row.sakId ? row.sakId : (row.eksternSakId ?? 'Ukjent')
     },
   },
-  nytt: {
-    field: 'nytt',
+  varsel: {
+    field: 'varsel',
     header: 'Nytt',
     width: 125,
     experiment: true,
@@ -104,7 +104,7 @@ export const oppgaveColumns = {
       sortOptions: false,
     },
     renderCell(row) {
-      return <OppgaveNytt oppgave={row} />
+      return <OppgaveVarsel oppgave={row} />
     },
   },
   saksbehandler: {

@@ -6,12 +6,12 @@ import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime'
 import { RouterLink } from '../felleskomponenter/router'
 import { selectHendelseBeskrivelse } from '../hendelse/hendelseSelectors'
 import type { HendelseBase } from '../hendelse/hendelseTypes'
-import { useHendelser } from '../hendelse/useHendelser'
+import { useMineHendelser } from '../hendelse/useHendelser'
 import classes from './HendelserMenu.module.css'
 
 export function HendelserMenu() {
   const [open, setOpen] = useState(false)
-  const { data: { hendelser } = { hendelser: [] } } = useHendelser()
+  const { data: { hendelser } = { hendelser: [] } } = useMineHendelser()
   const toggle = useCallback(() => {
     setOpen((state) => !state)
   }, [])

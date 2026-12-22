@@ -305,25 +305,28 @@ interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends obj
 }
 
 export type OppgavehendelseOppgaveOpprettet = OppgavehendelseBase<'OPPGAVE_OPPRETTET', never>
-type OppgavehendelseOppgaveFerdigstilt = OppgavehendelseBase<'OPPGAVE_FERDIGSTILT', never>
-type OppgavehendelseOppgaveFeilregistrert = OppgavehendelseBase<'OPPGAVE_FEILREGISTRERT', never>
+export type OppgavehendelseOppgaveFerdigstilt = OppgavehendelseBase<'OPPGAVE_FERDIGSTILT', never>
+export type OppgavehendelseOppgaveFeilregistrert = OppgavehendelseBase<'OPPGAVE_FEILREGISTRERT', never>
 
-type OppgavehendelseOppgaveTildeltSaksbehandler = OppgavehendelseBase<
+export type OppgavehendelseOppgaveTildeltSaksbehandler = OppgavehendelseBase<
   'OPPGAVE_TILDELT_SAKSBEHANDLER',
   { tilSaksbehandlerId: NavIdent }
 >
-type OppgavehendelseOppgaveOverførtSaksbehandler = OppgavehendelseBase<
+export type OppgavehendelseOppgaveOverførtSaksbehandler = OppgavehendelseBase<
   'OPPGAVE_OVERFØRT_SAKSBEHANDLER',
   { fraSaksbehandlerId: NavIdent; tilSaksbehandlerId: NavIdent }
 >
 
-type OppgavehendelseOppgaveTildeltEnhet = OppgavehendelseBase<'OPPGAVE_TILDELT_ENHET', { fraSaksbehandlerId: NavIdent }>
-type OppgavehendelseOppgaveOverførtEnhet = OppgavehendelseBase<
+export type OppgavehendelseOppgaveTildeltEnhet = OppgavehendelseBase<
+  'OPPGAVE_TILDELT_ENHET',
+  { fraSaksbehandlerId: NavIdent }
+>
+export type OppgavehendelseOppgaveOverførtEnhet = OppgavehendelseBase<
   'OPPGAVE_OVERFØRT_ENHET',
   { fraEnhet: Enhetsnummer; tilEnhet: Enhetsnummer }
 >
 
-type OppgavehendelseNyKommentar = OppgavehendelseBase<
+export type OppgavehendelseNyKommentar = OppgavehendelseBase<
   'NY_KOMMENTAR',
   {
     tekst: string

@@ -57,7 +57,7 @@ interface SakshendelseBase<Type extends SakshendelseType, Data extends object> e
   sakId: string
 }
 
-type SakshendelseNyttDokumentJournalført = SakshendelseBase<
+export type SakshendelseNyttDokumentJournalført = SakshendelseBase<
   'NYTT_DOKUMENT_JOURNALFØRT',
   {
     journalpostId: string

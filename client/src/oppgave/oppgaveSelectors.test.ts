@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import { OPPGAVE_FILTER_OPTION_TOMME } from '../../oppgaveliste/useOppgaveFilterOptions'
+import { OPPGAVE_FILTER_OPTION_TOMME } from '../oppgaveliste/useOppgaveFilterOptions'
 import {
+  isOppgaveHastesak,
+  isOppgavePåVent,
   selectBrukerAlder,
   selectBrukerFødselsdato,
   selectBrukerFødselsnummer,
   selectBrukerKommuneNavn,
-  selectIsHastesak,
-  selectIsPåVent,
   selectMappenavn,
   selectOppgaveId,
   selectOppgavetype,
   selectPrioritet,
   selectSakId,
   selectTildeltSaksbehandlerNavn,
-} from '../oppgaveSelectors'
-import { type Oppgave, Oppgaveprioritet, Statuskategori } from '../oppgaveTypes'
+} from './oppgaveSelectors'
+import { type Oppgave, Oppgaveprioritet, Statuskategori } from './oppgaveTypes'
 
 function lagOppgave(overrides: Partial<Oppgave> = {}): Oppgave {
   return {
@@ -76,21 +76,21 @@ describe('oppgaveSelectors', () => {
     expect(selectPrioritet(lagOppgave())).toBe(Oppgaveprioritet.NORMAL)
   })
 
-  it('selectIsHastesak er true for KRITISK', () => {
-    expect(selectIsHastesak(lagOppgave({ prioritet: Oppgaveprioritet.KRITISK }))).toBe(true)
+  it('isOppgaveHastesak er true for KRITISK', () => {
+    expect(isOppgaveHastesak(lagOppgave({ prioritet: Oppgaveprioritet.KRITISK }))).toBe(true)
   })
 
-  it('selectIsHastesak er true for HØY', () => {
-    expect(selectIsHastesak(lagOppgave({ prioritet: Oppgaveprioritet.HØY }))).toBe(true)
+  it('isOppgaveHastesak er true for HØY', () => {
+    expect(isOppgaveHastesak(lagOppgave({ prioritet: Oppgaveprioritet.HØY }))).toBe(true)
   })
 
-  it('selectIsHastesak er false for NORMAL', () => {
-    expect(selectIsHastesak(lagOppgave())).toBe(false)
+  it('isOppgaveHastesak er false for NORMAL', () => {
+    expect(isOppgaveHastesak(lagOppgave())).toBe(false)
   })
 
-  it('selectIsPåVent returnerer riktig verdi', () => {
-    expect(selectIsPåVent(lagOppgave({ isPåVent: true }))).toBe(true)
-    expect(selectIsPåVent(lagOppgave())).toBe(false)
+  it('isOppgavePåVent returnerer riktig verdi', () => {
+    expect(isOppgavePåVent(lagOppgave({ isPåVent: true }))).toBe(true)
+    expect(isOppgavePåVent(lagOppgave())).toBe(false)
   })
 
   it('selectBrukerFødselsnummer returnerer fnr', () => {

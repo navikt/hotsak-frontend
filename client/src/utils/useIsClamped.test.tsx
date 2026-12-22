@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useIsClamped } from '../useIsClamped.ts'
+import { useIsClamped } from './useIsClamped.ts'
 
 describe('useIsClamped', () => {
   let resizeCallbacks: Array<() => void>

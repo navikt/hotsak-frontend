@@ -3,16 +3,16 @@ import { useCallback, useMemo } from 'react'
 import { DataGridCollection } from '../felleskomponenter/data/DataGridCollection.ts'
 import { type DataGridFilterValues } from '../felleskomponenter/data/DataGridFilter.ts'
 import { useDataGridFilterContext } from '../felleskomponenter/data/DataGridFilterContext.ts'
-import { isHendelseOppgaveNyttForSaksbehandlerSelector } from '../hendelse/hendelseSelectors.ts'
+import { isHendelseVarselForSaksbehandler } from '../hendelse/hendelseSelectors.ts'
 import { type HttpError } from '../io/HttpError.ts'
 import {
+  isOppgaveAktiv,
+  isOppgaveHastesak,
+  isOppgavePåVent,
   selectBehandlingstemaTerm,
   selectBehandlingstypeTerm,
   selectBrukerKommuneNavn,
   selectInnsenderNavn,
-  selectIsAktiv,
-  selectIsHastesak,
-  selectIsPåVent,
   selectMappenavn,
   selectNøkkelord,
   selectOppgavetype,
@@ -52,7 +52,7 @@ export interface UseClientSideOppgaverResponse {
 }
 
 export function useClientSideOppgaver(request: Partial<FinnOppgaverRequest> = {}): UseClientSideOppgaverResponse {
-  const { id: innloggetSaksbehandlerId } = useInnloggetAnsatt()
+  const { id: saksbehandlerId } = useInnloggetAnsatt()
   const { currentTab, sort } = useOppgavelisteContext()
   const { tildelt, ...rest } = request
 
@@ -70,49 +70,40 @@ export function useClientSideOppgaver(request: Partial<FinnOppgaverRequest> = {}
   )
   const alleOppgaver = response.data?.oppgaver ?? ingenOppgaver
 
-  const selectIsHendelseOppgaveNyttForSaksbehandler = useMemo(
-    () => isHendelseOppgaveNyttForSaksbehandlerSelector(innloggetSaksbehandlerId),
-    [innloggetSaksbehandlerId]
-  )
-  const selectUlesteHendelsestyper = useCallback(
+  const isHendelseVarsel = useMemo(() => isHendelseVarselForSaksbehandler(saksbehandlerId), [saksbehandlerId])
+  const selectVarselstyper = useCallback(
     (oppgave: Oppgave): string[] => {
       if (!oppgave.hendelser?.length) return []
-      return oppgave.hendelser.filter(selectIsHendelseOppgaveNyttForSaksbehandler).map((it) => it.type)
+      return oppgave.hendelser.filter(isHendelseVarsel).map((it) => it.type)
     },
-    [selectIsHendelseOppgaveNyttForSaksbehandler]
+    [isHendelseVarsel]
   )
 
   const filterState = useDataGridFilterContext<OppgaveColumnField>(currentTab)
   const comparator = useOppgaveComparator()
   const filtrerteOppgaver = useMemo(() => {
-    return filtrer(alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper).toSorted(comparator).toArray()
-  }, [alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper, comparator])
+    return filtrer(alleOppgaver, filterState, currentTab, selectVarselstyper).toSorted(comparator).toArray()
+  }, [alleOppgaver, filterState, currentTab, selectVarselstyper, comparator])
 
   // Antall per verdi, regnet mot alle aktive filtre bortsett fra kolonnens eget filter
   const filterCounts = useMemo((): OppgaveFilterCounts => {
     const result: OppgaveFilterCounts = {}
     for (const [field, selector] of filterSelectors) {
       const counts = new Map<string, number>()
-      for (const oppgave of filtrer(
-        alleOppgaver,
-        filterState,
-        currentTab,
-        selectUlesteHendelsestyper,
-        field
-      ).toArray()) {
+      for (const oppgave of filtrer(alleOppgaver, filterState, currentTab, selectVarselstyper, field).toArray()) {
         const value = selector(oppgave)
         counts.set(value, (counts.get(value) ?? 0) + 1)
       }
       result[field] = counts
     }
     return result
-  }, [alleOppgaver, filterState, currentTab, selectUlesteHendelsestyper])
+  }, [alleOppgaver, filterState, currentTab, selectVarselstyper])
 
   const filterOptions = useOppgaveFilterOptions(alleOppgaver)
   const totalElements = response.data ? response.data.totalElements : 0
-  const antallHastesaker = useMemo(() => alleOppgaver.filter(selectIsHastesak).length, [alleOppgaver])
-  const antallAktive = useMemo(() => alleOppgaver.filter(selectIsAktiv).length, [alleOppgaver])
-  const antallPåVent = useMemo(() => alleOppgaver.filter(selectIsPåVent).length, [alleOppgaver])
+  const antallHastesaker = useMemo(() => alleOppgaver.filter(isOppgaveHastesak).length, [alleOppgaver])
+  const antallAktive = useMemo(() => alleOppgaver.filter(isOppgaveAktiv).length, [alleOppgaver])
+  const antallPåVent = useMemo(() => alleOppgaver.filter(isOppgavePåVent).length, [alleOppgaver])
   return {
     oppgaver: filtrerteOppgaver,
     totalElements,
@@ -145,12 +136,12 @@ function filtrer(
   oppgaver: ReadonlyArray<Oppgave>,
   filterState: Partial<Record<OppgaveColumnField, DataGridFilterValues>>,
   currentTab: OppgaveToolbarTab,
-  selectUlesteHendelsestyper: (oppgave: Oppgave) => string[],
+  selectVarselstyper: (oppgave: Oppgave) => string[],
   utenFelt?: OppgaveColumnField
 ): DataGridCollection<Oppgave> {
   const filter = (field: OppgaveColumnField) => (field === utenFelt ? undefined : filterState[field])
   return DataGridCollection.from(oppgaver)
-    .filterByAny(selectUlesteHendelsestyper, filter('nytt'))
+    .filterByAny(selectVarselstyper, filter('varsel'))
     .filterBy(selectTildeltSaksbehandlerNavn, filter('saksbehandler'))
     .filterBy(selectOppgavetype, filter('oppgavetype'))
     .filterBy(selectBehandlingstemaTerm, filter('behandlingstema'))
@@ -162,8 +153,8 @@ function filtrer(
     .filterBy(selectBrukerKommuneNavn, filter('kommune'))
     .filterBy(selectSaksstatus, filter('saksstatus'))
     .filterBy(selectPrioritet, hastesakFilter(currentTab))
-    .filterBy(selectIsAktiv, isAktivFilter(currentTab))
-    .filterBy(selectIsPåVent, isPåVentFilter(currentTab))
+    .filterBy(isOppgaveAktiv, isAktivFilter(currentTab))
+    .filterBy(isOppgavePåVent, isPåVentFilter(currentTab))
 }
 
 function hastesakFilter(currentTab: OppgaveToolbarTab): DataGridFilterValues | undefined {

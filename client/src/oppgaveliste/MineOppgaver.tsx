@@ -2,7 +2,7 @@ import { Box } from '@navikt/ds-react'
 import { useCallback } from 'react'
 
 import { Sidetittel } from '../felleskomponenter/Sidetittel.tsx'
-import { selectIsOppgavehendelseOppgaveOpprettetUlest } from '../oppgave/oppgaveSelectors.ts'
+import { isOppgaveNyForSaksbehandler } from '../oppgave/oppgaveSelectors.ts'
 import { OppgaveTildelt, Statuskategori, type Oppgave } from '../oppgave/oppgaveTypes.ts'
 import { intervalString } from '../utils/dato.ts'
 import { type DefaultOppgaveColumns } from './oppgaveColumns.tsx'
@@ -60,7 +60,7 @@ function MineOppgaver() {
         filterOptions={filterOptions}
         filterCounts={filterCounts}
         loading={isLoading}
-        isHighlighted={selectIsOppgavehendelseOppgaveOpprettetUlest}
+        isHighlighted={isOppgaveNyForSaksbehandler}
         isContentVisible={isContentVisible}
       />
     </Box>
@@ -73,7 +73,7 @@ const iDag = new Date()
 
 const defaultColumns: DefaultOppgaveColumns = [
   'åpneOppgave',
-  'nytt',
+  'varsel',
   ['oppgaveId', false],
   ['sakId', false],
   'oppgavetype',

@@ -23,9 +23,7 @@ export function OppgaveSisteKommentar(props: OppgaveSisteKommentarProps) {
         sisteKommentar.registrertAvEnhet && (
           <Detail key="registrertAvEnhet">{sisteKommentar.registrertAvEnhet.navn}</Detail>
         ),
-        <Detail key="registrertTidspunkt">
-          <FormatDateTime dateTime={sisteKommentar.registrertTidspunkt} />
-        </Detail>,
+        <FormatDateTime key="registrertTidspunkt" as={Detail} dateTime={sisteKommentar.registrertTidspunkt} />,
       ].filter(Boolean)
     : []
 

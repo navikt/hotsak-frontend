@@ -291,11 +291,11 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.OPPGAVE_FERDIGSTILT]: 'Oppgaven ble ferdigstilt',
   [OppgavehendelseType.OPPGAVE_FEILREGISTRERT]: 'Oppgaven ble feilregistrert',
 
-  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Tildelt deg',
-  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Overført deg',
+  [OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER]: 'Oppgave tildelt deg',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER]: 'Oppgave overført deg',
 
-  [OppgavehendelseType.OPPGAVE_TILDELT_ENHET]: 'Tildelt enhet',
-  [OppgavehendelseType.OPPGAVE_OVERFØRT_ENHET]: 'Overført enhet',
+  [OppgavehendelseType.OPPGAVE_TILDELT_ENHET]: 'Oppgave tildelt enhet',
+  [OppgavehendelseType.OPPGAVE_OVERFØRT_ENHET]: 'Oppgave overført enhet',
 
   [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar',
 } as const satisfies Record<OppgavehendelseType, string>

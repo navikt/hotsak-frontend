@@ -93,12 +93,7 @@ export const oppgaveColumns = {
     experiment: true,
     filter: {
       options: new Map([
-        ...toDataGridFilterOptions(
-          OppgavehendelseTypeLabel,
-          OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER,
-          OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER,
-          OppgavehendelseType.NY_KOMMENTAR
-        ),
+        ...toDataGridFilterOptions(OppgavehendelseTypeLabel, OppgavehendelseType.NY_KOMMENTAR),
         ...toDataGridFilterOptions(SakshendelseTypeLabel, SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT),
       ]),
       sortOptions: false,

@@ -5,42 +5,46 @@ import { http } from '../io/HttpClient'
 import type { HttpError } from '../io/HttpError'
 import { selectHendelserOppgaveNyForSaksbehandler } from '../oppgave/oppgaveSelectors'
 import { type Oppgave, type OppgaveBase } from '../oppgave/oppgaveTypes'
+import { mutateMineHendelser } from './useHendelser'
 
 export function useHendelseActions({ oppgaveId, sakId }: Partial<OppgaveBase>) {
+  const put = (url: string, body?: unknown) => http.put(url, body).then(() => mutateMineHendelser())
+  const del = (url: string) => http.delete(url).then(() => mutateMineHendelser())
+
   const oppgavehendelserKey = oppgaveId ? `/api/oppgaver/${oppgaveId}/hendelser` : null
   const merkAlleOppgavehendelserForOppgaveSomLest = useSWRMutation<void, HttpError, typeof oppgavehendelserKey>(
     oppgavehendelserKey,
-    (url) => http.put(`${url}/lest`)
+    (url) => put(`${url}/lest`)
   )
   const merkOppgavehendelserSomLest = useSWRMutation<void, HttpError, string, ID[]>(
     '/api/oppgaver/hendelser',
-    (url, { arg: body }) => http.put(`${url}/lest`, body)
+    (url, { arg: body }) => put(`${url}/lest`, body)
   )
   const merkOppgavehendelseSomLest = useSWRMutation<void, HttpError, typeof oppgavehendelserKey, string>(
     oppgavehendelserKey,
-    (url, { arg: oppgavehendelseId }) => http.put(`${url}/${oppgavehendelseId}/lest`)
+    (url, { arg: oppgavehendelseId }) => put(`${url}/${oppgavehendelseId}/lest`)
   )
   const merkOppgavehendelseSomUlest = useSWRMutation<void, HttpError, typeof oppgavehendelserKey, string>(
     oppgavehendelserKey,
-    (url, { arg: oppgavehendelseId }) => http.delete(`${url}/${oppgavehendelseId}/lest`)
+    (url, { arg: oppgavehendelseId }) => del(`${url}/${oppgavehendelseId}/lest`)
   )
 
   const sakshendelserKey = sakId ? `/api/sak/${sakId}/hendelser` : null
   const merkAlleSakshendelserForSakSomLest = useSWRMutation<void, HttpError, typeof sakshendelserKey>(
     sakshendelserKey,
-    (url) => http.put(`${url}/lest`)
+    (url) => put(`${url}/lest`)
   )
   const merkSakshendelserSomLest = useSWRMutation<void, HttpError, string, ID[]>(
     '/api/sak/hendelser',
-    (url, { arg: body }) => http.put(`${url}/lest`, body)
+    (url, { arg: body }) => put(`${url}/lest`, body)
   )
   const merkSakshendelseSomLest = useSWRMutation<void, HttpError, typeof sakshendelserKey, string>(
     sakshendelserKey,
-    (url, { arg: sakshendelseId }) => http.put(`${url}/${sakshendelseId}/lest`)
+    (url, { arg: sakshendelseId }) => put(`${url}/${sakshendelseId}/lest`)
   )
   const merkSakshendelseSomUlest = useSWRMutation<void, HttpError, typeof sakshendelserKey, string>(
     sakshendelserKey,
-    (url, { arg: sakshendelseId }) => http.delete(`${url}/${sakshendelseId}/lest`)
+    (url, { arg: sakshendelseId }) => del(`${url}/${sakshendelseId}/lest`)
   )
 
   return {

@@ -26,9 +26,11 @@ export class JournalpostStore extends Dexie {
   private readonly journalposter!: Table<LagretJournalpost, string, InsertJournalpost>
   private readonly dokumenter!: Table<LagretDokument, number, InsertDokument>
   private readonly hendelser!: Table<LagretHendelse, number, InsertHendelse>
+  private readonly personStore: PersonStore
 
-  constructor(private readonly personStore: PersonStore) {
+  constructor(personStore: PersonStore) {
     super('JournalpostStore')
+    this.personStore = personStore
     this.version(1).stores({
       journalposter: 'journalpostId',
       dokumenter: '++dokumentId,journalpostId',

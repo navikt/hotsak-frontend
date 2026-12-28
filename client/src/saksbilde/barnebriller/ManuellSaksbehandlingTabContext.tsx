@@ -4,8 +4,8 @@ import { HøyrekolonneTabs, StepType } from '../../types/types.internal'
 import { useValgtFane } from '../useValgtFane.ts'
 
 type ManuellSaksbehandlingContextType = {
-  step: number
-  setStep(steg: number): void
+  step: StepType
+  setStep(steg: StepType): void
   valgtSidebarTab: HøyrekolonneTabs
   setValgtSidebarTab(valgtSidebarTab: string): void
 }
@@ -22,7 +22,7 @@ ManuellSaksbehandlingContext.displayName = 'ManuellSaksbehandling'
 
 function ManuellSaksbehandlingProvider({ children }: { children: ReactNode }) {
   const [valgtSidebarTab, setValgtSidebarTab] = useValgtFane(initialState.valgtSidebarTab)
-  const [step, setStep] = useState(initialState.step)
+  const [step, setStep] = useState<StepType>(initialState.step)
 
   return (
     <ManuellSaksbehandlingContext.Provider value={{ step, setStep, valgtSidebarTab, setValgtSidebarTab }}>

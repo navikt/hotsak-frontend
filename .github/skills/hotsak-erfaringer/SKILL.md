@@ -27,6 +27,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Boolske flagg fra asynkrone data skal bare være `true` når data bekrefter tilstanden, for eksempel `manglerIOebs` (som er `false` under lasting og ved feil). Da unngår du blinkende varsler og sperrer.
 - Bruk SWR sin `isLoading` og cache i stedet for egen state. Samme SWR-nøkkel deler kallet.
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
+- Ikke bruk `enum` eller parameter properties (`erasableSyntaxOnly`). Bruk `const E = {...} as const` med `type E = Enum<typeof E>`, og `typeof E.A` som medlemstype.
 - Tilskudd (pengestøtte) er `SØKNAD` med søknadslinje `TILSKUDD_RIMELIGE_HJELPEMIDLER`, sjekket med `harTilskudd` i `useSaksregler`. Søknadslinjer finnes bare på `Sak` fra `useSak`, ikke på `oppgave.sak`.
 - Breveditor-malvalg: ordnet regelliste i `brev/brevmaler/velgBrevmal.ts` (første treff vinner, dekket av tester). Malfiler i `maler/` lastes automatisk; `-nn` er nynorsk. Påkrevd brev styres av backend (`BREV_MANGLER`).
 - Modaler i saksbildet: state og `modalVelger` i `sak/Sak.tsx`, og `InfoModal` for rene beskjeder (se `ResultatManglerModal`). Hurtigtaster i `sak/hotkeys/useSakHotkeys.ts` må følge de samme reglene som knappene.

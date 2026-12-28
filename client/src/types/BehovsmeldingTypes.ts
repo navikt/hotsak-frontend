@@ -34,11 +34,12 @@ export interface Innsender {
   sjekketUtlånsoversiktForKategorier?: string[]
 }
 
-export enum Innsenderrolletype {
-  BESTILLER = 'BESTILLER',
-  KOMMUNAL_FORMIDLER = 'KOMMUNAL_FORMIDLER',
-  IKKE_KOMMUNAL_FORMIDLER = 'IKKE_KOMMUNAL_FORMIDLER',
-}
+export const Innsenderrolletype = {
+  BESTILLER: 'BESTILLER',
+  KOMMUNAL_FORMIDLER: 'KOMMUNAL_FORMIDLER',
+  IKKE_KOMMUNAL_FORMIDLER: 'IKKE_KOMMUNAL_FORMIDLER',
+} as const
+export type Innsenderrolletype = Enum<typeof Innsenderrolletype>
 
 export interface Godkjenningskurs {
   id: number
@@ -59,30 +60,33 @@ export interface IkkeBehovsmelding extends BehovsmeldingBase {
 
 export type Behovsmelding = Innsenderbehovsmelding | IkkeBehovsmelding
 
-export enum BehovsmeldingType {
-  SØKNAD = 'SØKNAD',
-  BESTILLING = 'BESTILLING',
-  BYTTE = 'BYTTE',
-  BRUKERPASSBYTTE = 'BRUKERPASSBYTTE',
-}
+export const BehovsmeldingType = {
+  SØKNAD: 'SØKNAD',
+  BESTILLING: 'BESTILLING',
+  BYTTE: 'BYTTE',
+  BRUKERPASSBYTTE: 'BRUKERPASSBYTTE',
+} as const
+export type BehovsmeldingType = Enum<typeof BehovsmeldingType>
 
-export enum Prioritet {
-  NORMAL = 'NORMAL',
-  HAST = 'HAST',
-}
+export const Prioritet = {
+  NORMAL: 'NORMAL',
+  HAST: 'HAST',
+} as const
+export type Prioritet = Enum<typeof Prioritet>
 
-export enum Bruksarena {
-  EGET_HJEM = 'EGET_HJEM',
-  EGET_HJEM_IKKE_AVLASTNING = 'EGET_HJEM_IKKE_AVLASTNING',
-  OMSORGSBOLIG_BOFELLESKAP_SERVICEBOLIG = 'OMSORGSBOLIG_BOFELLESKAP_SERVICEBOLIG',
-  BARNEHAGE = 'BARNEHAGE',
-  GRUNN_ELLER_VIDEREGÅENDESKOLE = 'GRUNN_ELLER_VIDEREGÅENDESKOLE',
-  GRUNN_ELLER_VIDEREGÅENDE_SKOLE = 'GRUNN_ELLER_VIDEREGÅENDE_SKOLE',
-  SKOLEFRITIDSORDNING = 'SKOLEFRITIDSORDNING',
-  INSTITUSJON = 'INSTITUSJON',
-  INSTITUSJON_BARNEBOLIG = 'INSTITUSJON_BARNEBOLIG',
-  INSTITUSJON_BARNEBOLIG_KUN_PERSONLIG_BRUK = 'INSTITUSJON_BARNEBOLIG_KUN_PERSONLIG_BRUK',
-}
+export const Bruksarena = {
+  EGET_HJEM: 'EGET_HJEM',
+  EGET_HJEM_IKKE_AVLASTNING: 'EGET_HJEM_IKKE_AVLASTNING',
+  OMSORGSBOLIG_BOFELLESKAP_SERVICEBOLIG: 'OMSORGSBOLIG_BOFELLESKAP_SERVICEBOLIG',
+  BARNEHAGE: 'BARNEHAGE',
+  GRUNN_ELLER_VIDEREGÅENDESKOLE: 'GRUNN_ELLER_VIDEREGÅENDESKOLE',
+  GRUNN_ELLER_VIDEREGÅENDE_SKOLE: 'GRUNN_ELLER_VIDEREGÅENDE_SKOLE',
+  SKOLEFRITIDSORDNING: 'SKOLEFRITIDSORDNING',
+  INSTITUSJON: 'INSTITUSJON',
+  INSTITUSJON_BARNEBOLIG: 'INSTITUSJON_BARNEBOLIG',
+  INSTITUSJON_BARNEBOLIG_KUN_PERSONLIG_BRUK: 'INSTITUSJON_BARNEBOLIG_KUN_PERSONLIG_BRUK',
+} as const
+export type Bruksarena = Enum<typeof Bruksarena>
 
 export type Bytte = {
   hmsnr: string
@@ -93,13 +97,14 @@ export type Bytte = {
   erTilsvarende: boolean
 }
 
-export enum BytteÅrsak {
-  UTSLITT = 'UTSLITT',
-  VOKST_FRA = 'VOKST_FRA',
-  ENDRINGER_I_INNBYGGERS_FUNKSJON = 'ENDRINGER_I_INNBYGGERS_FUNKSJON',
-  FEIL_STØRRELSE = 'FEIL_STØRRELSE',
-  VURDERT_SOM_ØDELAGT_AV_LOKAL_TEKNIKER = 'VURDERT_SOM_ØDELAGT_AV_LOKAL_TEKNIKER',
-}
+export const BytteÅrsak = {
+  UTSLITT: 'UTSLITT',
+  VOKST_FRA: 'VOKST_FRA',
+  ENDRINGER_I_INNBYGGERS_FUNKSJON: 'ENDRINGER_I_INNBYGGERS_FUNKSJON',
+  FEIL_STØRRELSE: 'FEIL_STØRRELSE',
+  VURDERT_SOM_ØDELAGT_AV_LOKAL_TEKNIKER: 'VURDERT_SOM_ØDELAGT_AV_LOKAL_TEKNIKER',
+} as const
+export type BytteÅrsak = Enum<typeof BytteÅrsak>
 
 export interface Levering {
   hjelpemiddelformidler: Hjelpemiddelformidler
@@ -117,16 +122,18 @@ export interface Levering {
   automatiskUtledetTilleggsinfo: LeveringTilleggsinfo[]
 }
 
-export enum Oppfølgingsansvarlig {
-  HJELPEMIDDELFORMIDLER = 'HJELPEMIDDELFORMIDLER',
-  ANNEN_OPPFØLGINGSANSVARLIG = 'ANNEN_OPPFØLGINGSANSVARLIG',
-}
+export const Oppfølgingsansvarlig = {
+  HJELPEMIDDELFORMIDLER: 'HJELPEMIDDELFORMIDLER',
+  ANNEN_OPPFØLGINGSANSVARLIG: 'ANNEN_OPPFØLGINGSANSVARLIG',
+} as const
+export type Oppfølgingsansvarlig = Enum<typeof Oppfølgingsansvarlig>
 
-export enum Kontaktperson {
-  HJELPEMIDDELBRUKER = 'HJELPEMIDDELBRUKER',
-  HJELPEMIDDELFORMIDLER = 'HJELPEMIDDELFORMIDLER',
-  ANNEN_KONTAKTPERSON = 'ANNEN_KONTAKTPERSON',
-}
+export const Kontaktperson = {
+  HJELPEMIDDELBRUKER: 'HJELPEMIDDELBRUKER',
+  HJELPEMIDDELFORMIDLER: 'HJELPEMIDDELFORMIDLER',
+  ANNEN_KONTAKTPERSON: 'ANNEN_KONTAKTPERSON',
+} as const
+export type Kontaktperson = Enum<typeof Kontaktperson>
 
 export interface Hjelpemiddelformidler {
   navn: Personnavn
@@ -140,11 +147,12 @@ export interface Hjelpemiddelformidler {
   kommunenummer?: string
 }
 
-export enum Utleveringsmåte {
-  FOLKEREGISTRERT_ADRESSE = 'FOLKEREGISTRERT_ADRESSE',
-  ANNEN_BRUKSADRESSE = 'ANNEN_BRUKSADRESSE',
-  HJELPEMIDDELSENTRALEN = 'HJELPEMIDDELSENTRALEN',
-}
+export const Utleveringsmåte = {
+  FOLKEREGISTRERT_ADRESSE: 'FOLKEREGISTRERT_ADRESSE',
+  ANNEN_BRUKSADRESSE: 'ANNEN_BRUKSADRESSE',
+  HJELPEMIDDELSENTRALEN: 'HJELPEMIDDELSENTRALEN',
+} as const
+export type Utleveringsmåte = Enum<typeof Utleveringsmåte>
 
 export interface AnnenOppfølgingsansvarlig {
   navn: Personnavn
@@ -168,25 +176,27 @@ export interface AnnenKontaktperson {
   telefon: string
 }
 
-export enum LeveringTilleggsinfo {
-  UTLEVERING_KALENDERAPP = 'UTLEVERING_KALENDERAPP',
-  ALLE_HJELPEMIDLER_ER_UTLEVERT = 'ALLE_HJELPEMIDLER_ER_UTLEVERT',
-}
+export const LeveringTilleggsinfo = {
+  UTLEVERING_KALENDERAPP: 'UTLEVERING_KALENDERAPP',
+  ALLE_HJELPEMIDLER_ER_UTLEVERT: 'ALLE_HJELPEMIDLER_ER_UTLEVERT',
+} as const
+export type LeveringTilleggsinfo = Enum<typeof LeveringTilleggsinfo>
 
 export interface Hast {
   hasteårsaker: Hasteårsak[]
   hastBegrunnelse?: string
 }
 
-export enum Hasteårsak {
-  UTVIKLING_AV_TRYKKSÅR = 'UTVIKLING_AV_TRYKKSÅR',
-  TERMINALPLEIE = 'TERMINALPLEIE',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2 = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3 = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3',
-  RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE = 'RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE',
-  ANNET = 'ANNET',
-}
+export const Hasteårsak = {
+  UTVIKLING_AV_TRYKKSÅR: 'UTVIKLING_AV_TRYKKSÅR',
+  TERMINALPLEIE: 'TERMINALPLEIE',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3',
+  RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE: 'RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE',
+  ANNET: 'ANNET',
+} as const
+export type Hasteårsak = Enum<typeof Hasteårsak>
 
 export interface Bruker {
   fnr: string
@@ -200,21 +210,23 @@ export interface Bruker {
   legacyopplysninger: EnkelOpplysning[]
 }
 
-export enum Signaturtype {
-  BRUKER_BEKREFTER = 'BRUKER_BEKREFTER',
-  FULLMAKT = 'FULLMAKT',
-  FRITAK_FRA_FULLMAKT = 'FRITAK_FRA_FULLMAKT',
-  IKKE_INNHENTET_FORDI_BYTTE = 'IKKE_INNHENTET_FORDI_BYTTE',
-  IKKE_INNHENTET_FORDI_BRUKERPASSBYTTE = 'IKKE_INNHENTET_FORDI_BRUKERPASSBYTTE',
-  IKKE_INNHENTET_FORDI_KUN_TILBEHØR = 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR',
-  IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V2 = 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V2', // Med bekreftelse fra formidler om at innbygger er kjent med at tilbehøret meldes behov om
-  IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V3 = 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V3',
-}
+export const Signaturtype = {
+  BRUKER_BEKREFTER: 'BRUKER_BEKREFTER',
+  FULLMAKT: 'FULLMAKT',
+  FRITAK_FRA_FULLMAKT: 'FRITAK_FRA_FULLMAKT',
+  IKKE_INNHENTET_FORDI_BYTTE: 'IKKE_INNHENTET_FORDI_BYTTE',
+  IKKE_INNHENTET_FORDI_BRUKERPASSBYTTE: 'IKKE_INNHENTET_FORDI_BRUKERPASSBYTTE',
+  IKKE_INNHENTET_FORDI_KUN_TILBEHØR: 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR',
+  IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V2: 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V2', // Med bekreftelse fra formidler om at innbygger er kjent med at tilbehøret meldes behov om
+  IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V3: 'IKKE_INNHENTET_FORDI_KUN_TILBEHØR_V3',
+} as const
+export type Signaturtype = Enum<typeof Signaturtype>
 
-export enum Brukerkilde {
-  PDL = 'PDL',
-  FORMIDLER = 'FORMIDLER',
-}
+export const Brukerkilde = {
+  PDL: 'PDL',
+  FORMIDLER: 'FORMIDLER',
+} as const
+export type Brukerkilde = Enum<typeof Brukerkilde>
 
 export interface Brukersituasjon {
   vilkår: Vilkår[]
@@ -228,32 +240,35 @@ export interface Funksjonsbeskrivelse {
   beskrivelse: string
 }
 
-export enum InnbyggersVarigeFunksjonsnedsettelse {
-  ALDERDOMSSVEKKELSE = 'ALDERDOMSSVEKKELSE',
-  ANNEN_VARIG_DIAGNOSE = 'ANNEN_VARIG_DIAGNOSE',
-  ANNEN_DIAGNOSE = 'ANNEN_DIAGNOSE',
-  UAVKLART = 'UAVKLART',
-  UAVKLART_V2 = 'UAVKLART_V2',
-}
+export const InnbyggersVarigeFunksjonsnedsettelse = {
+  ALDERDOMSSVEKKELSE: 'ALDERDOMSSVEKKELSE',
+  ANNEN_VARIG_DIAGNOSE: 'ANNEN_VARIG_DIAGNOSE',
+  ANNEN_DIAGNOSE: 'ANNEN_DIAGNOSE',
+  UAVKLART: 'UAVKLART',
+  UAVKLART_V2: 'UAVKLART_V2',
+} as const
+export type InnbyggersVarigeFunksjonsnedsettelse = Enum<typeof InnbyggersVarigeFunksjonsnedsettelse>
 
-enum Funksjonsnedsettelse {
-  BEVEGELSE = 'BEVEGELSE',
-  HØRSEL = 'HØRSEL',
-  KOGNISJON = 'KOGNISJON',
-  SYN = 'SYN',
-  KOMMUNIKASJON = 'KOMMUNIKASJON',
-}
+export const Funksjonsnedsettelse = {
+  BEVEGELSE: 'BEVEGELSE',
+  HØRSEL: 'HØRSEL',
+  KOGNISJON: 'KOGNISJON',
+  SYN: 'SYN',
+  KOMMUNIKASJON: 'KOMMUNIKASJON',
+} as const
+export type Funksjonsnedsettelse = Enum<typeof Funksjonsnedsettelse>
 
-export enum BrukersituasjonVilkår {
-  NEDSATT_FUNKSJON = 'NEDSATT_FUNKSJON',
-  STØRRE_BEHOV = 'STØRRE_BEHOV',
-  PRAKTISKE_PROBLEM = 'PRAKTISKE_PROBLEM',
-  PRAKTISKE_PROBLEMER_I_DAGLIGLIVET_V1 = 'PRAKTISKE_PROBLEMER_I_DAGLIGLIVET_V1',
-  VESENTLIG_OG_VARIG_NEDSATT_FUNKSJONSEVNE_V1 = 'VESENTLIG_OG_VARIG_NEDSATT_FUNKSJONSEVNE_V1',
-  KAN_IKKE_LØSES_MED_ENKLERE_HJELPEMIDLER_V1 = 'KAN_IKKE_LØSES_MED_ENKLERE_HJELPEMIDLER_V1',
-  I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V1 = 'I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V1',
-  I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V2 = 'I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V2',
-}
+export const BrukersituasjonVilkår = {
+  NEDSATT_FUNKSJON: 'NEDSATT_FUNKSJON',
+  STØRRE_BEHOV: 'STØRRE_BEHOV',
+  PRAKTISKE_PROBLEM: 'PRAKTISKE_PROBLEM',
+  PRAKTISKE_PROBLEMER_I_DAGLIGLIVET_V1: 'PRAKTISKE_PROBLEMER_I_DAGLIGLIVET_V1',
+  VESENTLIG_OG_VARIG_NEDSATT_FUNKSJONSEVNE_V1: 'VESENTLIG_OG_VARIG_NEDSATT_FUNKSJONSEVNE_V1',
+  KAN_IKKE_LØSES_MED_ENKLERE_HJELPEMIDLER_V1: 'KAN_IKKE_LØSES_MED_ENKLERE_HJELPEMIDLER_V1',
+  I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V1: 'I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V1',
+  I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V2: 'I_STAND_TIL_Å_BRUKE_HJELPEMIDLENE_V2',
+} as const
+export type BrukersituasjonVilkår = Enum<typeof BrukersituasjonVilkår>
 
 export interface Vilkår {
   vilkårtype: BrukersituasjonVilkår
@@ -279,16 +294,17 @@ export interface Produktkategori {
   tilbehør?: ProduktlisteItem[]
 }
 
-export enum ProduktkategoriType {
-  LYDOVERFØRINGSANLEGG = 'LYDOVERFØRINGSANLEGG',
-  DØRAUTOMATIKK = 'DØRAUTOMATIKK',
-  STELLEBORD_VEGGMONTERT = 'STELLEBORD_VEGGMONTERT',
-  KROPPSTØRKER = 'KROPPSTØRKER',
-  SPYL_OG_TØRKEFUNKSJON = 'SPYL_OG_TØRKEFUNKSJON',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER = 'TILSKUDD_RIMELIGE_HJELPEMIDLER',
-  BADEKAR = 'BADEKAR',
-  STASJONÆR_RAMPE = 'STASJONÆR_RAMPE',
-}
+export const ProduktkategoriType = {
+  LYDOVERFØRINGSANLEGG: 'LYDOVERFØRINGSANLEGG',
+  DØRAUTOMATIKK: 'DØRAUTOMATIKK',
+  STELLEBORD_VEGGMONTERT: 'STELLEBORD_VEGGMONTERT',
+  KROPPSTØRKER: 'KROPPSTØRKER',
+  SPYL_OG_TØRKEFUNKSJON: 'SPYL_OG_TØRKEFUNKSJON',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER: 'TILSKUDD_RIMELIGE_HJELPEMIDLER',
+  BADEKAR: 'BADEKAR',
+  STASJONÆR_RAMPE: 'STASJONÆR_RAMPE',
+} as const
+export type ProduktkategoriType = Enum<typeof ProduktkategoriType>
 
 export interface ProduktlisteItem {
   hmsArtNr: string
@@ -337,11 +353,12 @@ export interface Tilbehør {
   saksbehandlingvarsel?: Varsel[]
 }
 
-export enum FritakFraBegrunnelseÅrsak {
-  ER_PÅ_BESTILLINGSORDNING = 'ER_PÅ_BESTILLINGSORDNING',
-  ER_SELVFORKLARENDE_TILBEHØR = 'ER_SELVFORKLARENDE_TILBEHØR',
-  IKKE_I_PILOT = 'IKKE_I_PILOT',
-}
+export const FritakFraBegrunnelseÅrsak = {
+  ER_PÅ_BESTILLINGSORDNING: 'ER_PÅ_BESTILLINGSORDNING',
+  ER_SELVFORKLARENDE_TILBEHØR: 'ER_SELVFORKLARENDE_TILBEHØR',
+  IKKE_I_PILOT: 'IKKE_I_PILOT',
+} as const
+export type FritakFraBegrunnelseÅrsak = Enum<typeof FritakFraBegrunnelseÅrsak>
 
 export interface Utlevertinfo {
   alleredeUtlevertFraHjelpemiddelsentralen: boolean
@@ -350,20 +367,22 @@ export interface Utlevertinfo {
   annenKommentar?: string
 }
 
-export enum UtlevertType {
-  FREMSKUTT_LAGER = 'FREMSKUTT_LAGER',
-  KORTTIDSLÅN = 'KORTTIDSLÅN',
-  OVERFØRT = 'OVERFØRT',
-  ANNET = 'ANNET',
-}
+export const UtlevertType = {
+  FREMSKUTT_LAGER: 'FREMSKUTT_LAGER',
+  KORTTIDSLÅN: 'KORTTIDSLÅN',
+  OVERFØRT: 'OVERFØRT',
+  ANNET: 'ANNET',
+} as const
+export type UtlevertType = Enum<typeof UtlevertType>
 
-export enum OpplysningId {
-  LAVERE_RANGERING_BEGRUNNELSE = 'LAVERE_RANGERING_BEGRUNNELSE',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER_UTBETALES_TIL = 'TILSKUDD_RIMELIGE_HJELPEMIDLER_UTBETALES_TIL',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FORNAVN = 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FORNAVN',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_ETTERNAVN = 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_ETTERNAVN',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FNR = 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FNR',
-}
+export const OpplysningId = {
+  LAVERE_RANGERING_BEGRUNNELSE: 'LAVERE_RANGERING_BEGRUNNELSE',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER_UTBETALES_TIL: 'TILSKUDD_RIMELIGE_HJELPEMIDLER_UTBETALES_TIL',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FORNAVN: 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FORNAVN',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_ETTERNAVN: 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_ETTERNAVN',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FNR: 'TILSKUDD_RIMELIGE_HJELPEMIDLER_MOTTAKER_FNR',
+} as const
+export type OpplysningId = Enum<typeof OpplysningId>
 
 export interface Opplysning {
   ledetekst: LokalisertTekst
@@ -375,11 +394,12 @@ export interface Opplysning {
   key?: OpplysningKey
 }
 
-export enum OpplysningInnholdstype {
-  TEKST = 'TEKST',
-  LISTE = 'LISTE',
-  NØKKEL_VERDI = 'NØKKEL_VERDI',
-}
+export const OpplysningInnholdstype = {
+  TEKST: 'TEKST',
+  LISTE: 'LISTE',
+  NØKKEL_VERDI: 'NØKKEL_VERDI',
+} as const
+export type OpplysningInnholdstype = Enum<typeof OpplysningInnholdstype>
 
 export interface OpplysningKey {
   id: OpplysningId | string
@@ -396,10 +416,11 @@ export interface Varsel {
   type: Varseltype
 }
 
-export enum Varseltype {
-  INFO = 'INFO',
-  WARNING = 'WARNING',
-}
+export const Varseltype = {
+  INFO: 'INFO',
+  WARNING: 'WARNING',
+} as const
+export type Varseltype = Enum<typeof Varseltype>
 
 export interface LokalisertTekst {
   nb: string

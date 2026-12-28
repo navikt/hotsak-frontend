@@ -55,7 +55,7 @@ export const OppgavestatusLabel: Record<Oppgavestatus, string> = {
 export const Statuskategori = {
   ÅPEN: 'ÅPEN',
   AVSLUTTET: 'AVSLUTTET',
-}
+} as const
 export type Statuskategori = Enum<typeof Statuskategori>
 
 export const Oppgaveprioritet = {
@@ -252,11 +252,12 @@ export interface FinnOppgaverResponse extends Pageable {
   oppgaver: Oppgave[]
 }
 
-export enum OppgaveTildelt {
-  INGEN = 'INGEN',
-  MEDARBEIDER = 'MEDARBEIDER',
-  MEG = 'MEG',
-}
+export const OppgaveTildelt = {
+  INGEN: 'INGEN',
+  MEDARBEIDER: 'MEDARBEIDER',
+  MEG: 'MEG',
+} as const
+export type OppgaveTildelt = Enum<typeof OppgaveTildelt>
 
 /**
  * Koblingen mellom sak og oppgave som lagres i Hotsak.

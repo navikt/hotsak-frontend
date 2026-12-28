@@ -112,13 +112,15 @@ export class SakStore extends Dexie {
   private readonly vilkårsvurderinger!: Table<LagretVilkårsvurdering, string>
   private readonly behandlinger!: Table<LagretBehandling, number, InsertBehandling>
   private readonly brevmottakere!: Table<Brevmottaker, number, Omit<Brevmottaker, 'id'>>
+  private readonly behovsmeldingStore: BehovsmeldingStore
+  private readonly personStore: PersonStore
+  private readonly journalpostStore: JournalpostStore
 
-  constructor(
-    private readonly behovsmeldingStore: BehovsmeldingStore,
-    private readonly personStore: PersonStore,
-    private readonly journalpostStore: JournalpostStore
-  ) {
+  constructor(behovsmeldingStore: BehovsmeldingStore, personStore: PersonStore, journalpostStore: JournalpostStore) {
     super('SakStore')
+    this.behovsmeldingStore = behovsmeldingStore
+    this.personStore = personStore
+    this.journalpostStore = journalpostStore
     this.version(1).stores({
       behandlinger: '++behandlingId,sakId',
       brev: '++brevId,sakId',

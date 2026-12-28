@@ -17,12 +17,13 @@ export interface EndretArtikkel {
   begrunnelseFritekst?: string
 }
 
-export enum EndretArtikkelBegrunnelse {
-  LAGERVARE = 'LAGERVARE',
-  ANNET = 'ANNET',
-  ALTERNATIV_PRODUKT_LAGERVARE = 'ALTERNATIV_PRODUKT_LAGERVARE',
-  ALTERNATIV_PRODUKT_ANNET = 'ALTERNATIV_PRODUKT_ANNET',
-}
+export const EndretArtikkelBegrunnelse = {
+  LAGERVARE: 'LAGERVARE',
+  ANNET: 'ANNET',
+  ALTERNATIV_PRODUKT_LAGERVARE: 'ALTERNATIV_PRODUKT_LAGERVARE',
+  ALTERNATIV_PRODUKT_ANNET: 'ALTERNATIV_PRODUKT_ANNET',
+} as const
+export type EndretArtikkelBegrunnelse = Enum<typeof EndretArtikkelBegrunnelse>
 
 export const EndretArtikkelBegrunnelseLabel: Record<EndretArtikkelBegrunnelse, string> = {
   ALTERNATIV_PRODUKT_ANNET: 'Annet',

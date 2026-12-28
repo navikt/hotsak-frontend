@@ -16,10 +16,10 @@ import {
 
 export type Sakvalg =
   | {
-      sakstype: Sakstype.GENERELL_SAK
+      sakstype: typeof Sakstype.GENERELL_SAK
     }
   | {
-      sakstype: Sakstype.FAGSAK
+      sakstype: typeof Sakstype.FAGSAK
       sakId: string
       fagsaksystem: string
     }

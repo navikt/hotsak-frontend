@@ -35,12 +35,11 @@ export class HttpError extends Error {
   static CONFLICT = new HttpError('Conflict', 409)
   static INTERNAL_SERVER_ERROR = new HttpError('Internal Server Error', 401)
 
-  constructor(
-    message: string,
-    readonly status: number,
-    options?: ErrorOptions
-  ) {
+  readonly status: number
+
+  constructor(message: string, status: number, options?: ErrorOptions) {
     super(message, options)
+    this.status = status
   }
 
   isBadRequest() {

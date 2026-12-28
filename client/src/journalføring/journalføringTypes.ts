@@ -2,12 +2,13 @@ import type { Målform } from '../brev/brevTyper.ts'
 import type { Tema } from '../kodeverk/kodeverkTypes.ts'
 import type { Oppgaveprioritet, Oppgavetype, Statuskategori } from '../oppgave/oppgaveTypes.ts'
 
-export enum OverstyrInnsynsregler {
-  VISES_MANUELT_GODKJENT = 'VISES_MANUELT_GODKJENT',
-  SKJULES_FEILSENDT = 'SKJULES_FEILSENDT',
-  SKJULES_BRUKERS_ONSKE = 'SKJULES_BRUKERS_ONSKE',
-  BRUK_STANDARDREGLER = 'BRUK_STANDARDREGLER',
-}
+export const OverstyrInnsynsregler = {
+  VISES_MANUELT_GODKJENT: 'VISES_MANUELT_GODKJENT',
+  SKJULES_FEILSENDT: 'SKJULES_FEILSENDT',
+  SKJULES_BRUKERS_ONSKE: 'SKJULES_BRUKERS_ONSKE',
+  BRUK_STANDARDREGLER: 'BRUK_STANDARDREGLER',
+} as const
+export type OverstyrInnsynsregler = Enum<typeof OverstyrInnsynsregler>
 
 export type Dokumentkontroll = 'ja' | 'nei'
 export type Dokumentavvik = 'overføring' | 'annet'
@@ -103,10 +104,11 @@ export interface JournalføringRequest {
   dokumenter: Array<{ dokumentId: string; tittel: string; annetInnhold: string[] }>
 }
 
-export enum Sakstype {
-  FAGSAK = 'FAGSAK',
-  GENERELL_SAK = 'GENERELL_SAK',
-}
+export const Sakstype = {
+  FAGSAK: 'FAGSAK',
+  GENERELL_SAK: 'GENERELL_SAK',
+} as const
+export type Sakstype = Enum<typeof Sakstype>
 
 export interface JournalføringResponse {
   sakId: string

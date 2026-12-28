@@ -18,9 +18,11 @@ type InsertNotat = Omit<LagretNotat, 'id'>
 
 export class NotatStore extends Dexie {
   private readonly notater!: Table<LagretNotat, number, InsertNotat>
+  private readonly sakStore: SakStore
 
-  constructor(private readonly sakStore: SakStore) {
+  constructor(sakStore: SakStore) {
     super('NotatStore')
+    this.sakStore = sakStore
     this.version(1).stores({
       notater: '++id,sakId',
     })

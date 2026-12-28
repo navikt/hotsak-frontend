@@ -6,10 +6,11 @@ export interface EndreArtikkelData {
   endreBegrunnelseFritekst: string | ''
 }
 
-export enum EndreHjelpemiddelType {
-  ENDRE_HMS_NUMMER = 'ENDRE_HMS_NUMMER',
-  ALTERNATIVT_PRODUKT = 'ALTERNATIVT_PRODUKT',
-}
+export const EndreHjelpemiddelType = {
+  ENDRE_HMS_NUMMER: 'ENDRE_HMS_NUMMER',
+  ALTERNATIVT_PRODUKT: 'ALTERNATIVT_PRODUKT',
+} as const
+export type EndreHjelpemiddelType = Enum<typeof EndreHjelpemiddelType>
 
 export interface EndreHjelpemiddelRequest extends EndretArtikkel {
   hmsArtNr: string

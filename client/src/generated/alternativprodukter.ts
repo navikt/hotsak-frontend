@@ -1,10 +1,5 @@
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> }
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> }
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never }
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 /** All built-in and custom scalars, mapped to their actual values */
 export interface Scalars {
   ID: { input: string; output: string }
@@ -173,31 +168,31 @@ export interface WareHouseStock {
   updated: Scalars['String']['output']
 }
 
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 export type FinnAlternativeProdukterSideQueryVariables = Exact<{
-  hmsnrs: Array<Scalars['String']['input']> | Scalars['String']['input']
-  from?: InputMaybe<Scalars['Int']['input']>
-  size?: InputMaybe<Scalars['Int']['input']>
+  hmsnrs: Array<string> | string
+  from?: number | null | undefined
+  size?: number | null | undefined
 }>
 
-export type FinnAlternativeProdukterSideQuery = {
-  __typename?: 'Query'
+export interface FinnAlternativeProdukterSideQuery {
   alternativeProductsPage: {
-    __typename?: 'AlternativeProductPage'
     total: number
     from: number
     size: number
     content: Array<{
-      __typename?: 'AlternativeProduct'
       id: string
       hmsArtNr: string
       title: string
       articleName: string
       isoCategory: string
       alternativeFor: Array<string>
-      supplier: { __typename?: 'Supplier'; id: string; name: string }
-      media: Array<{ __typename?: 'Media'; uri: string; type: string; priority?: number | null }>
-      wareHouseStock?: Array<{
-        __typename?: 'WareHouseStock'
+      supplier: { id: string; name: string }
+      media: Array<{ uri: string; type: string; priority: number | null }>
+      wareHouseStock: Array<{
         location: string
         updated: string
         amountInStock: number
@@ -215,15 +210,13 @@ export type FinnAlternativeProdukterSideQuery = {
 }
 
 export type HentProduktInfoQueryVariables = Exact<{
-  hmsnrs: Array<Scalars['String']['input']> | Scalars['String']['input']
+  hmsnrs: Array<string> | string
 }>
 
-export type HentProduktInfoQuery = {
-  __typename?: 'Query'
+export interface HentProduktInfoQuery {
   fetchAlternativeProducts: Array<{
-    __typename?: 'AlternativeProduct'
     hmsArtNr: string
     id: string
-    wareHouseStock?: Array<{ __typename?: 'WareHouseStock'; location: string; minmax: boolean } | null> | null
+    wareHouseStock: Array<{ location: string; minmax: boolean } | null> | null
   }>
 }

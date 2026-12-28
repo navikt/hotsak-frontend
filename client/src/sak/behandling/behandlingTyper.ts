@@ -95,57 +95,65 @@ export interface Operasjoner {
   angreVedtak: { angringLåst: AngringLåst[] }
 }
 
-export enum GjenståendeOverfør {
-  BREV_MÅ_SLETTES = 'BREV_MÅ_SLETTES',
-  BREV_MÅ_ÅPNES_FOR_REDIGERING_OG_SLETTES = 'BREV_MÅ_ÅPNES_FOR_REDIGERING_OG_SLETTES',
-  NOTATUTKAST_MÅ_SLETTES = 'NOTATUTKAST_MÅ_SLETTES',
-  UNDERVEISBREV_MÅ_SENDES_ELLER_SLETTES = 'UNDERVEISBREV_MÅ_SENDES_ELLER_SLETTES',
-}
+export const GjenståendeOverfør = {
+  BREV_MÅ_SLETTES: 'BREV_MÅ_SLETTES',
+  BREV_MÅ_ÅPNES_FOR_REDIGERING_OG_SLETTES: 'BREV_MÅ_ÅPNES_FOR_REDIGERING_OG_SLETTES',
+  NOTATUTKAST_MÅ_SLETTES: 'NOTATUTKAST_MÅ_SLETTES',
+  UNDERVEISBREV_MÅ_SENDES_ELLER_SLETTES: 'UNDERVEISBREV_MÅ_SENDES_ELLER_SLETTES',
+} as const
+export type GjenståendeOverfør = Enum<typeof GjenståendeOverfør>
 
 export interface BehandlingerForSak {
   behandlinger: Behandling[]
 }
 
 // todo -> bruke samme navn som i backend `Vedtaksresultat`
-export enum VedtaksResultat {
-  INNVILGET = 'INNVILGET',
-  AVSLÅTT = 'AVSLÅTT',
-  DELVIS_INNVILGET = 'DELVIS_INNVILGET',
-}
+export const VedtaksResultat = {
+  INNVILGET: 'INNVILGET',
+  AVSLÅTT: 'AVSLÅTT',
+  DELVIS_INNVILGET: 'DELVIS_INNVILGET',
+} as const
+export type VedtaksResultat = Enum<typeof VedtaksResultat>
 
-export enum Bestillingsresultat {
-  GODKJENT = 'GODKJENT',
-  AVVIST = 'AVVIST',
-}
+export const Bestillingsresultat = {
+  GODKJENT: 'GODKJENT',
+  AVVIST: 'AVVIST',
+} as const
+export type Bestillingsresultat = Enum<typeof Bestillingsresultat>
 
-export enum Henleggelsesårsak {
-  BRUKER_ER_DØD = 'BRUKER_ER_DØD',
-  DUPLIKAT = 'DUPLIKAT',
-  FEIL_BRUKER = 'FEIL_BRUKER',
-  SØKNAD_TRUKKET = 'SØKNAD_TRUKKET',
-  TRUKKET_AV_BEGRUNNER = 'TRUKKET_AV_BEGRUNNER',
-  FLERE_SØKNADER_SAMME_BEHOV = 'FLERE_SØKNADER_SAMME_BEHOV',
-  ANNET = 'ANNET',
-}
+export const Henleggelsesårsak = {
+  BRUKER_ER_DØD: 'BRUKER_ER_DØD',
+  DUPLIKAT: 'DUPLIKAT',
+  FEIL_BRUKER: 'FEIL_BRUKER',
+  SØKNAD_TRUKKET: 'SØKNAD_TRUKKET',
+  TRUKKET_AV_BEGRUNNER: 'TRUKKET_AV_BEGRUNNER',
+  FLERE_SØKNADER_SAMME_BEHOV: 'FLERE_SØKNADER_SAMME_BEHOV',
+  ANNET: 'ANNET',
+} as const
+export type Henleggelsesårsak = Enum<typeof Henleggelsesårsak>
 
-export enum OverførtTil {
-  GOSYS = 'GOSYS',
-}
+export const OverførtTil = {
+  GOSYS: 'GOSYS',
+} as const
+export type OverførtTil = Enum<typeof OverførtTil>
 
-export enum Gjenstående {
-  BREV_MANGLER = 'BREV_MANGLER',
-  BREV_IKKE_FERDIGSTILT = 'BREV_IKKE_FERDIGSTILT',
-  UTFALL_MANGLER = 'UTFALL_MANGLER',
-  NOTAT_IKKE_FERDIGSTILT = 'NOTAT_IKKE_FERDIGSTILT',
-  UNDERVEISBREV_IKKE_SENDT = 'UNDERVEISBREV_IKKE_SENDT',
-}
+export const Gjenstående = {
+  BREV_MANGLER: 'BREV_MANGLER',
+  BREV_IKKE_FERDIGSTILT: 'BREV_IKKE_FERDIGSTILT',
+  UTFALL_MANGLER: 'UTFALL_MANGLER',
+  NOTAT_IKKE_FERDIGSTILT: 'NOTAT_IKKE_FERDIGSTILT',
+  UNDERVEISBREV_IKKE_SENDT: 'UNDERVEISBREV_IKKE_SENDT',
+} as const
+export type Gjenstående = Enum<typeof Gjenstående>
 
-export enum UtfallLåst {
-  FERDIGSTILT = 'FERDIGSTILT',
-  HAR_VEDTAKSBREV = 'HAR_VEDTAKSBREV',
-  MIDLERTIDIG_FERDIGSTILT = 'MIDLERTIDIG_FERDIGSTILT',
-}
+export const UtfallLåst = {
+  FERDIGSTILT: 'FERDIGSTILT',
+  HAR_VEDTAKSBREV: 'HAR_VEDTAKSBREV',
+  MIDLERTIDIG_FERDIGSTILT: 'MIDLERTIDIG_FERDIGSTILT',
+} as const
+export type UtfallLåst = Enum<typeof UtfallLåst>
 
-export enum AngringLåst {
-  ANGRE_TID_UTLØPT = 'ANGRE_TID_UTLØPT',
-}
+export const AngringLåst = {
+  ANGRE_TID_UTLØPT: 'ANGRE_TID_UTLØPT',
+} as const
+export type AngringLåst = Enum<typeof AngringLåst>

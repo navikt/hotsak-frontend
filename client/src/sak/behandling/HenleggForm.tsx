@@ -1,9 +1,10 @@
 import { Box, Button, InlineMessage, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { forwardRef, useImperativeHandle, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { Henleggelsesårsak, OverførtTil } from './behandlingTyper'
+
 import { ForhåndsvisDokumentModal } from '../../felleskomponenter/dokument/ForhåndsvisDokumentModal'
 import { useNotater } from '../notat/useNotater'
+import { Henleggelsesårsak, OverførtTil } from './behandlingTyper'
 
 interface HenleggFormProps {
   onHenleggelse(): void
@@ -15,7 +16,7 @@ interface HenleggFormProps {
   sakId?: string
 }
 
-type FormÅrsak = Henleggelsesårsak | OverførtTil.GOSYS
+type FormÅrsak = Henleggelsesårsak | typeof OverførtTil.GOSYS
 
 export interface HenleggFormValues {
   årsak: FormÅrsak

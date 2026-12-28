@@ -11,9 +11,11 @@ export interface EndredeHjelpemidlerForSak {
 
 export class EndreHjelpemiddelStore extends Dexie {
   private readonly endredeHjelpemidler!: Table<EndredeHjelpemidlerForSak, string>
+  private readonly sakStore: SakStore
 
-  constructor(private readonly sakStore: SakStore) {
+  constructor(sakStore: SakStore) {
     super('EndredeHjelpemidlerStore')
+    this.sakStore = sakStore
     this.version(1).stores({
       endredeHjelpemidler: 'sakId',
     })

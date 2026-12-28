@@ -1,6 +1,5 @@
-import { useState } from 'react'
-
 import { InfoCard, List, VStack } from '@navikt/ds-react'
+import { useState } from 'react'
 
 import { BekreftelsesDialog } from '../../saksbilde/komponenter/BekreftelsesDialog'
 import { type Sak } from '../../types/types.internal'
@@ -19,7 +18,7 @@ export function HenleggModal({ open, onClose, sak, årsak }: HenleggModalProps) 
   const [loading, setLoading] = useState(false)
   const { henleggFormRef } = useSakContext()
 
-  const årsakerMedBegrunnelse = [
+  const årsakerMedBegrunnelse: Henleggelsesårsak[] = [
     Henleggelsesårsak.TRUKKET_AV_BEGRUNNER,
     Henleggelsesårsak.FLERE_SØKNADER_SAMME_BEHOV,
     Henleggelsesårsak.ANNET,

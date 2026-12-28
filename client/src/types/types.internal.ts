@@ -14,16 +14,18 @@ export type Tilgang = {
   [key in TilgangType]: TilgangResultat
 }
 
-export enum TilgangType {
-  KAN_BEHANDLE_SAK = 'KAN_BEHANDLE_SAK',
-  KAN_GODKJENNE_VEDTAK = 'KAN_GODKJENNE_VEDTAK',
-  KAN_HENLEGGE_SAK = 'KAN_HENLEGGE_SAK',
-}
+export const TilgangType = {
+  KAN_BEHANDLE_SAK: 'KAN_BEHANDLE_SAK',
+  KAN_GODKJENNE_VEDTAK: 'KAN_GODKJENNE_VEDTAK',
+  KAN_HENLEGGE_SAK: 'KAN_HENLEGGE_SAK',
+} as const
+export type TilgangType = Enum<typeof TilgangType>
 
-export enum TilgangResultat {
-  TILLAT = 'TILLAT',
-  NEKT = 'NEKT',
-}
+export const TilgangResultat = {
+  TILLAT: 'TILLAT',
+  NEKT: 'NEKT',
+} as const
+export type TilgangResultat = Enum<typeof TilgangResultat>
 
 export interface SakBase {
   sakId: string
@@ -60,11 +62,12 @@ export interface Søknadslinje {
   type: SøknadslinjeType
 }
 
-export enum SøknadslinjeType {
-  HJELPEMIDDEL = 'HJELPEMIDDEL',
-  TILBEHØR = 'TILBEHØR',
-  TILSKUDD_RIMELIGE_HJELPEMIDLER = 'TILSKUDD_RIMELIGE_HJELPEMIDLER',
-}
+export const SøknadslinjeType = {
+  HJELPEMIDDEL: 'HJELPEMIDDEL',
+  TILBEHØR: 'TILBEHØR',
+  TILSKUDD_RIMELIGE_HJELPEMIDLER: 'TILSKUDD_RIMELIGE_HJELPEMIDLER',
+} as const
+export type SøknadslinjeType = Enum<typeof SøknadslinjeType>
 
 export interface Barnebrillesak extends SakBase {
   sakstype: typeof Sakstype.BARNEBRILLER
@@ -82,15 +85,16 @@ export interface Hast {
   begrunnelse?: string
 }
 
-export enum Hasteårsak {
-  UTVIKLING_AV_TRYKKSÅR = 'UTVIKLING_AV_TRYKKSÅR',
-  TERMINALPLEIE = 'TERMINALPLEIE',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2 = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2',
-  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3 = 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3',
-  RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE = 'RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE',
-  ANNET = 'ANNET',
-}
+export const Hasteårsak = {
+  UTVIKLING_AV_TRYKKSÅR: 'UTVIKLING_AV_TRYKKSÅR',
+  TERMINALPLEIE: 'TERMINALPLEIE',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V2',
+  UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3: 'UTSKRIVING_FRA_SYKEHUS_SOM_IKKE_KAN_PLANLEGGES_V3',
+  RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE: 'RASK_FORVERRING_AV_ALVORLIG_DIAGNOSE',
+  ANNET: 'ANNET',
+} as const
+export type Hasteårsak = Enum<typeof Hasteårsak>
 
 export interface Totrinnskontroll {
   saksbehandler: Saksbehandler
@@ -145,12 +149,13 @@ export interface GrunnlagMetadata {
 
 export type GrunnlagType = keyof Grunnlag
 
-export enum VilkårsResultat {
-  JA = 'JA',
-  NEI = 'NEI',
-  KANSKJE = 'KANSKJE',
-  OPPLYSNINGER_MANGLER = 'OPPLYSNINGER_MANGLER',
-}
+export const VilkårsResultat = {
+  JA: 'JA',
+  NEI: 'NEI',
+  KANSKJE: 'KANSKJE',
+  OPPLYSNINGER_MANGLER: 'OPPLYSNINGER_MANGLER',
+} as const
+export type VilkårsResultat = Enum<typeof VilkårsResultat>
 
 export interface RegistrerSøknadData {
   målform: MålformType
@@ -194,10 +199,11 @@ export interface TotrinnskontrollData {
   begrunnelse?: string
 }
 
-export enum TotrinnskontrollVurdering {
-  GODKJENT = 'GODKJENT',
-  RETURNERT = 'RETURNERT',
-}
+export const TotrinnskontrollVurdering = {
+  GODKJENT: 'GODKJENT',
+  RETURNERT: 'RETURNERT',
+} as const
+export type TotrinnskontrollVurdering = Enum<typeof TotrinnskontrollVurdering>
 
 export interface OppdaterVilkårRequest {
   resultatSaksbehandler: VilkårsResultat
@@ -237,10 +243,11 @@ export interface VurderVilkårRequest {
 
 export type Vilkårsgrunnlag = VurderVilkårRequest
 
-export enum MålformType {
-  BOKMÅL = 'BOKMÅL',
-  NYNORSK = 'NYNORSK',
-}
+export const MålformType = {
+  BOKMÅL: 'BOKMÅL',
+  NYNORSK: 'NYNORSK',
+} as const
+export type MålformType = Enum<typeof MålformType>
 
 export type Diopter = string | number
 
@@ -252,20 +259,22 @@ export interface Brilleseddel {
   bestillingsdato?: string
 }
 
-export enum StegType {
-  INNHENTE_FAKTA = 'INNHENTE_FAKTA',
-  VURDERE_VILKÅR = 'VURDERE_VILKÅR',
-  FATTE_VEDTAK = 'FATTE_VEDTAK',
-  GODKJENNE = 'GODKJENNE',
-  REVURDERE = 'REVURDERE',
-  FERDIG_BEHANDLET = 'FERDIG_BEHANDLET',
-}
+export const StegType = {
+  INNHENTE_FAKTA: 'INNHENTE_FAKTA',
+  VURDERE_VILKÅR: 'VURDERE_VILKÅR',
+  FATTE_VEDTAK: 'FATTE_VEDTAK',
+  GODKJENNE: 'GODKJENNE',
+  REVURDERE: 'REVURDERE',
+  FERDIG_BEHANDLET: 'FERDIG_BEHANDLET',
+} as const
+export type StegType = Enum<typeof StegType>
 
-export enum StepType {
-  REGISTRER = 1,
-  VILKÅR = 2,
-  FATTE_VEDTAK = 3,
-}
+export const StepType = {
+  REGISTRER: 1,
+  VILKÅR: 2,
+  FATTE_VEDTAK: 3,
+} as const
+export type StepType = Enum<typeof StepType>
 
 export interface BeregnSatsResponse {
   sats: SatsType
@@ -275,14 +284,15 @@ export interface BeregnSatsResponse {
 
 export type BeregnSatsRequest = Brilleseddel
 
-export enum SatsType {
-  SATS_1 = 'SATS_1',
-  SATS_2 = 'SATS_2',
-  SATS_3 = 'SATS_3',
-  SATS_4 = 'SATS_4',
-  SATS_5 = 'SATS_5',
-  INGEN = 'INGEN',
-}
+export const SatsType = {
+  SATS_1: 'SATS_1',
+  SATS_2: 'SATS_2',
+  SATS_3: 'SATS_3',
+  SATS_4: 'SATS_4',
+  SATS_5: 'SATS_5',
+  INGEN: 'INGEN',
+} as const
+export type SatsType = Enum<typeof SatsType>
 
 export interface AdressebeskyttelseOgSkjerming {
   gradering?: Adressebeskyttelse[]
@@ -306,12 +316,13 @@ export interface Bruker extends HarPersonnavn {
   kontonummer?: string
 }
 
-export enum Adressebeskyttelse {
-  FORTROLIG = 'FORTROLIG',
-  STRENGT_FORTROLIG = 'STRENGT_FORTROLIG',
-  STRENGT_FORTROLIG_UTLAND = 'STRENGT_FORTROLIG_UTLAND',
-  UGRADERT = 'UGRADERT',
-}
+export const Adressebeskyttelse = {
+  FORTROLIG: 'FORTROLIG',
+  STRENGT_FORTROLIG: 'STRENGT_FORTROLIG',
+  STRENGT_FORTROLIG_UTLAND: 'STRENGT_FORTROLIG_UTLAND',
+  UGRADERT: 'UGRADERT',
+} as const
+export type Adressebeskyttelse = Enum<typeof Adressebeskyttelse>
 
 export const AdressebeskyttelseAlert = {
   [Adressebeskyttelse.FORTROLIG]: 'Fortrolig adresse',
@@ -319,22 +330,23 @@ export const AdressebeskyttelseAlert = {
   [Adressebeskyttelse.STRENGT_FORTROLIG_UTLAND]: 'Strengt fortrolig adresse utland',
 }
 
-export enum VedtaksgrunnlagType {
-  UTLAANSHISTORIKK = 'UTLAANSHISTORIKK',
-  HØREAPPARATVEDTAK = 'HØREAPPARATVEDTAK',
-}
+export const VedtaksgrunnlagType = {
+  UTLAANSHISTORIKK: 'UTLAANSHISTORIKK',
+  HØREAPPARATVEDTAK: 'HØREAPPARATVEDTAK',
+} as const
+export type VedtaksgrunnlagType = Enum<typeof VedtaksgrunnlagType>
 
 export interface VedtaksgrunnlagBase {
   type: VedtaksgrunnlagType
 }
 
 export interface VedtaksgrunnlagUtlånsoversikt extends VedtaksgrunnlagBase {
-  type: VedtaksgrunnlagType.UTLAANSHISTORIKK
+  type: typeof VedtaksgrunnlagType.UTLAANSHISTORIKK
   data?: HjelpemiddelArtikkel[]
 }
 
 export interface VedtaksgrunnlagHøreapparatvedtak extends VedtaksgrunnlagBase {
-  type: VedtaksgrunnlagType.HØREAPPARATVEDTAK
+  type: typeof VedtaksgrunnlagType.HØREAPPARATVEDTAK
   data?: HøreapparatVedtak
 }
 
@@ -397,9 +409,10 @@ export const Brevkanal = {
 } as const
 export type Brevkanal = Enum<typeof Brevkanal>
 
-export enum SakshistorikkLenkeType {
-  BREV = 'BREV',
-}
+export const SakshistorikkLenkeType = {
+  BREV: 'BREV',
+} as const
+export type SakshistorikkLenkeType = Enum<typeof SakshistorikkLenkeType>
 
 export interface Varsel {
   tittel: string
@@ -443,20 +456,23 @@ export interface VedtakType {
   vedtaksgrunnlag?: VedtaksgrunnlagBase[]
 }
 
-export enum FritakFraBegrunnelseÅrsak {
-  ER_PÅ_BESTILLINGSORDNING = 'ER_PÅ_BESTILLINGSORDNING',
-  IKKE_I_PILOT = 'IKKE_I_PILOT',
-  ER_SELVFORKLARENDE_TILBEHØR = 'ER_SELVFORKLARENDE_TILBEHØR',
-}
+export const FritakFraBegrunnelseÅrsak = {
+  ER_PÅ_BESTILLINGSORDNING: 'ER_PÅ_BESTILLINGSORDNING',
+  IKKE_I_PILOT: 'IKKE_I_PILOT',
+  ER_SELVFORKLARENDE_TILBEHØR: 'ER_SELVFORKLARENDE_TILBEHØR',
+} as const
+export type FritakFraBegrunnelseÅrsak = Enum<typeof FritakFraBegrunnelseÅrsak>
 
-export enum Kanal {
-  NAV_NO = 'NAV_NO',
-  SKAN_IM = 'SKAN_IM',
-}
+export const Kanal = {
+  NAV_NO: 'NAV_NO',
+  SKAN_IM: 'SKAN_IM',
+} as const
+export type Kanal = Enum<typeof Kanal>
 
-export enum Brevkode {
-  INNHENTE_OPPLYSNINGER_BARNEBRILLER = 'innhente_opplysninger_barnebriller',
-}
+export const Brevkode = {
+  INNHENTE_OPPLYSNINGER_BARNEBRILLER: 'innhente_opplysninger_barnebriller',
+} as const
+export type Brevkode = Enum<typeof Brevkode>
 
 export interface Saksdokument extends JournalpostDokument {
   sakId: string
@@ -522,11 +538,12 @@ export const SaksstatusLabel = new Map<Saksstatus, string>([
   [Saksstatus.ANNULLERT, 'Annullert'],
 ])
 
-export enum VedtakStatusType {
-  INNVILGET = 'INNVILGET',
-  AVSLÅTT = 'AVSLÅTT',
-  DELVIS_INNVILGET = 'DELVIS_INNVILGET',
-}
+export const VedtakStatusType = {
+  INNVILGET: 'INNVILGET',
+  AVSLÅTT: 'AVSLÅTT',
+  DELVIS_INNVILGET: 'DELVIS_INNVILGET',
+} as const
+export type VedtakStatusType = Enum<typeof VedtakStatusType>
 
 export const VedtakStatusLabel = new Map<VedtakStatusType, string>([
   [VedtakStatusType.INNVILGET, 'Innvilget'],
@@ -534,11 +551,12 @@ export const VedtakStatusLabel = new Map<VedtakStatusType, string>([
   [VedtakStatusType.DELVIS_INNVILGET, 'Delvis innvilget'],
 ])
 
-export enum Kjønn {
-  MANN = 'MANN',
-  KVINNE = 'KVINNE',
-  UKJENT = 'UKJENT',
-}
+export const Kjønn = {
+  MANN: 'MANN',
+  KVINNE: 'KVINNE',
+  UKJENT: 'UKJENT',
+} as const
+export type Kjønn = Enum<typeof Kjønn>
 
 export interface Produkt {
   hmsArtNr: string
@@ -555,14 +573,15 @@ export interface Delkontrakt {
   posttittel?: string
 }
 
-export enum OmrådeFilter {
-  ALLE = 'ALLE',
-  BEVEGELSE = 'BEVEGELSE',
-  HØRSEL = 'HØRSEL',
-  KOGNISJON = 'KOGNISJON',
-  SYN = 'SYN',
-  KOMMUNIKASJON = 'KOMMUNIKASJON',
-}
+export const OmrådeFilter = {
+  ALLE: 'ALLE',
+  BEVEGELSE: 'BEVEGELSE',
+  HØRSEL: 'HØRSEL',
+  KOGNISJON: 'KOGNISJON',
+  SYN: 'SYN',
+  KOMMUNIKASJON: 'KOMMUNIKASJON',
+} as const
+export type OmrådeFilter = Enum<typeof OmrådeFilter>
 
 export const OmrådeFilterLabel = new Map<string, string>([
   [OmrådeFilter.ALLE, 'Alle'],
@@ -572,20 +591,22 @@ export const OmrådeFilterLabel = new Map<string, string>([
   [OmrådeFilter.SYN, 'Syn'],
 ])
 
-export enum HøyrekolonneTabs {
-  SAKSHISTORIKK = 'SAKSHISTORIKK',
-  HJELPEMIDDELOVERSIKT = 'HJELPEMIDDELOVERSIKT',
-  NOTATER = 'NOTATER',
-  TOTRINNSKONTROLL = 'TOTRINNSKONTROLL',
-  SEND_BREV = 'SEND_BREV',
-}
+export const HøyrekolonneTabs = {
+  SAKSHISTORIKK: 'SAKSHISTORIKK',
+  HJELPEMIDDELOVERSIKT: 'HJELPEMIDDELOVERSIKT',
+  NOTATER: 'NOTATER',
+  TOTRINNSKONTROLL: 'TOTRINNSKONTROLL',
+  SEND_BREV: 'SEND_BREV',
+} as const
+export type HøyrekolonneTabs = Enum<typeof HøyrekolonneTabs>
 
-export enum Brevtype {
-  BARNEBRILLER_VEDTAK = 'BARNEBRILLER_VEDTAK',
-  BARNEBRILLER_INNHENTE_OPPLYSNINGER = 'BARNEBRILLER_INNHENTE_OPPLYSNINGER',
-  JOURNALFØRT_NOTAT = 'JOURNALFØRT_NOTAT',
-  BREVEDITOR_VEDTAKSBREV = 'BREVEDITOR_VEDTAKSBREV',
-}
+export const Brevtype = {
+  BARNEBRILLER_VEDTAK: 'BARNEBRILLER_VEDTAK',
+  BARNEBRILLER_INNHENTE_OPPLYSNINGER: 'BARNEBRILLER_INNHENTE_OPPLYSNINGER',
+  JOURNALFØRT_NOTAT: 'JOURNALFØRT_NOTAT',
+  BREVEDITOR_VEDTAKSBREV: 'BREVEDITOR_VEDTAKSBREV',
+} as const
+export type Brevtype = Enum<typeof Brevtype>
 
 export interface Person extends HarPersonnavn {
   fnr: string
@@ -607,48 +628,50 @@ export interface Vergemål {
   navn?: Personnavn
 }
 
-export enum Mottaker {
-  VERGE = 'VERGE',
-  BRUKER = 'BRUKER',
-  FORMIDLER = 'FORMIDLER',
-}
+export const Mottaker = {
+  VERGE: 'VERGE',
+  BRUKER: 'BRUKER',
+  FORMIDLER: 'FORMIDLER',
+} as const
+export type Mottaker = Enum<typeof Mottaker>
 
 export interface HjelpemiddelProdukt {
   hmsnr: string
   navn: string
 }
 
-export enum RessursStatus {
-  FEILET = 'FEILET',
-  FUNKSJONELL_FEIL = 'FUNKSJONELL_FEIL',
-  HENTER = 'HENTER',
-  IKKE_HENTET = 'IKKE_HENTET',
-  IKKE_TILGANG = 'IKKE_TILGANG',
-  SUKSESS = 'SUKSESS',
-}
+export const RessursStatus = {
+  FEILET: 'FEILET',
+  FUNKSJONELL_FEIL: 'FUNKSJONELL_FEIL',
+  HENTER: 'HENTER',
+  IKKE_HENTET: 'IKKE_HENTET',
+  IKKE_TILGANG: 'IKKE_TILGANG',
+  SUKSESS: 'SUKSESS',
+} as const
+export type RessursStatus = Enum<typeof RessursStatus>
 
 export type Ressurs<T> =
   | {
-      status: RessursStatus.IKKE_HENTET
+      status: typeof RessursStatus.IKKE_HENTET
     }
   | {
-      status: RessursStatus.HENTER
+      status: typeof RessursStatus.HENTER
     }
   | {
       data: T
-      status: RessursStatus.SUKSESS
+      status: typeof RessursStatus.SUKSESS
     }
   | {
       frontendFeilmelding: string
-      status: RessursStatus.IKKE_TILGANG
+      status: typeof RessursStatus.IKKE_TILGANG
     }
   | {
       frontendFeilmelding: string
-      status: RessursStatus.FEILET
+      status: typeof RessursStatus.FEILET
     }
   | {
       frontendFeilmelding: string
-      status: RessursStatus.FUNKSJONELL_FEIL
+      status: typeof RessursStatus.FUNKSJONELL_FEIL
     }
 
 export interface Poststed {

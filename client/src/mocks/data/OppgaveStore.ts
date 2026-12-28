@@ -37,14 +37,22 @@ const BEHANDLINGSTYPE_DIGITAL_SØKNAD = 'ae0227'
 export class OppgaveStore extends Dexie {
   private readonly oppgaver!: Table<LagretOppgave, OppgaveId, InsertOppgave>
   private readonly kommentarer!: Table<LagretOppgavekommentar, number, InsertOppgavekommentar>
+  private readonly kodeverkStore: KodeverkStore
+  private readonly behovsmeldingStore: BehovsmeldingStore
+  private readonly journalpostStore: JournalpostStore
+  private readonly sakStore: SakStore
 
   constructor(
-    private readonly kodeverkStore: KodeverkStore,
-    private readonly behovsmeldingStore: BehovsmeldingStore,
-    private readonly journalpostStore: JournalpostStore,
-    private readonly sakStore: SakStore
+    kodeverkStore: KodeverkStore,
+    behovsmeldingStore: BehovsmeldingStore,
+    journalpostStore: JournalpostStore,
+    sakStore: SakStore
   ) {
     super('OppgaveStore')
+    this.kodeverkStore = kodeverkStore
+    this.behovsmeldingStore = behovsmeldingStore
+    this.journalpostStore = journalpostStore
+    this.sakStore = sakStore
     this.version(1).stores({
       oppgaver: 'oppgaveId,sakId',
       kommentarer: '++id,oppgaveId',

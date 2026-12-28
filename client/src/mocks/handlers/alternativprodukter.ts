@@ -55,6 +55,7 @@ export const alternativprodukterHandlers: StoreHandlersFactory = () => [
           ...produkt,
           id: produkt!.id ?? lagUUID(),
           hmsArtNr: hmsnr,
+          wareHouseStock: produkt?.wareHouseStock ?? null,
         }
       })
 

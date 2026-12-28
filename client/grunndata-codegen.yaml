@@ -4,10 +4,10 @@ documents:
 generates:
   ./src/generated/grunndata.ts:
     plugins:
-      - typescript
       - typescript-operations
     config:
       declarationKind: interface
+      enumType: const
       scalars:
         LocalDateTime: string
       typesPrefix: HMDB

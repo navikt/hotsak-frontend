@@ -34,7 +34,7 @@ export const unleashConfig: IConfig = {
   refreshInterval: 60,
   disableRefresh: !unleashEnabled,
   disableMetrics: !unleashEnabled,
-  bootstrap: Object.entries(FEATURE_TOGGLE_BOOTSTRAP).map(([name, enabled]) => ({
+  bootstrap: Object.entries<boolean>(FEATURE_TOGGLE_BOOTSTRAP).map(([name, enabled]) => ({
     name,
     enabled: environment.isMswAktivert && enabled,
     variant: { name: 'disabled', enabled: false },

@@ -5,7 +5,8 @@
  * Bruk sammen med `useFlag`/`useVariant` fra `@unleash/proxy-client-react`
  * i stedet for å skrive flaggnavn som fritekst i komponentene.
  */
-export enum FeatureToggle {}
+export const FeatureToggle = {} as const
+export type FeatureToggle = Enum<typeof FeatureToggle>
 
 /**
  * Bootstrap-verdi brukt før Unleash-klienten har hentet ekte verdier fra

@@ -30,7 +30,7 @@ export function Hotstepper({ steg, lesemodus }: { steg: StegType; lesemodus: boo
         aria-labelledby="stepper-heading"
         activeStep={step}
         interactive={lesemodus}
-        onStepChange={(x) => setStep(x)}
+        onStepChange={(x) => setStep(x as StepType)}
         orientation="horizontal"
       >
         <Stepper.Step as="button">Registrer</Stepper.Step>

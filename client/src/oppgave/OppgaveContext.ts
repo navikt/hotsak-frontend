@@ -1,11 +1,12 @@
 import { createContext, type Dispatch, useCallback, useContext } from 'react'
 
-export enum OppgaveModalType {
-  SETT_PÅ_VENT,
-  GJENOPPTA_OPPGAVE,
-  ENDRE_OPPGAVE,
-  OVERFØR_TIL_GOSYS,
-}
+export const OppgaveModalType = {
+  SETT_PÅ_VENT: 'SETT_PÅ_VENT',
+  GJENOPPTA_OPPGAVE: 'GJENOPPTA_OPPGAVE',
+  ENDRE_OPPGAVE: 'ENDRE_OPPGAVE',
+  OVERFØR_TIL_GOSYS: 'OVERFØR_TIL_GOSYS',
+} as const
+export type OppgaveModalType = Enum<typeof OppgaveModalType>
 
 export interface OppgaveState {
   isOppgaveContext: boolean

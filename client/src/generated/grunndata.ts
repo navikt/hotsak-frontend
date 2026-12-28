@@ -1,10 +1,5 @@
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> }
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> }
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never }
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 /** All built-in and custom scalars, mapped to their actual values */
 export interface Scalars {
   ID: { input: string; output: string }
@@ -75,22 +70,24 @@ export interface HMDBMediaDoc {
   uri: Scalars['String']['output']
 }
 
-export enum HMDBMediaSourceType {
-  Externalurl = 'EXTERNALURL',
-  Hmdb = 'HMDB',
-  Import = 'IMPORT',
-  Register = 'REGISTER',
-  Unknown = 'UNKNOWN',
-}
+export const HMDBMediaSourceType = {
+  Externalurl: 'EXTERNALURL',
+  Hmdb: 'HMDB',
+  Import: 'IMPORT',
+  Register: 'REGISTER',
+  Unknown: 'UNKNOWN',
+} as const
 
-export enum HMDBMediaType {
-  Image = 'IMAGE',
-  Other = 'OTHER',
-  Pdf = 'PDF',
-  Video = 'VIDEO',
-  Xls = 'XLS',
-}
+export type HMDBMediaSourceType = (typeof HMDBMediaSourceType)[keyof typeof HMDBMediaSourceType]
+export const HMDBMediaType = {
+  Image: 'IMAGE',
+  Other: 'OTHER',
+  Pdf: 'PDF',
+  Video: 'VIDEO',
+  Xls: 'XLS',
+} as const
 
+export type HMDBMediaType = (typeof HMDBMediaType)[keyof typeof HMDBMediaType]
 export interface HMDBPakrevdGodkjenningskurs {
   __typename?: 'PakrevdGodkjenningskurs'
   isokode: Scalars['String']['output']
@@ -115,9 +112,12 @@ export interface HMDBProduct {
   id: Scalars['String']['output']
   identifier: Scalars['String']['output']
   isoCategory: Scalars['String']['output']
+  isoCategory22: Scalars['String']['output']
   isoCategoryText?: Maybe<Scalars['String']['output']>
+  isoCategoryText22?: Maybe<Scalars['String']['output']>
   isoCategoryTextShort?: Maybe<Scalars['String']['output']>
   isoCategoryTitle?: Maybe<Scalars['String']['output']>
+  isoCategoryTitle22?: Maybe<Scalars['String']['output']>
   isoCategoryTitleShort?: Maybe<Scalars['String']['output']>
   main: Scalars['Boolean']['output']
   media: Array<HMDBMediaDoc>
@@ -133,12 +133,13 @@ export interface HMDBProduct {
   updatedBy: Scalars['String']['output']
 }
 
-export enum HMDBProductStatus {
-  Active = 'ACTIVE',
-  Deleted = 'DELETED',
-  Inactive = 'INACTIVE',
-}
+export const HMDBProductStatus = {
+  Active: 'ACTIVE',
+  Deleted: 'DELETED',
+  Inactive: 'INACTIVE',
+} as const
 
+export type HMDBProductStatus = (typeof HMDBProductStatus)[keyof typeof HMDBProductStatus]
 export interface HMDBProductSupplier {
   __typename?: 'ProductSupplier'
   id: Scalars['String']['output']
@@ -146,12 +147,13 @@ export interface HMDBProductSupplier {
   name: Scalars['String']['output']
 }
 
-export enum HMDBProdukttype {
-  Del = 'Del',
-  Hovedprodukt = 'Hovedprodukt',
-  Tilbehoer = 'Tilbehoer',
-}
+export const HMDBProdukttype = {
+  Del: 'Del',
+  Hovedprodukt: 'Hovedprodukt',
+  Tilbehoer: 'Tilbehoer',
+} as const
 
+export type HMDBProdukttype = (typeof HMDBProdukttype)[keyof typeof HMDBProdukttype]
 export interface HMDBQuery {
   __typename?: 'Query'
   bestillingsordning: Array<HMDBBestillingsordning>
@@ -193,21 +195,23 @@ export interface HMDBTechDataFilters {
   totalVektKG?: Maybe<Scalars['Int']['output']>
 }
 
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 export type HMDBFinnHjelpemiddelprodukterQueryVariables = Exact<{
-  hmsnrs: Array<Scalars['String']['input']> | Scalars['String']['input']
+  hmsnrs: Array<string> | string
 }>
 
-export type HMDBFinnHjelpemiddelprodukterQuery = {
-  __typename?: 'Query'
+export interface HMDBFinnHjelpemiddelprodukterQuery {
   products: Array<{
-    __typename?: 'Product'
     id: string
-    hmsArtNr?: string | null
+    hmsArtNr: string | null
     articleName: string
-    isoCategoryTitleShort?: string | null
+    isoCategoryTitleShort: string | null
     productVariantURL: string
-    supplier: { __typename?: 'ProductSupplier'; name: string }
-    media: Array<{ __typename?: 'MediaDoc'; uri: string; type: HMDBMediaType; priority: number }>
-    agreements: Array<{ __typename?: 'AgreementInfoDoc'; rank: number; postTitle?: string | null }>
+    supplier: { name: string }
+    media: Array<{ uri: string; type: HMDBMediaType; priority: number }>
+    agreements: Array<{ rank: number; postTitle: string | null }>
   }>
 }

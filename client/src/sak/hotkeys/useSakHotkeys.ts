@@ -11,11 +11,13 @@ import { type SakModal, velgModal } from '../modaler/velgModal.ts'
 
 export function useSakHotkeys({
   manglerIOebs,
+  oebsOppslagsfeil,
   kontonummerOppslagsfeil,
   manglerKontonummer,
   onVisModal,
 }: {
   manglerIOebs: boolean
+  oebsOppslagsfeil: boolean
   kontonummerOppslagsfeil: boolean
   manglerKontonummer: boolean
   onVisModal: (modal: SakModal) => void
@@ -45,6 +47,7 @@ export function useSakHotkeys({
         velgModal({
           behandling: oppdatert?.behandlinger[0],
           manglerIOebs,
+          oebsOppslagsfeil,
           kontonummerOppslagsfeil,
           manglerKontonummer,
           harTilskudd,

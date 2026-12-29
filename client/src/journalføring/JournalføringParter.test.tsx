@@ -75,6 +75,7 @@ describe('JournalføringParter', () => {
               : opprinneligPerson,
       isLoading: false,
       manglerIOebs: false,
+      oebsOppslagsfeil: false,
     }))
   })
 

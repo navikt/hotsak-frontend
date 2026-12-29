@@ -1,7 +1,7 @@
 import { formatISO } from 'date-fns'
 import Dexie, { Table } from 'dexie'
 
-import type { Person } from '../../types/types.internal'
+import { BrukernummerStatus, type Person } from '../../types/types.internal'
 import { lagTilfeldigBosted } from './bosted'
 import {
   lagTilfeldigBrukernummer,
@@ -39,7 +39,10 @@ export class PersonStore extends Dexie {
       fnr,
       navn,
       fødselsdato: formatISO(lagTilfeldigFødselsdato(9), { representation: 'date' }),
-      brukernummer: lagTilfeldigBrukernummer(),
+      brukernummer: {
+        brukernummer: lagTilfeldigBrukernummer(),
+        status: BrukernummerStatus.FUNNET,
+      },
       telefonnummer: lagTilfeldigTelefonnummer(),
       kjønn: kjønnFraFødselsnummer(fnr),
       kommune: {
@@ -71,7 +74,10 @@ export function lagPerson(alder: number = lagTilfeldigInteger(5, 95)): Person {
     fnr,
     navn,
     fødselsdato: formatISO(fødselsdato, { representation: 'date' }),
-    brukernummer: lagTilfeldigBrukernummer(),
+    brukernummer: {
+      brukernummer: lagTilfeldigBrukernummer(),
+      status: BrukernummerStatus.FUNNET,
+    },
     telefonnummer: lagTilfeldigTelefonnummer(),
     kjønn: kjønnFraFødselsnummer(fnr),
     kommune: {

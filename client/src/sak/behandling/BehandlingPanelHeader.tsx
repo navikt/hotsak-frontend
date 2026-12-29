@@ -14,7 +14,7 @@ import { JournalpostCard } from './JournalpostCard.tsx'
 
 export function BehandlingPanelHeader({ oppgave, sak }: { oppgave?: Saksbehandlingsoppgave; sak: Sak }) {
   const { erBestilling } = useSaksregler()
-  const { manglerIOebs } = usePerson(sak.bruker.fnr)
+  const { manglerIOebs, oebsOppslagsfeil } = usePerson(sak.bruker.fnr)
 
   const opprettetIntervallSisteToUker = useMemo(
     () => opprettetIntervallForFilter(OppgaverOgDokumenterFilter.SISTE_2_UKER),
@@ -44,6 +44,17 @@ export function BehandlingPanelHeader({ oppgave, sak }: { oppgave?: Saksbehandli
         </HStack>
         {oppgave?.fristDato && <Tekst textColor="subtle">Frist: {formaterDatoKort(oppgave.fristDato)}</Tekst>}
       </HStack>
+      {oebsOppslagsfeil && (
+        <LocalAlert status="error" size="small">
+          <LocalAlert.Header>
+            <LocalAlert.Title>Feil ved oppslag i OeBS</LocalAlert.Title>
+          </LocalAlert.Header>
+          <LocalAlert.Content>
+            Det oppstod en feil i kallet til OeBS ved henting av brukernummer. Prøv igjen om noen minutter. Hvis
+            problemet ikke løser seg, kontakt DigiHoT.
+          </LocalAlert.Content>
+        </LocalAlert>
+      )}
       {manglerIOebs && (
         <LocalAlert status="warning" size="small">
           <LocalAlert.Header>

@@ -12,6 +12,7 @@ export type SakModal =
   | 'OVERFØRING_VALIDERINGSFEIL'
   | 'OVERFØR_GOSYS'
   | 'BRUKER_MANGLER_I_OEBS'
+  | 'OEBS_OPPSLAGSFEIL'
   | 'KONTONUMMER_OPPSLAGSFEIL'
   | 'KONTONUMMER_MANGLER'
   | 'BREV_MANGLER'
@@ -26,6 +27,7 @@ export type SakModal =
 export interface VelgModalGrunnlag {
   behandling?: Behandling
   manglerIOebs: boolean
+  oebsOppslagsfeil: boolean
   kontonummerOppslagsfeil: boolean
   manglerKontonummer: boolean
   harTilskudd: boolean
@@ -34,6 +36,7 @@ export interface VelgModalGrunnlag {
 export function velgModal({
   behandling,
   manglerIOebs,
+  oebsOppslagsfeil,
   kontonummerOppslagsfeil,
   manglerKontonummer,
   harTilskudd,
@@ -48,6 +51,10 @@ export function velgModal({
   }
 
   const erVedtakSomIkkeErAvslag = isBehandlingsutfallVedtak(utfall) && utfall.utfall !== VedtaksResultat.AVSLÅTT
+  if (oebsOppslagsfeil && erVedtakSomIkkeErAvslag) {
+    return 'OEBS_OPPSLAGSFEIL'
+  }
+
   if (manglerIOebs && erVedtakSomIkkeErAvslag) {
     return 'BRUKER_MANGLER_I_OEBS'
   }

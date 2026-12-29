@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { http } from '../io/HttpClient.ts'
 import { lagPerson } from '../mocks/data/PersonStore.ts'
+import { BrukernummerStatus } from '../types/types.internal.ts'
 import { usePerson } from './usePerson.ts'
 
 vi.mock('../io/HttpClient.ts', () => ({ http: { post: vi.fn() } }))
@@ -31,5 +32,25 @@ describe('usePerson', () => {
 
     expect(result.current.isLoading).toBe(true)
     expect(result.current.personInfo).toBeUndefined()
+  })
+
+  it.each([
+    [
+      'FUNNET',
+      { brukernummer: '1234567', status: BrukernummerStatus.FUNNET },
+      { manglerIOebs: false, oebsOppslagsfeil: false },
+    ],
+    ['IKKE_FUNNET', { status: BrukernummerStatus.IKKE_FUNNET }, { manglerIOebs: true, oebsOppslagsfeil: false }],
+    ['FEIL', { status: BrukernummerStatus.FEIL }, { manglerIOebs: false, oebsOppslagsfeil: true }],
+    ['mangler (gradert person)', undefined, { manglerIOebs: false, oebsOppslagsfeil: false }],
+  ])('tolker brukernummer-status %s riktig', async (_, brukernummer, forventet) => {
+    const person = { ...lagPerson(), fnr: '03030399999', brukernummer }
+    vi.mocked(http.post).mockResolvedValueOnce(person)
+
+    const { result } = renderHook(() => usePerson(person.fnr), { wrapper: MedTomCache })
+
+    await waitFor(() => expect(result.current.personInfo).toEqual(person))
+    expect(result.current.manglerIOebs).toBe(forventet.manglerIOebs)
+    expect(result.current.oebsOppslagsfeil).toBe(forventet.oebsOppslagsfeil)
   })
 })

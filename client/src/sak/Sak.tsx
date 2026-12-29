@@ -29,6 +29,7 @@ import { HenleggModal } from './modaler/HenleggModal.tsx'
 import { KontonummerManglerModal } from './modaler/KontonummerManglerModal.tsx'
 import { KontonummerOppslagsfeilModal } from './modaler/KontonummerOppslagsfeilModal.tsx'
 import { NotatIUtkastModal } from './modaler/NotatIUtkastModal.tsx'
+import { OebsOppslagsfeilModal } from './modaler/OebsOppslagsfeilModal.tsx'
 import { OverførTilGosysModal } from './modaler/OverførTilGosysModal.tsx'
 import { OverførtilGosysValideringFeil } from './modaler/OverførtilGosysValideringFeil.tsx'
 import { ResultatManglerModal } from './modaler/ResultatManglerModal.tsx'
@@ -60,7 +61,7 @@ function SakContent({
 }) {
   const [aktivModal, setAktivModal] = useState<SakModal | undefined>()
   const lukkModal = () => setAktivModal(undefined)
-  const { personInfo, isLoading: personInfoLoading, manglerIOebs } = usePerson(sak.bruker.fnr)
+  const { personInfo, isLoading: personInfoLoading, manglerIOebs, oebsOppslagsfeil } = usePerson(sak.bruker.fnr)
   const { erPapirsøknad, erBestilling, harTilskudd } = useSaksregler()
   const { gjeldendeBehandling } = useBehandling()
   const mottakerFnr = harTilskudd ? utledPengestøtte(behovsmelding)?.mottaker.fnr : undefined
@@ -88,6 +89,7 @@ function SakContent({
 
   useSakHotkeys({
     manglerIOebs,
+    oebsOppslagsfeil,
     kontonummerOppslagsfeil: kontonummerOppslagsfeil !== undefined,
     manglerKontonummer,
     onVisModal: setAktivModal,
@@ -209,6 +211,7 @@ function SakContent({
       {erBestilling && <GodkjennBestillingModal open={aktivModal === 'GODKJENN_BESTILLING'} onClose={lukkModal} />}
       <ResultatManglerModal open={aktivModal === 'RESULTAT_MANGLER'} onClose={lukkModal} />
       <BrukerManglerIOebsModal open={aktivModal === 'BRUKER_MANGLER_I_OEBS'} onClose={lukkModal} />
+      <OebsOppslagsfeilModal open={aktivModal === 'OEBS_OPPSLAGSFEIL'} onClose={lukkModal} />
       <KontonummerOppslagsfeilModal open={aktivModal === 'KONTONUMMER_OPPSLAGSFEIL'} onClose={lukkModal} />
       <KontonummerManglerModal open={aktivModal === 'KONTONUMMER_MANGLER'} onClose={lukkModal} />
       {isBehandlingsutfallVedtak(behandlingsutfall) && (
@@ -264,6 +267,7 @@ function SakContent({
     const modal = velgModal({
       behandling: gjeldendeBehandling,
       manglerIOebs,
+      oebsOppslagsfeil,
       kontonummerOppslagsfeil: kontonummerOppslagsfeil !== undefined,
       manglerKontonummer,
       harTilskudd,

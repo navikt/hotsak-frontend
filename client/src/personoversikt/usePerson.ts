@@ -2,13 +2,14 @@ import useSwr from 'swr'
 
 import { http } from '../io/HttpClient.ts'
 import type { HttpError } from '../io/HttpError.ts'
-import type { Person } from '../types/types.internal'
+import { BrukernummerStatus, type Person } from '../types/types.internal'
 
 export interface UsePersonResponse {
   personInfo?: Person
   error?: HttpError
   isLoading: boolean
   manglerIOebs: boolean
+  oebsOppslagsfeil: boolean
 }
 
 export function usePerson(fnr?: string): UsePersonResponse {
@@ -22,7 +23,8 @@ export function usePerson(fnr?: string): UsePersonResponse {
 
   return {
     personInfo,
-    manglerIOebs: personInfo != null && !personInfo.brukernummer,
+    manglerIOebs: personInfo?.brukernummer?.status === BrukernummerStatus.IKKE_FUNNET,
+    oebsOppslagsfeil: personInfo?.brukernummer?.status === BrukernummerStatus.FEIL,
     error,
     isLoading,
   }

@@ -608,11 +608,23 @@ export const Brevtype = {
 } as const
 export type Brevtype = Enum<typeof Brevtype>
 
+export const BrukernummerStatus = {
+  FUNNET: 'FUNNET',
+  IKKE_FUNNET: 'IKKE_FUNNET',
+  FEIL: 'FEIL',
+} as const
+export type BrukernummerStatus = Enum<typeof BrukernummerStatus>
+
+export interface Brukernummer {
+  brukernummer?: string
+  status: BrukernummerStatus
+}
+
 export interface Person extends HarPersonnavn {
   fnr: string
   fødselsdato?: string
   dødsdato?: string
-  brukernummer?: string
+  brukernummer?: Brukernummer
   telefonnummer?: string
   kjønn: Kjønn
   kommune?: Kommune

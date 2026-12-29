@@ -36,6 +36,7 @@ function lagBehandling(
 function velg(grunnlag: Partial<VelgModalGrunnlag>) {
   return velgModal({
     manglerIOebs: false,
+    oebsOppslagsfeil: false,
     kontonummerOppslagsfeil: false,
     manglerKontonummer: false,
     harTilskudd: false,
@@ -61,6 +62,12 @@ describe('velgModal', () => {
     expect(velg({ behandling, manglerIOebs: true, manglerKontonummer: true })).toBe('BRUKER_MANGLER_I_OEBS')
   })
 
+  test('viser egen melding ved teknisk feil i OeBS-oppslag, men sperrer ikke avslag eller henleggelse', () => {
+    expect(velg({ behandling: lagBehandling(innvilget), oebsOppslagsfeil: true })).toBe('OEBS_OPPSLAGSFEIL')
+    expect(velg({ behandling: lagBehandling(avslått), oebsOppslagsfeil: true })).toBe('FATT_VEDTAK')
+    expect(velg({ behandling: lagBehandling(henlagt), oebsOppslagsfeil: true })).toBe('HENLEGG')
+  })
+
   test('sperrer innvilgelse av tilskudd når mottaker mangler kontonummer', () => {
     expect(velg({ behandling: lagBehandling(innvilget), harTilskudd: true, manglerKontonummer: true })).toBe(
       'KONTONUMMER_MANGLER'
@@ -78,9 +85,9 @@ describe('velgModal', () => {
   })
 
   test('viser egen melding ved feil i kontonummeroppslag for tilskudd', () => {
-    expect(
-      velg({ behandling: lagBehandling(innvilget), harTilskudd: true, kontonummerOppslagsfeil: true })
-    ).toBe('KONTONUMMER_OPPSLAGSFEIL')
+    expect(velg({ behandling: lagBehandling(innvilget), harTilskudd: true, kontonummerOppslagsfeil: true })).toBe(
+      'KONTONUMMER_OPPSLAGSFEIL'
+    )
   })
 
   test('sperrer ikke avslag eller henleggelse når bruker mangler i OeBS', () => {

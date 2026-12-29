@@ -35,6 +35,7 @@ import {
   type Barnebrillesak,
   Brevkanal,
   Brevkode,
+  BrukernummerStatus,
   Kjønn,
   Mottaker,
   type OppdaterVilkårRequest,
@@ -168,10 +169,13 @@ export class SakStore extends Dexie {
     const barnebrilleJournalpostIder = await this.journalpostStore.hentBarnebrilleJournalpostIder()
     let barnebrilleIndex = 0
     await this.personStore.lagreAlle(
-      saker.map(({ bruker: { navn, kjønn, ...rest } }) => ({
+      saker.map(({ bruker: { navn, kjønn, brukernummer, ...rest } }) => ({
         ...rest,
         navn,
         kjønn: kjønn || Kjønn.UKJENT,
+        brukernummer: brukernummer
+          ? { brukernummer, status: BrukernummerStatus.FUNNET }
+          : { status: BrukernummerStatus.IKKE_FUNNET },
         isSkjermet: false,
         vergemål: [
           {

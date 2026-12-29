@@ -120,6 +120,7 @@ function settPerson(personInfo: Person | undefined = personMedVerge) {
     personInfo: fnr === personMedVerge.fnr ? personInfo : undefined,
     isLoading: false,
     manglerIOebs: false,
+    oebsOppslagsfeil: false,
   }))
 }
 

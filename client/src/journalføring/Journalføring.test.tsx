@@ -243,6 +243,7 @@ describe('Journalføring', () => {
       error: new HttpError('feil', status),
       isLoading: false,
       manglerIOebs: false,
+      oebsOppslagsfeil: false,
     })
     skjemaFnr.length = 0
 

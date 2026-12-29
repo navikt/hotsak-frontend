@@ -56,10 +56,10 @@ export function Personlinje(props: PersonlinjeProps) {
       ) : (
         <Tekst>Fødselsnummer ikke tilgjengelig</Tekst>
       )}
-      {brukernummer && (
+      {brukernummer?.brukernummer && (
         <Element>
-          <Tekst>{`Brukernr: ${brukernummer}`}</Tekst>
-          <Kopiknapp tooltip="Kopier brukernummer" copyText={brukernummer} placement="bottom" />
+          <Tekst>{`Brukernr: ${brukernummer.brukernummer}`}</Tekst>
+          <Kopiknapp tooltip="Kopier brukernummer" copyText={brukernummer.brukernummer} placement="bottom" />
         </Element>
       )}
       {!skjulTelefonnummer && telefonnummer && (

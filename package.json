@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "engines": {
     "node": ">=24.0.0"
   },
@@ -11,9 +11,9 @@
     "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "cross-env": "^10.1.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "npm-run-all": "^4.1.5",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "prettier": "^3.10.3"
   },
   "scripts": {

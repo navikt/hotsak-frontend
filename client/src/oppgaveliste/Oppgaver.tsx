@@ -1,7 +1,10 @@
 import { Outlet } from 'react-router'
-import { useOppgavehendelserForEnhet } from '../oppgave/useOppgavehendelser.ts'
+import { OppgavehendelserProvider } from './OppgavehendelserProvider.tsx'
 
 export function Oppgaver() {
-  useOppgavehendelserForEnhet()
-  return <Outlet />
+  return (
+    <OppgavehendelserProvider>
+      <Outlet />
+    </OppgavehendelserProvider>
+  )
 }

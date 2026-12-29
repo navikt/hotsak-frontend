@@ -1,5 +1,6 @@
 import { http, HttpResponse, sse } from 'msw'
 
+import { toWeakETag } from '../../io/etag.ts'
 import { type Oppgavekommentar } from '../../oppgave/kommentar/useOppgavekommentarer.ts'
 import {
   type FinnOppgaverRequest,
@@ -13,7 +14,7 @@ import { type Oppgavebehandlere } from '../../oppgave/useOppgavebehandlere.ts'
 import { type StoreHandlersFactory } from '../data'
 import { Saksstatus } from '../../types/types.internal.ts'
 import { Saksbehandlere } from '../data/Saksbehandlere.ts'
-import { delay, respondForbidden, respondNoContent, respondNotFound } from './response.ts'
+import { delay, respondConflict, respondForbidden, respondNoContent, respondNotFound } from './response.ts'
 
 export interface OppgaveParams {
   oppgaveId: OppgaveId
@@ -139,10 +140,14 @@ export const oppgaveHandlers: StoreHandlersFactory = ({ oppgaveStore, sakStore }
     return respondNoContent()
   }),
 
-  http.post<OppgaveParams>(`/api/oppgaver/:oppgaveId/tildeling`, async ({ params }) => {
+  http.post<OppgaveParams>(`/api/oppgaver/:oppgaveId/tildeling`, async ({ request, params }) => {
     const oppgave = await oppgaveStore.hent(params.oppgaveId)
     if (!oppgave) {
       return respondNotFound()
+    }
+    const ifMatch = request.headers.get('If-Match')
+    if (ifMatch != null && ifMatch !== toWeakETag(oppgave.versjon)) {
+      return respondConflict()
     }
     const erGodkjenning = oppgave.kategorisering.oppgavetype === Oppgavetype.GODKJENNE_VEDTAK
     if (erGodkjenning && oppgave.totrinnskontroll?.saksbehandlerId === Saksbehandlere.innlogget().id) {

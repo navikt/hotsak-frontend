@@ -23,3 +23,7 @@
 .loadingBody {
   opacity: 0.5;
 }
+
+.dimmed {
+  opacity: 0.55;
+}

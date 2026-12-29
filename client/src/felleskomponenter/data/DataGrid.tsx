@@ -60,6 +60,7 @@ export interface DataGridProps<T extends object, K extends string = string>
 
   isContentVisible?(row: T): boolean
   isHighlighted?(row: T): boolean
+  isDimmed?(row: T): boolean
 }
 
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
@@ -81,6 +82,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     onFilterChange,
     isContentVisible,
     isHighlighted,
+    isDimmed,
     filterMode,
     ...tableProps
   } = props
@@ -173,6 +175,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
           const rowClassName = clsx({
             [classes.highlighted]: typeof isHighlighted === 'function' && isHighlighted(row),
+            [classes.dimmed]: typeof isDimmed === 'function' && isDimmed(row),
           })
           if (typeof renderContent === 'function') {
             return (

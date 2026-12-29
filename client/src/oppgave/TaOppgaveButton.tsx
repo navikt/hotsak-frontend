@@ -1,7 +1,9 @@
-import { Button, ButtonProps } from '@navikt/ds-react'
-import { MouseEventHandler } from 'react'
+import { Button, type ButtonProps } from '@navikt/ds-react'
+import { type MouseEventHandler } from 'react'
 
-import { Oppgave, OppgaveId } from './oppgaveTypes.ts'
+import { useToast } from '../felleskomponenter/toast/useToast.ts'
+import { HttpError } from '../io/HttpError.ts'
+import { type Oppgave, type OppgaveId } from './oppgaveTypes.ts'
 import classes from './TaOppgaveButton.module.css'
 import { useOppgaveActions } from './useOppgaveActions.ts'
 
@@ -11,15 +13,34 @@ export interface TaOppgaveButtonProps {
   size?: ButtonProps['size']
   children?: string
   onOppgavetildeling?(oppgaveId: OppgaveId): void | Promise<void>
+  onKonflikt?(oppgaveId: OppgaveId): void
 }
 
 export function TaOppgaveButton(props: TaOppgaveButtonProps) {
-  const { oppgave, variant = 'secondary', size = 'small', children = 'Ta oppgave', onOppgavetildeling } = props
+  const {
+    oppgave,
+    variant = 'secondary',
+    size = 'small',
+    children = 'Ta oppgave',
+    onOppgavetildeling,
+    onKonflikt,
+  } = props
   const { endreOppgavetildeling } = useOppgaveActions(oppgave, false)
+  const { showWarningToast, showErrorToast } = useToast()
 
   const onClick: MouseEventHandler<HTMLButtonElement> = async (event) => {
     event.stopPropagation()
-    await endreOppgavetildeling.trigger({})
+    try {
+      await endreOppgavetildeling.trigger({})
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err) && (err.isConflict() || err.isPreconditionFailed())) {
+        showWarningToast('Oppgaven ble nettopp tatt av en kollega')
+        onKonflikt?.(oppgave.oppgaveId)
+        return
+      }
+      showErrorToast('Kunne ikke ta oppgaven. Prøv igjen.')
+      return
+    }
     if (onOppgavetildeling) {
       return onOppgavetildeling(oppgave.oppgaveId)
     }

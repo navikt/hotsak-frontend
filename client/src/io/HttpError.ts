@@ -33,6 +33,7 @@ export class HttpError extends Error {
   static FORBIDDEN = new HttpError('Forbidden', 403)
   static NOT_FOUND = new HttpError('Not Found', 404)
   static CONFLICT = new HttpError('Conflict', 409)
+  static PRECONDITION_FAILED = new HttpError('Precondition Failed', 412)
   static INTERNAL_SERVER_ERROR = new HttpError('Internal Server Error', 401)
 
   readonly status: number
@@ -60,6 +61,10 @@ export class HttpError extends Error {
 
   isConflict() {
     return this.status === HttpError.CONFLICT.status
+  }
+
+  isPreconditionFailed() {
+    return this.status === HttpError.PRECONDITION_FAILED.status
   }
 
   isInternalServerError() {

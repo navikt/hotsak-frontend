@@ -1,4 +1,4 @@
-import { TrashIcon } from '@navikt/aksel-icons'
+import { ArrowsCirclepathIcon, TrashIcon } from '@navikt/aksel-icons'
 import { Box, Button, Detail, HGrid, HStack, Tabs } from '@navikt/ds-react'
 
 import {
@@ -19,12 +19,24 @@ export interface OppgaveToolbarProps {
   antallPåVent: number
   antallFerdigstilte?: number
   antallViste?: number
+  antallEndringer?: number
+  onOppdater?(): void | Promise<void>
   ferdigstilte?: boolean
   loading?: boolean
 }
 
 export function OppgaveToolbar(props: OppgaveToolbarProps) {
-  const { antallHastesaker, antallAktive, antallPåVent, antallFerdigstilte, antallViste, ferdigstilte, loading } = props
+  const {
+    antallHastesaker,
+    antallAktive,
+    antallPåVent,
+    antallFerdigstilte,
+    antallViste,
+    antallEndringer,
+    onOppdater,
+    ferdigstilte,
+    loading,
+  } = props
   const { currentTab } = useOppgavelisteContext()
   const antallIFanen = {
     [OppgaveToolbarTab.AKTIVE]: antallAktive,
@@ -60,6 +72,17 @@ export function OppgaveToolbar(props: OppgaveToolbarProps) {
             </Tabs>
           )}
           <HStack gap="space-8" align="center" justify="end" wrap={false}>
+            {antallEndringer != null && antallEndringer > 0 && onOppdater && (
+              <Button
+                type="button"
+                size="xsmall"
+                variant="secondary"
+                icon={<ArrowsCirclepathIcon aria-hidden="true" />}
+                onClick={onOppdater}
+              >
+                Oppdater ({antallEndringer})
+              </Button>
+            )}
             <Button
               data-color="danger"
               type="button"

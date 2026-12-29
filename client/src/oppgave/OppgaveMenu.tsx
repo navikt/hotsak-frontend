@@ -2,9 +2,12 @@ import { ExternalLinkIcon, TimerPauseIcon, TimerStartIcon } from '@navikt/aksel-
 import { ActionMenu } from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 
+import { useToast } from '../felleskomponenter/toast/useToast.ts'
+import { HttpError } from '../io/HttpError.ts'
 import { useUmami } from '../sporing/useUmami.ts'
 import { OppgaveModalType, useOppgaveÅpneModalHandler } from './OppgaveContext.ts'
 import { type Oppgave, type OppgaveId, Oppgavetype, Statuskategori } from './oppgaveTypes.ts'
+import { mutateOppgave } from './useOppgave.ts'
 import { useOppgaveActions } from './useOppgaveActions.ts'
 import { useOppgaveregler } from './useOppgaveregler.ts'
 import { useOppgaveUrl } from './useOppgaveUrl.ts'
@@ -23,6 +26,7 @@ export function OppgaveMenu(props: OppgaveMenuProps) {
     oppgaveErPåVent,
   } = useOppgaveregler(oppgave)
   const { endreOppgavetildeling } = useOppgaveActions(oppgave)
+  const { showWarningToast, showErrorToast } = useToast()
 
   if (!oppgave) {
     return null
@@ -33,7 +37,17 @@ export function OppgaveMenu(props: OppgaveMenuProps) {
       <OppgaveMenuGroup>
         <ActionMenu.Item
           onSelect={async () => {
-            await endreOppgavetildeling.trigger({})
+            try {
+              await endreOppgavetildeling.trigger({})
+            } catch (err: unknown) {
+              if (HttpError.isHttpError(err) && (err.isConflict() || err.isPreconditionFailed())) {
+                showWarningToast('Oppgaven ble nettopp tatt eller endret av en kollega')
+                await mutateOppgave(oppgave.oppgaveId)
+                return
+              }
+              showErrorToast('Kunne ikke ta oppgaven. Prøv igjen.')
+              return
+            }
             if (onAction) return onAction()
           }}
         >

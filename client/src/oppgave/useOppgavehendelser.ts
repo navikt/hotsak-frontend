@@ -21,7 +21,7 @@ export function useOppgavehendelser() {
   }, [data, showInfoToast])
 }
 
-export function useOppgavehendelserForEnhet() {
+export function useOppgavehendelserForEnhet(): Oppgavehendelse | undefined {
   const url = !environment.isProd ? `/api/oppgaver/hendelser/stream` : null
   const { data } = useEventSource<Oppgavehendelse>({
     url,
@@ -36,6 +36,7 @@ export function useOppgavehendelserForEnhet() {
       )
     }
   }, [data, showInfoToast])
+  return data
 }
 
 export interface Oppgavehendelse {

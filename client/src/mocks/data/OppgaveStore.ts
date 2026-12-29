@@ -196,18 +196,22 @@ export class OppgaveStore extends Dexie {
 
   async tildel(oppgaveId: OppgaveId) {
     const saksbehandler = Saksbehandlere.innlogget()
+    const oppgave = await this.oppgaver.get(oppgaveId)
     console.log(`Tildeler oppgaveId: ${oppgaveId} til saksbehandlerId: ${saksbehandler.id}`)
     return this.oppgaver.update(oppgaveId, {
       tildeltSaksbehandler: saksbehandler,
       oppgavestatus: Oppgavestatus.UNDER_BEHANDLING,
+      versjon: (oppgave?.versjon ?? 0) + 1,
     })
   }
 
   async fjernTildeling(oppgaveId: OppgaveId) {
+    const oppgave = await this.oppgaver.get(oppgaveId)
     console.log(`Fjerner tildeling for oppgaveId: ${oppgaveId}`)
     return this.oppgaver.update(oppgaveId, {
       tildeltSaksbehandler: undefined,
       oppgavestatus: Oppgavestatus.OPPRETTET,
+      versjon: (oppgave?.versjon ?? 0) + 1,
     })
   }
 

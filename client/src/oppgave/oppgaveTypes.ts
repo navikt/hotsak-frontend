@@ -301,7 +301,13 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar',
 } as const satisfies Record<OppgavehendelseType, string>
 
-interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends object> extends HendelseBase<Type, Data> {
+export type OppgavehendelseId = `oppgavehendelse-${number}`
+
+interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends object> extends HendelseBase<
+  OppgavehendelseId,
+  Type,
+  Data
+> {
   oppgaveId: string
 }
 

@@ -3,8 +3,9 @@ import { Badge, BodyShort, Box, Button, Detail, Dialog, Heading, HStack, VStack 
 import { useCallback, useMemo, useState } from 'react'
 
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime'
+import { MutationTriggerButton } from '../felleskomponenter/MutationTriggerButton'
 import { RouterLink } from '../felleskomponenter/router'
-import { isHendelseUlest, selectHendelseBeskrivelse } from '../hendelse/hendelseSelectors'
+import { isHendelseUlest, selectHendelseBeskrivelse, selectHendelseId } from '../hendelse/hendelseSelectors'
 import type { HendelseBase } from '../hendelse/hendelseTypes'
 import { useHendelseActions } from '../hendelse/useHendelseActions'
 import { useMineHendelser } from '../hendelse/useHendelser'
@@ -13,9 +14,10 @@ import { isSakshendelseNyttDokumentJournalført } from '../sak/sakTypes'
 import classes from './HendelserMenu.module.css'
 
 export function HendelserMenu() {
-  const [open, setOpen] = useState(false)
+  const { merkHendelserSomLest } = useHendelseActions()
   const { data: { hendelser } = { hendelser: ingenHendelser } } = useMineHendelser()
   const ulesteHendelser = useMemo(() => hendelser.filter(isHendelseUlest), [hendelser])
+  const [open, setOpen] = useState(false)
   const toggle = useCallback(() => {
     setOpen((state) => !state)
   }, [])
@@ -57,9 +59,15 @@ export function HendelserMenu() {
             </VStack>
           </Dialog.Body>
           <Dialog.Footer>
-            <Button size="xsmall" variant="secondary" icon={<CheckmarkIcon />}>
+            <MutationTriggerButton
+              size="xsmall"
+              variant="secondary"
+              icon={<CheckmarkIcon />}
+              mutation={merkHendelserSomLest}
+              arg={() => ulesteHendelser.map(selectHendelseId)}
+            >
               Merk alle som lest
-            </Button>
+            </MutationTriggerButton>
             <Dialog.CloseTrigger>
               <Button size="xsmall">Lukk</Button>
             </Dialog.CloseTrigger>
@@ -104,26 +112,17 @@ function HendelseDetaljer(hendelse: HendelseBase) {
   return null
 }
 
-function MerkSomLestButton(hendelse: HendelseBase) {
-  const { merkOppgavehendelseSomLest, merkSakshendelseSomLest } = useHendelseActions({
-    oppgaveId: hendelse.oppgaveId,
-    sakId: hendelse.sakId,
-  })
+function MerkSomLestButton(props: HendelseBase) {
+  const { merkHendelseSomLest } = useHendelseActions()
   return (
-    <Button
+    <MutationTriggerButton
       size="xsmall"
       variant="secondary"
       icon={<CheckmarkIcon />}
-      onClick={() => {
-        if (hendelse.oppgaveId) {
-          merkOppgavehendelseSomLest.trigger(hendelse.id)
-        }
-        if (hendelse.sakId) {
-          merkSakshendelseSomLest.trigger(hendelse.id)
-        }
-      }}
+      mutation={merkHendelseSomLest}
+      arg={props.id}
     >
       Merk som lest
-    </Button>
+    </MutationTriggerButton>
   )
 }

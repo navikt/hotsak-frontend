@@ -1,15 +1,4 @@
-import {
-  BodyShort,
-  Button,
-  CopyButton,
-  HStack,
-  InlineMessage,
-  Link,
-  ReadMore,
-  Table,
-  Tooltip,
-  VStack,
-} from '@navikt/ds-react'
+import { BodyShort, CopyButton, HStack, InlineMessage, Link, ReadMore, Table, Tooltip, VStack } from '@navikt/ds-react'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
@@ -19,8 +8,9 @@ import { type DataGridContentProps } from '../felleskomponenter/data/DataGrid.ts
 import { FormatDateTime } from '../felleskomponenter/format/FormatDateTime.tsx'
 import { FormatFødselsnummer } from '../felleskomponenter/format/FormatFødselsnummer.tsx'
 import { FormatPersonnavn } from '../felleskomponenter/format/FormatPersonnavn.tsx'
+import { MutationTriggerButton } from '../felleskomponenter/MutationTriggerButton.tsx'
 import { Strek } from '../felleskomponenter/Strek.tsx'
-import { selectHendelseBeskrivelse } from '../hendelse/hendelseSelectors.ts'
+import { selectHendelseBeskrivelse, selectHendelseId } from '../hendelse/hendelseSelectors.ts'
 import type { HendelseBase } from '../hendelse/hendelseTypes.ts'
 import { useHendelseActions } from '../hendelse/useHendelseActions.ts'
 import { Oppgavetype, type Oppgave, type OppgaveBruker } from '../oppgave/oppgaveTypes.ts'
@@ -92,7 +82,7 @@ function OppgaveDetailsSakOverførtGosys({ oppgave }: { oppgave: Oppgave }) {
 
 function Wrapper({ oppgave, children }: { oppgave: Oppgave; children: ReactNode }) {
   const oppgaveUrl = useOppgaveUrl(oppgave.oppgaveId)
-  const { merkAlleOppgavehendelserForOppgaveSomLest } = useHendelseActions(oppgave)
+  const { merkHendelserSomLest } = useHendelseActions()
   return (
     <VStack gap="space-20">
       <VStack gap="space-12">
@@ -105,16 +95,15 @@ function Wrapper({ oppgave, children }: { oppgave: Oppgave; children: ReactNode 
             <BodyShort as={Link} href={oppgaveUrl} size="small" target="_blank" spacing>
               Åpne i Gosys
             </BodyShort>
-            <Button
+            <MutationTriggerButton
               size="xsmall"
               variant="secondary"
               icon={<CheckmarkIcon />}
-              onClick={() => {
-                merkAlleOppgavehendelserForOppgaveSomLest.trigger()
-              }}
+              mutation={merkHendelserSomLest}
+              arg={() => oppgave.hendelser.map(selectHendelseId)}
             >
               Merk alle varsler som lest
-            </Button>
+            </MutationTriggerButton>
           </HStack>
         </div>
       </VStack>
@@ -181,17 +170,10 @@ function OppgaveDetailsHendelser({ hendelser = [] }: { hendelser: HendelseBase[]
 }
 
 function MerkSomLestButton(props: HendelseBase) {
-  const { merkOppgavehendelseSomLest } = useHendelseActions({ oppgaveId: props.oppgaveId, sakId: props.sakId })
+  const { merkHendelseSomLest } = useHendelseActions()
   return (
-    <Button
-      type="button"
-      variant="tertiary"
-      size="xsmall"
-      onClick={() => {
-        merkOppgavehendelseSomLest.trigger(props.id)
-      }}
-    >
+    <MutationTriggerButton size="xsmall" variant="tertiary" mutation={merkHendelseSomLest} arg={props.id}>
       Merk som lest
-    </Button>
+    </MutationTriggerButton>
   )
 }

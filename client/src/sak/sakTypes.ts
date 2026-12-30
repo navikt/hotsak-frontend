@@ -54,7 +54,13 @@ export const SakshendelseTypeLabel = {
   [SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT]: 'Nytt dokument i saken',
 } as const satisfies Record<SakshendelseType, string>
 
-interface SakshendelseBase<Type extends SakshendelseType, Data extends object> extends HendelseBase<Type, Data> {
+export type SakshendelseId = `sakshendelse-${number}`
+
+interface SakshendelseBase<Type extends SakshendelseType, Data extends object> extends HendelseBase<
+  SakshendelseId,
+  Type,
+  Data
+> {
   sakId: string
 }
 

@@ -16,10 +16,10 @@ export interface MineOppgaverMenuProps {
 export function MineOppgaverMenu(props: MineOppgaverMenuProps) {
   const { oppgave } = props
   const { fjernOppgavetildeling } = useOppgaveActions(oppgave)
+  const { merkHendelseSomUlest } = useHendelseActions()
   const mutateOppgaver = useMutateOppgaver()
   const [endreOppgaveOpen, setEndreOppgaveOpen] = useState(false)
   const sisteNyOppgaveHendelse = useMemo(() => selectSisteNyOppgaveHendelse(oppgave), [oppgave])
-  const { merkOppgavehendelseSomUlest } = useHendelseActions(oppgave)
 
   return (
     <>
@@ -37,7 +37,7 @@ export function MineOppgaverMenu(props: MineOppgaverMenuProps) {
           <ActionMenu.Item
             disabled={oppgave.statuskategori == Statuskategori.AVSLUTTET}
             onSelect={async () => {
-              await merkOppgavehendelseSomUlest.trigger(sisteNyOppgaveHendelse.id)
+              await merkHendelseSomUlest.trigger(sisteNyOppgaveHendelse.id)
               await mutateOppgaver()
             }}
           >

@@ -26,6 +26,7 @@ Kompakt erfaringslogg. Gjelder i tillegg til `AGENTS.md`. Ved konflikt vinner si
 - Bruk variabel- og funksjonsnavn som forklarer koden. Kommenter bare det som ikke kommer fram av koden.
 - Boolske flagg fra asynkrone data skal bare være `true` når data bekrefter tilstanden, for eksempel `manglerIOebs` (som er `false` under lasting og ved feil). Da unngår du blinkende varsler og sperrer.
 - Bruk SWR sin `isLoading` og cache i stedet for egen state. Samme SWR-nøkkel deler kallet.
+- SWR `mutate` med filter og `optimisticData` som funksjon gir alle nøklene resultatet fra første treff (2.5.1). Oppdater én nøkkel om gangen, se `useMutateOppgaver`.
 - Bruk typede, diskriminerte modeller framfor sentinel-verdier eller duplisert state.
 - Bruk valgfrie felt (`felt?: T`) fremfor `| null` i TypeScript-typer.
 - Ikke bruk `enum` eller parameter properties (`erasableSyntaxOnly`). Bruk `const E = {...} as const` med `type E = Enum<typeof E>`, og `typeof E.A` som medlemstype.

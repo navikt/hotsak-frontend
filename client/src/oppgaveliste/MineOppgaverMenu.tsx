@@ -38,7 +38,6 @@ export function MineOppgaverMenu(props: MineOppgaverMenuProps) {
             disabled={oppgave.statuskategori == Statuskategori.AVSLUTTET}
             onSelect={async () => {
               await merkHendelseSomUlest.trigger(sisteNyOppgaveHendelse.id)
-              await mutateOppgaver()
             }}
           >
             Merk som ulest

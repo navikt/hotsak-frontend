@@ -18,26 +18,28 @@ export function OppgaveVarsel({ oppgave }: OppgaveVarselProps) {
   const varsler = useMemo(() => hendelser.filter(isHendelseVarsel), [hendelser, isHendelseVarsel])
   if (!varsler.length) return null
 
-  let icon: ReactNode
+  let icon: ReactNode = <BellIcon />
+  let antall: number = varsler.length
   if (varsler.every(isOppgavehendelseNyOppgave)) {
     icon = (
       <BodyShort as="span" size="small">
         Ny
       </BodyShort>
     )
+    antall = 1
   } else if (varsler.every(isOppgavehendelseNyKommentar)) {
     icon = <ChatIcon />
+    antall = 1
   } else if (varsler.every(isSakshendelseNyttDokumentJournalført)) {
     icon = <FileIcon />
-  } else {
-    icon = null
+    antall = 1
   }
 
   const title = varsler.map(selectHendelseBeskrivelse).join(', ')
 
   return (
-    <Tag data-color="info" icon={icon ?? <BellIcon />} size="small" variant="moderate" title={title}>
-      {icon && varsler.length > 1 ? varsler.length : null}
+    <Tag data-color="info" icon={icon} size="small" variant="moderate" title={title}>
+      {antall > 1 && antall}
     </Tag>
   )
 }

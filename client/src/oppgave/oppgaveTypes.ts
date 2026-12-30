@@ -301,6 +301,12 @@ export const OppgavehendelseTypeLabel = {
   [OppgavehendelseType.NY_KOMMENTAR]: 'Ny kommentar',
 } as const satisfies Record<OppgavehendelseType, string>
 
+export const oppgavehendelseTyperNyOppgave: readonly string[] = [
+  OppgavehendelseType.OPPGAVE_OPPRETTET,
+  OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER,
+  OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER,
+]
+
 export type OppgavehendelseId = `oppgavehendelse-${number}`
 
 interface OppgavehendelseBase<Type extends OppgavehendelseType, Data extends object> extends HendelseBase<
@@ -378,6 +384,15 @@ export function isOppgavehendelseOppgaveOverførtSaksbehandler(
   hendelse?: HendelseBase
 ): hendelse is OppgavehendelseOppgaveOverførtSaksbehandler {
   return hendelse != null && hendelse.type === OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER
+}
+
+export function isOppgavehendelseNyOppgave(
+  hendelse?: HendelseBase
+): hendelse is
+  | OppgavehendelseOppgaveOpprettet
+  | OppgavehendelseOppgaveTildeltSaksbehandler
+  | OppgavehendelseOppgaveOverførtSaksbehandler {
+  return hendelse != null && oppgavehendelseTyperNyOppgave.includes(hendelse.type)
 }
 
 export function isOppgavehendelseNyKommentar(hendelse?: HendelseBase): hendelse is OppgavehendelseNyKommentar {

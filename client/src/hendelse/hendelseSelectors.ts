@@ -1,6 +1,7 @@
 import {
   OppgavehendelseType,
   OppgavehendelseTypeLabel,
+  oppgavehendelseTyperNyOppgave,
   type OppgavehendelseNyKommentar,
   type OppgavehendelseOppgaveOverførtSaksbehandler,
   type OppgavehendelseOppgaveTildeltSaksbehandler,
@@ -41,7 +42,8 @@ type HendelseNyOppgave = OppgavehendelseOppgaveTildeltSaksbehandler | Oppgavehen
 /**
  * Hendelsestyper som gjør at oppgaven merkes som ny for saksbehandler (hvis ulest).
  */
-const hendelsestyperNyOppgave: string[] = [
+const hendelsestyperNyOppgave: readonly string[] = [
+  OppgavehendelseType.OPPGAVE_OPPRETTET,
   OppgavehendelseType.OPPGAVE_TILDELT_SAKSBEHANDLER,
   OppgavehendelseType.OPPGAVE_OVERFØRT_SAKSBEHANDLER,
 ]
@@ -62,7 +64,11 @@ type HendelseVarsel = OppgavehendelseNyKommentar | SakshendelseNyttDokumentJourn
 /**
  * Hendelsestyper som vi varsler saksbehandler om (hvis ulest og utført av noen andre enn saksbehandler selv).
  */
-const hendelsestyperVarsel: string[] = [OppgavehendelseType.NY_KOMMENTAR, SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT]
+const hendelsestyperVarsel: string[] = [
+  ...oppgavehendelseTyperNyOppgave,
+  OppgavehendelseType.NY_KOMMENTAR,
+  SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT,
+]
 export function isHendelseVarsel(hendelse: HendelseBase): hendelse is HendelseVarsel {
   return hendelsestyperVarsel.includes(hendelse.type)
 }

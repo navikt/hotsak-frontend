@@ -11,6 +11,7 @@ import {
   type Oppgave,
   OppgavehendelseType,
   OppgavehendelseTypeLabel,
+  oppgavehendelseTyperNyOppgave,
   Oppgaveprioritet,
   OppgaveprioritetLabel,
   Oppgavetype,
@@ -93,7 +94,11 @@ export const oppgaveColumns = {
     experiment: true,
     filter: {
       options: new Map([
-        ...toDataGridFilterOptions(OppgavehendelseTypeLabel, OppgavehendelseType.NY_KOMMENTAR),
+        ...toDataGridFilterOptions(
+          OppgavehendelseTypeLabel,
+          ...oppgavehendelseTyperNyOppgave,
+          OppgavehendelseType.NY_KOMMENTAR
+        ),
         ...toDataGridFilterOptions(SakshendelseTypeLabel, SakshendelseType.NYTT_DOKUMENT_JOURNALFØRT),
       ]),
       sortOptions: false,
